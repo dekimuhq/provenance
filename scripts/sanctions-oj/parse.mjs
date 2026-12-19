@@ -200,8 +200,12 @@ export function tableEntries(it, ctx, out, heading = "") {
     const paras = nameCols.flatMap((i) => (r[i]?.paras ?? []).map((p) => p.replace(/^\(([a-z])\)\s+(?=\S)/i, "")))
     // A name broken over two paragraphs ("Alba Luz RAMOS" / "VANEGAS", "Xavier Antonio" / "MORENO REYES"): the joined form is a name too.
     const joined = nameCols.flatMap((i) => {
-      const ps = (r[i]?.paras ?? []).map((p) => p.replace(/^\(([a-z])\)\s+(?=\S)/i, ""))
-      return ps.length === 2 && ps[1].split(/\s+/).length <= 2 && !/[(:;,]|a\.k\.a|alias/i.test(ps.join(" ")) ? [ps.join(" ")] : []
+      // Amendment markers and a footnote marker "(*1)" after the surname (2020/1998) are not part of the name and must not block the join.
+      const ps = (r[i]?.paras ?? []).map((p) => p.replace(/^\(([a-z])\)\s+(?=\S)/i, "").replace(/\s*[►▼◄](?:\s*M\d+)?/g, "").replace(/\s*\(\*\d+\)\s*$/, "").trim())
+      // Surname of up to 3 words only when it is printed in Latin capitals ("HERNÁNDEZ DE HERNÁNDEZ"); otherwise 2.
+      const surname = ps[1]?.split(/\s+/).length ?? 0
+      const fits = surname <= 2 || (surname === 3 && ps[1] === ps[1].toUpperCase() && /^[\p{Script=Latin}\s'’-]+$/u.test(ps[1]))
+      return ps.length === 2 && fits && !/[(:;,]|a\.k\.a|alias/i.test(ps.join(" ")) ? [ps.join(" ")] : []
     })
     const names = [...new Set([...(lead ? [lead[2]] : []), ...paras, ...joined].flatMap(explodeName))]
     if (!names.length) continue

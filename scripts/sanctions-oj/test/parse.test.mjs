@@ -254,3 +254,19 @@ test("deleteNamed: primary name only, ambiguity and a missing entry in a newer a
   assert.equal(applyAct(stateFrom([]), { celex: "C", newer: true, ops: [op("Nobody")] }, null).conflicts.length, 1)
   assert.equal(applyAct(stateFrom([]), { celex: "C", newer: false, ops: [op("Nobody")] }, null).already, 1)
 })
+
+test("given names and surname in two paragraphs join, also with a footnote marker or a three-word capitalised surname", () => {
+  const html = annex({
+    persons:
+      row("1.", ["Alexander Alexandrovich", "SAMOFAL ►M17 (*1) ◄"]) +
+      row("2.", ["Socorro Elizabeth", "HERNÁNDEZ DE HERNÁNDEZ"]) +
+      row("3.", ["Given Names", "Mixed Case Surname"]) +
+      row("4.", ["Given Names", "نام خانوادگی طولانی"]),
+    entities: row("1.", "ACME LTD"),
+  })
+  const { entries } = parseRegime(html, { regime: "2099R0001" })
+  assert.ok(entries[0].names.includes("Alexander Alexandrovich SAMOFAL"))
+  assert.ok(entries[1].names.includes("Socorro Elizabeth HERNÁNDEZ DE HERNÁNDEZ"))
+  assert.ok(!entries[2].names.includes("Given Names Mixed Case Surname")) // 3-word surname only when capitalised
+  assert.ok(!entries[3].names.includes("Given Names نام خانوادگی طولانی")) // uncased script is not "capitalised"
+})
