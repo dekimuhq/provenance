@@ -38,7 +38,7 @@ async function cached(path, fetcher) {
   return got
 }
 
-const { regimes: table, knownUnparsedAnnexes = {} } = JSON.parse(await readFile(arg("--regimes", join(HERE, "regimes.json")), "utf8"))
+const { regimes: table, knownUnparsedAnnexes = {}, supplements = [] } = JSON.parse(await readFile(arg("--regimes", join(HERE, "regimes.json")), "utf8"))
 const regimeId = (r) => r.base.slice(1) // "32014R0269" → "2014R0269"
 const consDate = (r) => r.consolidation.slice(-8).replace(/(\d{4})(\d\d)(\d\d)/, "$1-$2-$3")
 const refOf = (id) => (id.slice(0, 4) >= "2015" ? `${id.slice(0, 4)}/${+id.slice(5)}` : `${+id.slice(5)}/${id.slice(0, 4)}`)
@@ -238,6 +238,14 @@ for (const [id, { entries, base: b }] of Object.entries(result)) {
     for (const name of expandNames(e.names, { person: e.section === "P" })) rows.push({ id: eid, name })
   }
 }
+// Supplements (legal re-review 19-12-2026): a name the FSF prints for an entry the OJ lists under another form. It only adds a
+// name to an entry that already has full lineage; it never creates, deletes or hides an entry. Listed in report.json.
+const have = new Set(rows.map((r) => r.id))
+for (const sp of supplements) {
+  for (const f of ["fsfEntity", "fsfFileSha256", "name", "target", "reason", "approvedBy", "addedOn"]) if (!sp[f]) problems.push(`supplement ${sp.name ?? "?"}: ${f} missing`)
+  if (!have.has(sp.target)) problems.push(`supplement "${sp.name}": target ${sp.target} is not in the list`)
+  else rows.push({ id: sp.target, name: sp.name })
+}
 const seenRow = new Set()
 const entries = rows.filter((r) => (seenRow.has(r.id + "\0" + r.name) ? false : seenRow.add(r.id + "\0" + r.name)))
 
@@ -271,6 +279,7 @@ const report = {
   missingActs,
   pendingDeletes, // deletions published but not yet in force on the build date: still screened
   warnings,
+  supplements: supplements.map((x) => ({ ...x, flag: "fsf-attested" })),
   problems,
 }
 await mkdir(OUT, { recursive: true })
