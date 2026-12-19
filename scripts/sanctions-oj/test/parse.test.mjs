@@ -104,6 +104,16 @@ test("name ids: repeat in one annex gets #2, diacritics and case fold, non-Latin
   assert.deepEqual(["José  O'Neil", "JOSE O NEIL", "عصام"].map((n) => nameId(n, seen)), ["n:jose-o-neil", "n:jose-o-neil#2", "n:عصام"])
 })
 
+test("unnumbered entity entry: '(a.k.a. a) X, b) Y)' is an alias list, not an infix alias", () => {
+  const out = explodeName("Al-Shabaab (a.k.a. a) Al-Shabab, b) Shabaab, c) The Youth)")
+  assert.deepEqual(out, ["Al-Shabaab", "Al-Shabab", "Shabaab", "The Youth"])
+  const html = `<html><body><div id="anx_I"><p class="title-annex-1">ANNEX I</p><p class="title-gr-seq-level-1">List of persons and entities</p>
+<p class="title-gr-seq-level-2">II. Entities</p><p class="modref"><a href="http://publications.europa.eu/resource/celex/32012R0001" title="x">▼M9</a></p>
+<p class="norm">Al-Shabaab (a.k.a. a) Al-Shabab, b) Shabaab)</p><p class="norm">Location: Somalia. Date of UN designation: 12 April 2010.</p><p class="norm">Other information: web link.</p></div></body></html>`
+  const { entries } = parseRegime(html, { regime: "2099R0003" })
+  assert.deepEqual([entries.length, entries[0].no, entries[0].names, entries[0].section], [1, "n:al-shabaab", ["Al-Shabaab", "Al-Shabab", "Shabaab"], "E"])
+})
+
 test("good-quality aliases and formerly-known-as split off the name", () => {
   assert.deepEqual(explodeName("Peter Cherif (good quality alias: (a) Abu Hamza, (b) Peter Cherif Jr)"), ["Peter Cherif", "Abu Hamza", "Peter Cherif Jr"])
   assert.deepEqual(explodeName("Yeganeh Energy (formerly known as Yasa Part)"), ["Yeganeh Energy", "Yasa Part"])
@@ -114,6 +124,11 @@ test("variants: script parentheticals, spellings and ranks (persons only)", () =
   assert.ok(expandNames(["Alexander (Alexandr) BASTRYKIN"]).includes("Alexandr BASTRYKIN"))
   assert.ok(expandNames(["Alexander (Alexandr) BASTRYKIN"]).includes("Alexander BASTRYKIN"))
   assert.ok(expandNames(["Brigadier General Husam SUKKAR"], { person: true }).includes("Husam SUKKAR"))
+  // slash alternates: split when scripts differ or both sides are 2+ words; "Myanmar/Burma" stays whole
+  assert.ok(expandNames(["Stroytransgaz/Стройтрансгаз"]).includes("Стройтрансгаз"))
+  const sac = expandNames(["State Administration Council (SAC)/State Security and Peace Commission (SSPC)"])
+  assert.ok(sac.includes("State Administration Council (SAC)") && sac.includes("State Security and Peace Commission"))
+  assert.deepEqual(expandNames(["Myanmar/Burma"]), ["Myanmar/Burma"])
   assert.ok(expandNames(["IRGC Brigadier-General Javad DARVISH-VAND"], { person: true }).includes("Javad DARVISH-VAND"))
   assert.ok(expandNames(["Lt. General Talal TLASS"], { person: true }).includes("Talal TLASS"))
   assert.deepEqual(expandNames(["General Electric Holding"], { person: false }), ["General Electric Holding"])

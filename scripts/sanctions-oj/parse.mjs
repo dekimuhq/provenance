@@ -63,7 +63,7 @@ export const nameId = (name, seen) => {
 const explodeAll = (xs) => [...new Set(xs.flatMap((x) => explodeName(x)))]
 
 /** One name-ish string → the distinct names it carries (aliases, script variants). */
-const INFIX = /^(.*?\S)\s*\(\s*(?:(?:good|low) quality\s+)?(?:a\.k\.a\.?|alias(?:es)?|also known as|or)\s*:?\s+([^()]*)\)\s*([^\s(,;].*)$/i
+const INFIX = /^(.*?\S)\s*\(\s*(?:(?:good|low) quality\s+)?(?:a\.k\.a\.?|alias(?:es)?|also known as|or)\s*:?\s+(?![a-z]\)\s)([^()]*)\)\s*([^\s(,;].*)$/i
 export function explodeName(s) {
   // "Munir (a.k.a. Mounir, Muneer) ADANOV" / "Fater (or Faater) Institute": the alias list sits inside the name.
   const im = s.replace(MARKS, " ").match(INFIX)
@@ -213,10 +213,18 @@ function flowEntries(items, ctx, out) {
     if (name && uniq.length) out.push({ regime: ctx.regime, annex: ctx.annex, table: 0, section: sectionOf(cur.heading), no: cur.no ?? nameId(uniq[0], seen), names: uniq, dob, listedOn: "", lineage: cur.lineage })
     cur = null
   }
-  for (const it of items) {
+  let fresh = false // the previous item was a heading or an amendment marker: an unnumbered entry may start here
+  const LABEL = /^(?:Location|Address|Date of (?:UN )?designation|Other information)\s*:/i
+  for (const [at, it] of items.entries()) {
+    const wasFresh = fresh
+    fresh = it.k === "mark" || (it.k === "p" && /title-gr-seq-level-\d|oj-ti-grseq/.test(it.cls))
     if (it.k === "mark") {
       flush()
       ctx.lineage = it.lineage
+    } else if (it.k === "p" && wasFresh && !/^ANNEX\b/i.test(it.text) && /a\.k\.a\.?|alias/i.test(it.text) && LABEL.test(items[at + 1]?.text ?? "") && !/^\(?\d{1,4}[.)]/.test(it.text)) {
+      // 356/2010 "II. Entities": "Al-Shabaab (a.k.a. …) / Location: … / Other information: …" carries no number.
+      flush()
+      cur = { no: null, head: it.text, body: [], lineage: ctx.lineage, heading: ctx.heading }
     } else if (it.k === "list") {
       const n = it.no.match(/\(?(\d{1,4})[.)]/)
       flush()

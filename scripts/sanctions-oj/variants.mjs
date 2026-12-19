@@ -3,6 +3,7 @@
 // bare names and separate script names:
 //   - parenthetical in a non-Latin script  "Issam ANBOUBA (أنبوبا)"      → "Issam ANBOUBA" + "أنبوبا"
 //   - parenthetical spelling               "Alexander (Alexandr) BASTRYKIN" → "Alexander BASTRYKIN", "Alexandr BASTRYKIN"
+//   - slash alternates                     "Stroytransgaz/Стройтрансгаз"   → each side (scripts differ, or both sides 2+ words)
 //   - rank / honorific (persons only)      "Brigadier General Husam SUKKAR" → "Husam SUKKAR"
 // Every variant is spelled out in the OJ text it comes from; nothing is invented. The originals stay.
 const LATIN = /\p{Script=Latin}/u
@@ -42,6 +43,17 @@ export function expandNames(names, { person = false } = {}) {
     if (lat.length && oth.length) {
       out.add(lat.join(" "))
       out.add(oth.join(" "))
+    }
+    // "A/B": one slash, no spaces around it. "Myanmar/Burma" (two single words, one script) stays whole: a bare word is too generic to screen on.
+    const sl = n.split("/")
+    if (sl.length === 2 && sl.every((x) => x.trim() && !/\s$|^\s/.test(x))) {
+      const words = (x) => x.replace(PAREN, " ").trim().split(/\s+/).length
+      if (LATIN.test(sl[0]) !== LATIN.test(sl[1]) || (words(sl[0]) >= 2 && words(sl[1]) >= 2))
+        for (const x of sl) {
+          out.add(x.trim())
+          const bare = x.replace(PAREN, " ").replace(/\s+/g, " ").trim()
+          if (bare.length > 1) out.add(bare)
+        }
     }
     const alts = base.split(/,\s+/)
     if (alts.length > 2 && alts.every((a) => a.trim().split(/\s+/).length >= 2)) for (const a of alts) out.add(a.trim())
