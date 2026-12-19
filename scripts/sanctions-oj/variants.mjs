@@ -25,10 +25,11 @@ const QUOTES = /^[\s‘’'"“”«»]+|[\s‘’'"“”«»]+$/g
 // place or a legal form ("Ali", "Ayyoub", "Tripoli", "LLC"), and the FSF does not list those as names of their own.
 // Persons: "SURNAME, Given" is one name, so two pieces split only when both are 2+ words and the second is not a rank
 // ("AL KUNI, Colonel Amid Husain"). An address in the string ("… Address: 30 Mira Street, Cherepovets") never splits.
-// Pieces are cleaned of "(b)" enumerators, trailing unbalanced ")" and dashes; "née …" / "born …" notes are dropped.
-const ENUM = /^\((?:[a-z]{1,3}|[ivx]+)\)\s*/i
+// Pieces are cleaned of trailing unbalanced ")" and dashes ("(b)" enumerators are already gone: PAREN blanked them); "née …" / "born …" notes are dropped.
 const ACRONYM = /^[\p{Lu}][\p{Lu}\p{N}-]{1,7}$/u
-const GENERIC = /^(?:LLC|JSC|PJSC|OJSC|CJSC|PAO|OAO|ZAO|OOO|AO|LTD|INC|PLC|SA|SAU|GMBH|LIMITED)$/i
+// Legal-form words and place names that look like acronyms are not names; nor are multi-word legal forms or branch labels.
+const GENERIC = /^(?:LLC|LLP|LP|JSC|PJSC|OJSC|CJSC|PAO|OAO|ZAO|OOO|AO|ООО|ПАО|ОАО|ЗАО|АО|LTD|INC|PLC|SA|SAU|SARL|SRL|SPA|SAS|GMBH|AG|NV|BV|AB|OY|KG|FZE|FZC|FZCO|DMCC|LIMITED|UAE|USA|UK|EU|PRC|DPRK|HK)$/iu
+const GENERIC_PHRASE = /^(?:(?:public|private|closed|open|limited)\s+)*(?:joint[- ]stock\s+company|limited\s+liability\s+company|limited\s+company|company|limited|corporation)$|^(?:branch|office)\b|\b(?:branch|office)$/i
 // A piece that starts in lower case is the tail of a longer name, unless it is a name particle.
 const LOWER_START = /^\p{Ll}(?<!^(?=(?:al|el|ul|bin|ibn|abu|de|van|von)[\s-]).)/u
 const NOTE = /^(?:née|nee|born|a\.?k\.?a\.?|f\.?k\.?a\.?|alias)\b/i
@@ -36,20 +37,22 @@ function aliasList(base, person) {
   const pieces = base
     .split(/,\s*/)
     .map((a) => {
-      let x = a.replace(ENUM, "").replace(/[\s–-]+$/, "").trim()
+      let x = a.replace(/[\s–-]+$/, "").trim()
       while (x.endsWith(")") && (x.match(/\)/g) ?? []).length > (x.match(/\(/g) ?? []).length) x = x.slice(0, -1).trim()
       return x
     })
     .filter((x) => x.length > 1 && /\p{L}/u.test(x))
   if (pieces.length < 2 || /\bAddress\b/i.test(base)) return []
   const words = (x) => x.split(/\s+/).length
+  // "AL KUNI, Amid Husain", "DAGALO, Al-Goney Hamdan": an all-capitals first piece is a surname, the rest its given names.
+  if (person && !/\p{Ll}/u.test(pieces[0])) return []
   if (person && pieces.length === 2 && !(pieces.every((x) => words(x) >= 2) && !TITLE.test(pieces[1]))) return []
   const open = (x) => {
     let d = 0
-    for (const c of x) if ((d += /[(‘“]/.test(c) ? 1 : /[)’”]/.test(c) ? -1 : 0) < 0) return true
+    for (const c of x) if ((d += c === "(" ? 1 : c === ")" ? -1 : 0) < 0) return true
     return d !== 0
   }
-  return pieces.filter((x) => !NOTE.test(x) && !open(x) && !LOWER_START.test(x) && !/\d{4}/.test(x) && (words(x) >= 2 || (!person && ACRONYM.test(x) && !GENERIC.test(x))))
+  return pieces.filter((x) => !NOTE.test(x) && !GENERIC_PHRASE.test(x) && !open(x) && !LOWER_START.test(x) && !/\d{4}/.test(x) && (words(x) >= 2 || (!person && ACRONYM.test(x) && !GENERIC.test(x))))
 }
 
 /** @param {string[]} names @param {{person?: boolean}} opts @returns {string[]} originals first, then variants */
