@@ -101,6 +101,7 @@ export function parseAct(html, { celex }) {
   let regimeRef = null
   let annex = null
   const deleteBlocks = []
+  let namedCtx = null // annex, regulation and instruction in force when the first name was read
   const deleteNamed = [] // "(1) ‘NAME (alias …). Date of birth …’" quoted in full under a deletion instruction, no entry number
   let pendingDel = null // a sentence that says something is deleted, until numbers, quoted entries or a table take it over
   const settleDel = () => {
@@ -131,13 +132,16 @@ export function parseAct(html, { celex }) {
     narr = []
   }
   const flushDelete = () => {
-    if (deleteNamed.length && /deleted|removed/i.test(main)) {
-      const regime = regimeRef ? regimeIdFromRef(regimeRef) : targets[0]
-      if (regime && annex) {
-        ops.push({ op: "deleteNamed", regime, annex, section: sectionOf(headingOf(main) ?? ""), names: deleteNamed.splice(0) })
+    if (deleteNamed.length && namedCtx) {
+      const { annex: nAnnex, regimeRef: nRef, main: nMain } = namedCtx
+      const regime = nRef ? regimeIdFromRef(nRef) : targets[0]
+      if (regime && nAnnex) {
+        ops.push({ op: "deleteNamed", regime, annex: nAnnex, section: sectionOf(headingOf(nMain) ?? ""), names: deleteNamed.splice(0) })
         pendingDel = null
         unconsumed = false
       }
+      deleteNamed.length = 0
+      namedCtx = null
     }
     if (!/deleted|removed/i.test(main) || !deleteBlocks.length) return
     const numbers = [...new Set(deleteBlocks.flatMap((t) => [...deletedNumbers(t), ...[...t.matchAll(/(?:^|[;\s])[‘']?(\d{1,4})\.\s/g)].map((m) => m[1])]))]
@@ -155,11 +159,11 @@ export function parseAct(html, { celex }) {
     if (x.k === "text") {
       if (/^(ELI|ISSN)\b/.test(x.text)) continue
       if (/\b(?:added|inserted|replaced|deleted|removed|amended)\b/i.test(x.text)) unconsumed = true
-      const r = x.text.match(/Regulation \((?:EU|EC)\)(?: No)? \d+\/\d+/)
+      const quotedEntry = main && /^(?:[‘']\s*\d{1,4}\.|(?:\(\d{1,4}\))?\s*[‘'])\s*\p{Lu}/u.test(x.text) // an entry quoted under an open instruction: its reasons may say "removed" or "replaced", "Annex X" or "Regulation (EU) …"
+      const r = quotedEntry ? null : x.text.match(/Regulation \((?:EU|EC)\)(?: No)? \d+\/\d+/)
       if (r) regimeRef = r[0]
-      const a = x.text.match(/\bAnnex(?:es)? ([IVXLC]+[a-z]?)\b/)
+      const a = quotedEntry ? null : x.text.match(/\bAnnex(?:es)? ([IVXLC]+[a-z]?)\b/)
       if (a) annex = a[1]
-      const quotedEntry = main && /^(?:[‘']\s*\d{1,4}\.|(?:\(\d{1,4}\))?\s*[‘'])\s*\p{Lu}/u.test(x.text) // an entry quoted under an open instruction: its reasons may say "removed" or "replaced"
       if (!quotedEntry && (x.text.length >= 60 || (x.text.length >= 30 && /^(?:\(\d+\)\s)?the (?:following|entr)/i.test(x.text)) || /entr(?:y|ies)\s+[\d, and]+\s+(?:is|are)\s+deleted/i.test(x.text)) && /added|inserted|replaced|deleted|removed|amended/i.test(x.text)) {
         flushDelete()
         flushNarr()
@@ -171,7 +175,9 @@ export function parseAct(html, { celex }) {
         if (/entr(?:y|ies) (?:number )?[\d, and]+ (?:is|are) (?:deleted|replaced)/i.test(x.text) && /deleted/.test(x.text)) (deleteBlocks.push(x.text), (pendingDel = null))
       } else if (/deleted|removed/i.test(main) && /^(?:\(\d{1,4}\))?\s*[‘']\s*\p{Lu}/u.test(x.text)) {
         const name = splitHead(x.text.replace(/^(?:\(\d{1,4}\))?\s*[‘']\s*/, "")).name
-        if (name) deleteNamed.push(name)
+        // "… are deleted and the entry for Y is replaced by: ‘Y …’": the quoted entry may be the replacement, not a deletion.
+        if (/replaced|added|inserted/i.test(main)) unsupported.push({ reason: "unnumbered quoted entries under an instruction that both deletes and replaces/adds", annex, text: x.text.slice(0, 200) })
+        else if (name) (deleteNamed.push(name), (namedCtx ??= { annex, regimeRef, main }))
       } else if (/deleted|removed/i.test(main) && /^[‘']?\d{1,4}\.\s/.test(x.text)) (deleteBlocks.push(x.text), (pendingDel = null))
       else if (/^[‘']\s*\d{1,4}\.\s+\p{Lu}/u.test(x.text) && /added|inserted|replaced/i.test(main)) addNarr(x.text)
       else {

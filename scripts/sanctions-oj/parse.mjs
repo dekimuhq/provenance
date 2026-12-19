@@ -98,6 +98,8 @@ export function splitList(s) {
 }
 
 /** "Name (alias a) X b) Y). Address: ..." → { name, aliases } */
+// A "." or ":" after one of these does not end a name: an abbreviation, an initial, or an alias label.
+const NOT_END = /(?:^|\s)(?:Co|Ltd|Inc|Corp|Dr|St|Mr|Ms|Prof|Eng|S\.?A|N\.?V|B\.?V|Gen|Col|\p{Lu}|[afn]\.k\.a\.?|alias(?:es)?)$/iu
 export function splitHead(head) {
   let h = head.replace(/^NAME:\s*/i, "").trim()
   const s = h.match(STOP)
@@ -119,7 +121,7 @@ export function splitHead(head) {
       else if (c === ")") depth = Math.max(0, depth - 1)
       else if (depth === 0 && i >= 6 && ((c === "." && /^\.\s+[A-Z]/.test(h.slice(i, i + 3))) || (c === ":" && h[i + 1] === " "))) {
         const before = h.slice(0, i)
-        if (/(?:^|\s)(?:Co|Ltd|Inc|Corp|Dr|St|Mr|Ms|Prof|Eng|S\.?A|N\.?V|B\.?V|Gen|Col|[A-Z]|[afn]\.k\.a\.?|alias(?:es)?)$/i.test(before)) continue // an abbreviation or an alias label, not the end of the name
+        if (NOT_END.test(before)) continue // an abbreviation or an alias label, not the end of the name
         h = before
         break
       }
@@ -127,8 +129,10 @@ export function splitHead(head) {
   }
   // 267/2012 annex VIII print the name twice: "Sepanir: Sepanir is owned …", "Tiz Pars. Tiz Pars is a cover name …", "Rahab Engineering Institute: Rahab is …".
   const alnum = (x) => x.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "")
+  const depthAt = (n) => [...h.slice(0, n)].reduce((d, c) => (c === "(" ? d + 1 : c === ")" ? Math.max(0, d - 1) : d), 0)
   for (const m of h.matchAll(/[.:]\s+/g)) {
     const [before, after] = [h.slice(0, m.index), h.slice(m.index + m[0].length)]
+    if (depthAt(m.index) > 0 || NOT_END.test(before)) continue
     const [a, b] = [alnum(before), alnum(after)]
     if (a.length >= 3 && (b.startsWith(a.slice(0, 6)) || (b.length >= 4 && a.startsWith(b)))) {
       h = before
@@ -280,7 +284,7 @@ export function parseRegime(html, { regime }) {
   const root = parseHtml(html)
   const entries = []
   const annexes = []
-  const known = { person: [], other: [] } // every annex id in the document: a person-list annex that parsed empty must not hide an act's listing
+  const known = { person: [], other: [], emptyMarked: [] } // every annex id in the document: a person-list annex that parsed empty must not hide an act's listing
   for (const a of findAll(root, (n) => /^anx_/.test(n.attrs.id ?? ""))) {
     const id = a.attrs.id.slice(4)
     const items = flatten(a)
@@ -303,6 +307,8 @@ export function parseRegime(html, { regime }) {
     if (usedTable) layout = "table"
     else flowEntries(items, ctx, entries)
     if (entries.length > before) annexes.push({ id, title, count: entries.length - before, layout })
+    // An annex that really prints nothing ("[…]" or a bare dash) is empty; one that merely parsed to nothing is a parse failure.
+    else if (items.some((x) => (x.k === "p" || x.k === "list") && /^(?:\[\s*(?:…|\.{3})\s*\]|[—–-]+)$/.test((x.text ?? "").trim()))) known.emptyMarked.push(id)
   }
   return { entries, annexes, known }
 }

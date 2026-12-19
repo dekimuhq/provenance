@@ -60,12 +60,18 @@ export function applyAct(state, act, meta) {
       // An entry printed in full, no number: matched by its primary name within the annex and section.
       const prefix = `${op.regime}|${op.annex}|`
       for (const name of op.names) {
-        const hits = [...staged.entries()].filter(([k, v]) => k.startsWith(prefix) && (!op.section || v[0].section === op.section) && v.some((x) => x.names.some((n) => norm(n) === norm(name))))
-        if (!hits.length) {
-          stats.already++ // not present: an earlier consolidation or act already removed it
-          removed.push({ key: `${prefix}${name}`, names: [name], already: true })
-        }
-        for (const [k, v] of hits) {
+        // Primary name only: an alias that equals another person's name must not delete that person.
+        const hits = [...staged.entries()].filter(([k, v]) => k.startsWith(prefix) && (!op.section || v[0].section === op.section) && v.some((x) => norm(x.names[0] ?? "") === norm(name)))
+        if (hits.length > 1) conflicts.push(`deleteNamed ${prefix}: "${name}" matches ${hits.length} entries`)
+        else if (!hits.length) {
+          // Older than the consolidation: it already reflects the deletion. Newer: the entry should be there to delete.
+          if (act.newer) conflicts.push(`deleteNamed ${prefix}: "${name}" not found`)
+          else {
+            stats.already++
+            removed.push({ key: `${prefix}${name}`, names: [name], already: true })
+          }
+        } else {
+          const [k, v] = hits[0]
           removed.push({ key: k, names: v[0].names })
           staged.delete(k)
           stats.deleted++

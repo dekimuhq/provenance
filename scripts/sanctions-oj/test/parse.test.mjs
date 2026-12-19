@@ -232,3 +232,25 @@ test("quoted entity names: a plural possessive apostrophe does not close the quo
   const k = splitHead("‘Kurdistan Workers’ Party’ – ‘PKK’.")
   assert.deepEqual([k.name, ...k.aliases], ["Kurdistan Workers’ Party", "PKK"])
 })
+
+test("doubled-name rule never cuts at an alias label or an initial", () => {
+  assert.deepEqual(splitHead("Abdullah Hassan (a.k.a. Abdullah Hasan). Date of birth: 1.1.1970").aliases, ["Abdullah Hasan"])
+  assert.deepEqual(splitHead("Bank Melli Iran (f.k.a. Bank Melli). Address: x").aliases, ["Bank Melli"])
+  assert.equal(splitHead("Mohammad J. Mohammadi. Date of birth: 1.1.1970").name, "Mohammad J. Mohammadi")
+})
+
+test("deleteNamed: primary name only, ambiguity and a missing entry in a newer act are conflicts", () => {
+  const e = (no, names) => ({ regime: "R", annex: "I", section: "P", no, names, table: 0 })
+  const op = (name) => ({ op: "deleteNamed", regime: "R", annex: "I", section: "P", names: [name] })
+  // another person carries "Ali Hassan" only as an alias: must not be deleted
+  const s1 = stateFrom([e("1", ["Ali HASSAN"]), e("2", ["Omar FARUK", "Ali HASSAN"])])
+  const r1 = applyAct(s1, { celex: "C", ops: [op("Ali HASSAN")] }, null)
+  assert.deepEqual(r1.conflicts, [])
+  assert.deepEqual(entriesOf(s1).map((x) => x.names[0]), ["Omar FARUK"])
+  // two entries with the same primary name: refuse
+  const s2 = stateFrom([e("1", ["Ali HASSAN"]), e("2", ["Ali HASSAN"])])
+  assert.equal(applyAct(s2, { celex: "C", ops: [op("Ali HASSAN")] }, null).conflicts.length, 1)
+  // newer than the consolidation and not found: refuse; older: already removed
+  assert.equal(applyAct(stateFrom([]), { celex: "C", newer: true, ops: [op("Nobody")] }, null).conflicts.length, 1)
+  assert.equal(applyAct(stateFrom([]), { celex: "C", newer: false, ops: [op("Nobody")] }, null).already, 1)
+})

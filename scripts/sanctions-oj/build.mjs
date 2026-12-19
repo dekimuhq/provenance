@@ -123,7 +123,7 @@ const deletions = [] // every entry an applied act removed (explains an FSF enti
 for (const [id, b] of Object.entries(base)) {
   const state = stateFrom(b.parsed.entries)
   const inScope = new Set(b.parsed.annexes.map((a) => a.id))
-  const known = { other: new Set(b.parsed.known.other), emptyPerson: new Set(b.parsed.known.person.filter((x) => !inScope.has(x))) }
+  const known = { other: new Set(b.parsed.known.other), emptyPerson: new Set(b.parsed.known.emptyMarked.filter((x) => !inScope.has(x))) }
   const stats = { added: 0, replaced: 0, deleted: 0, already: 0, acts: [] }
   const mine = acts
     .filter((a) => a.targets.includes(id) || a.ops.some((o) => o.regime === id))
@@ -155,7 +155,17 @@ for (const [id, b] of Object.entries(base)) {
       ops = ops.filter((o) => o.op !== "delete" && o.op !== "deleteNamed")
     }
     if (!ops.length) continue // touches an annex that is not a parsed person list (goods, vessels, ...)
-    const res = applyAct(state, { ...a, ops }, null)
+    const cDate = consDate(b.r)
+    const newer = !(a.ojDate && a.ojDate <= cDate)
+    // A full-list act dated before the consolidation is already in it; applying it again would remove what later acts added.
+    ops = ops.filter((o) => !(o.op === "replaceAll" && !newer))
+    // Its removals are deletions: they wait for entry into force like any other.
+    if (eif && eif > TODAY && ops.some((o) => o.op === "replaceAll")) {
+      pendingDeletes.push({ celex: a.celex, regime: id, effective: eif })
+      ops = ops.filter((o) => o.op !== "replaceAll")
+    }
+    if (!ops.length) continue
+    const res = applyAct(state, { ...a, ops, newer }, null)
     if (res.conflicts.length) unparsed.push({ celex: a.celex, regime: id, ojDate: a.ojDate, reasons: res.conflicts.slice(0, 5) })
     else {
       for (const k of ["added", "replaced", "deleted", "already"]) stats[k] += res[k]
@@ -172,7 +182,7 @@ for (const a of acts) if (Object.keys(base).some((id) => a.targets.includes(id) 
 const baseActs = new Set(table.map((r) => r.base)) // a regime's own founding regulation is listed by Cellar too; it is not an amendment
 const unmatchedActs = acts.filter((a) => !claimed.has(a.celex) && !baseActs.has(a.celex)).map((a) => ({ celex: a.celex, targets: a.targets, ojDate: a.ojDate }))
 // A held-back act newer than its regime's consolidation is a change the list does not carry: the build is red until it is read.
-for (const u of unparsed) if (u.ojDate && u.ojDate > consDate(base[u.regime].r)) problems.push(`${u.celex} (${u.regime}, OJ ${u.ojDate}) is newer than the consolidation and could not be applied: ${u.reasons[0]}`)
+for (const u of unparsed) if (!u.ojDate || u.ojDate > consDate(base[u.regime].r)) problems.push(`${u.celex} (${u.regime}, OJ ${u.ojDate}) is newer than the consolidation and could not be applied: ${u.reasons[0]}`)
 for (const c of missingActs) problems.push(`${c}: listed by Cellar but no English text could be read`)
 for (const a of unmatchedActs) problems.push(`${a.celex}: names no regime in regimes.json (targets ${a.targets.join(",") || "none"})`)
 
