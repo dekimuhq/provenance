@@ -1,0 +1,8 @@
+[Unit]
+Description=provenance: fetch the vendor DPAs + DPF list, push the hash rows
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/share/dekimu-provenance/deploy/run.sh
+TimeoutStartSec=20min
