@@ -226,3 +226,9 @@ test("deletion by quoted entry text: matched by primary name, absent ones counte
   assert.equal(res.already, 1)
   assert.equal(entriesOf(state).length, 0)
 })
+
+test("quoted entity names: a plural possessive apostrophe does not close the quote", () => {
+  assert.equal(splitHead("‘Al-Aqsa Martyrs’ Brigade’.").name, "Al-Aqsa Martyrs’ Brigade")
+  const k = splitHead("‘Kurdistan Workers’ Party’ – ‘PKK’.")
+  assert.deepEqual([k.name, ...k.aliases], ["Kurdistan Workers’ Party", "PKK"])
+})

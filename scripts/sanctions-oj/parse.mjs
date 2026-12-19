@@ -104,7 +104,7 @@ export function splitHead(head) {
   if (s) h = h.slice(0, s.index)
   // 2580/2001 entities: ‘Abu Nidal Organisation’ – ‘ANO’ (a.k.a. ‘Black September’). Every quoted span is a name; an ’ before a letter is an apostrophe.
   if (h.startsWith("‘")) {
-    const quoted = [...h.matchAll(/‘((?:[^‘’]|’(?=\p{L}))+)’/gu)].map((m) => m[1].trim()).filter(Boolean)
+    const quoted = [...h.matchAll(/‘((?:[^‘’]|’(?!\s*(?:$|[–—\-,;.)(‘]|including\b)))+)’/gu)].map((m) => m[1].trim()).filter(Boolean)
     if (quoted.length) return { name: quoted[0], aliases: [...new Set(quoted.slice(1).flatMap(explodeName))] }
   }
   // 267/2012 annex VIII: "Shahid Satarri Industries. Shahid Sattari Industries is owned … A.K.A.: Shahid Sattari Group Equipment Industries." — the label sits behind the description that is cut below.
@@ -194,7 +194,12 @@ export function tableEntries(it, ctx, out, heading = "") {
     if (numCol === 0 && !num) continue
     if (num) parent = num.parent
     const paras = nameCols.flatMap((i) => (r[i]?.paras ?? []).map((p) => p.replace(/^\(([a-z])\)\s+(?=\S)/i, "")))
-    const names = [...new Set([...(lead ? [lead[2]] : []), ...paras].flatMap(explodeName))]
+    // A name broken over two paragraphs ("Alba Luz RAMOS" / "VANEGAS", "Xavier Antonio" / "MORENO REYES"): the joined form is a name too.
+    const joined = nameCols.flatMap((i) => {
+      const ps = (r[i]?.paras ?? []).map((p) => p.replace(/^\(([a-z])\)\s+(?=\S)/i, ""))
+      return ps.length === 2 && ps[1].split(/\s+/).length <= 2 && !/[(:;,]|a\.k\.a|alias/i.test(ps.join(" ")) ? [ps.join(" ")] : []
+    })
+    const names = [...new Set([...(lead ? [lead[2]] : []), ...paras, ...joined].flatMap(explodeName))]
     if (!names.length) continue
     const info = iInfo >= 0 ? r[iInfo]?.paras ?? [] : []
     out.push({
