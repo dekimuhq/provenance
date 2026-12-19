@@ -121,8 +121,19 @@ const metaPath = join(CACHE, "act-meta.json")
 Object.assign(meta, JSON.parse((await read(metaPath)) ?? "{}"))
 const missing = [...need].filter((c) => !meta[c])
 if (missing.length && !OFFLINE) {
-  for (let i = 0; i < missing.length; i += 80) Object.assign(meta, await actMeta(missing.slice(i, i + 80)))
-  await writeFile(metaPath, JSON.stringify(meta))
+  // Small batches: an 80-CELEX IN() query timed out at 90 s on Cellar. Saved after each batch so a retry resumes.
+  for (let i = 0; i < missing.length; i += 20) {
+    const part = missing.slice(i, i + 20)
+    for (let attempt = 1; ; attempt++) {
+      try {
+        Object.assign(meta, await actMeta(part))
+        break
+      } catch (e) {
+        if (attempt === 3) throw e
+      }
+    }
+    await writeFile(metaPath, JSON.stringify(meta))
+  }
 }
 
 const rows = []
