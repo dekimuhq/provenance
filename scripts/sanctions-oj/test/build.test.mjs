@@ -82,3 +82,20 @@ test("a deletion takes effect on entry into force: still screened before, gone a
   assert.equal(run(after, ["--today", "2099-01-10"]).status, 0)
   assert.ok(!names(after).includes("Person Number3"), "gone once in force")
 })
+
+const withEmptyPersonAnnex = (dir) => {
+  const f = join(dir, "cons", "02099R0001-20990101.xhtml")
+  writeFileSync(f, readFileSync(f, "utf8").replace("</body>", `<div id="anx_II"><p class="title-annex-1">ANNEX II</p><p class="title-annex-2">List of natural persons</p></div></body>`))
+}
+
+test("guard: a person-list annex that parsed to nothing refuses the build unless it is written down as known", () => {
+  const dir = setup()
+  withEmptyPersonAnnex(dir)
+  const r = run(dir)
+  assert.equal(r.status, 1)
+  assert.match(r.stderr, /2099R0001: annex II .*parsed to no entries/)
+  writeFileSync(join(dir, "regimes.json"), JSON.stringify({ knownUnparsedAnnexes: { "2099R0001|II": "checked" }, regimes: [{ base: "32099R0001", title: "t", consolidation: "02099R0001-20990101" }] }))
+  const ok = run(dir)
+  assert.equal(ok.status, 0, ok.stderr)
+  assert.match(readFileSync(join(dir, "build", "report.json"), "utf8"), /known: checked/)
+})

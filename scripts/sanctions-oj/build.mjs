@@ -38,7 +38,7 @@ async function cached(path, fetcher) {
   return got
 }
 
-const { regimes: table } = JSON.parse(await readFile(arg("--regimes", join(HERE, "regimes.json")), "utf8"))
+const { regimes: table, knownUnparsedAnnexes = {} } = JSON.parse(await readFile(arg("--regimes", join(HERE, "regimes.json")), "utf8"))
 const regimeId = (r) => r.base.slice(1) // "32014R0269" → "2014R0269"
 const consDate = (r) => r.consolidation.slice(-8).replace(/(\d{4})(\d\d)(\d\d)/, "$1-$2-$3")
 const refOf = (id) => (id.slice(0, 4) >= "2015" ? `${id.slice(0, 4)}/${+id.slice(5)}` : `${+id.slice(5)}/${id.slice(0, 4)}`)
@@ -124,7 +124,14 @@ for (const [id, b] of Object.entries(base)) {
   const state = stateFrom(b.parsed.entries)
   const inScope = new Set(b.parsed.annexes.map((a) => a.id))
   const known = { other: new Set(b.parsed.known.other), emptyPerson: new Set(b.parsed.known.emptyMarked.filter((x) => !inScope.has(x))) }
-  for (const f of b.parsed.known.failed) warnings.push(`${id}: annex ${f.id} (${f.title || "untitled"}) looks like a person list but parsed to no entries and is not marked empty`)
+  // A person-list annex that parsed to nothing and is not marked empty is a silent hole. Those already looked at are written
+  // down in regimes.json (knownUnparsedAnnexes, with the check that cleared them); a new one refuses the build.
+  for (const f of b.parsed.known.failed) {
+    const msg = `${id}: annex ${f.id} (${f.title || "untitled"}) looks like a person list but parsed to no entries and is not marked empty`
+    const why = knownUnparsedAnnexes[`${id}|${f.id}`]
+    if (why) warnings.push(`${msg} (known: ${why})`)
+    else problems.push(`${msg}; add it to knownUnparsedAnnexes in regimes.json only after comparing it with the FSF`)
+  }
   const stats = { added: 0, replaced: 0, deleted: 0, already: 0, acts: [] }
   const mine = acts
     .filter((a) => a.targets.includes(id) || a.ops.some((o) => o.regime === id))
