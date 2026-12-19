@@ -21,7 +21,13 @@ const DOB = /(?:DOB|Date of birth(?:\/place of birth)?)\s*(?:\([^)]*\))?\s*:?\s*
 const LABELLED = /^(alias(?:es)?|a\.k\.a\.?|f\.k\.a\.?|also known as|name \(original script\)|original script|name in original script)\s*:\s*(.+)$/i
 
 const MARKS = /[▼►◄][A-Z]?\d*/g
-const unbalancedTail = (s) => s.replace(/[\s.,;]+$/, "").replace(/\)+$/, (m) => ")".repeat(Math.max(0, (s.match(/\)/g) ?? []).length - (s.match(/\(/g) ?? []).length > 0 ? Math.min(m.length, (s.match(/\)/g) ?? []).length - (s.match(/\(/g) ?? []).length) : 0)))
+const count = (s, ch) => s.split(ch).length - 1
+/** Drop trailing ")" only while there are more closing than opening parentheses. */
+const unbalancedTail = (s) => {
+  let t = s.replace(/[\s.,;]+$/, "")
+  while (t.endsWith(")") && count(t, ")") > count(t, "(")) t = t.slice(0, -1).replace(/[\s.,;]+$/, "")
+  return t
+}
 const clean = (x) =>
   unbalancedTail(x)
     .replace(MARKS, " ")
@@ -40,10 +46,11 @@ const explodeAll = (xs) => [...new Set(xs.flatMap((x) => explodeName(x)))]
 /** One name-ish string → the distinct names it carries (aliases, script variants). */
 export function explodeName(s) {
   const out = []
+  const scripts = [] // script variants follow the primary name
   let t = s.replace(MARKS, " ").replace(/^\s*\(?\d{1,4}[.)]\s+(?=\S)/, "")
   t = t.replace(/\b(\d):\s*([^\d:]+?)(?=\s+\d:|$)/g, (_, _n, w) => w + " ").trim() // "1: ABU 2: ZAYD" → "ABU ZAYD"
   t = t.replace(LANG_TAG, (m, g) => {
-    if (g.trim()) out.push(g.trim())
+    if (g.trim()) scripts.push(g.trim())
     return " "
   })
   if (!ALIAS_SEP.test(t) && (/(?:^|\s)\(?[a-z]\)\s+\S/i.test(t) || /;/.test(t))) return explodeAll(splitList(t))
@@ -53,6 +60,7 @@ export function explodeName(s) {
     const pieces = i === 0 ? [part] : splitList(part)
     for (const pc of pieces) out.push(pc.replace(PREFIX, ""))
   }
+  out.push(...scripts)
   return [...new Set(out.map(clean).filter((x) => x.length > 1 && !/^(?:russian|cyrillic|n\/a|na)$/i.test(x)))]
 }
 

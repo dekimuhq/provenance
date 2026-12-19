@@ -1,0 +1,121 @@
+// Parse one amending act (Council/Commission implementing regulation or amending regulation) from
+// Cellar XHTML into annex operations the layering step can apply:
+//   { op: "add"|"replace"|"delete", regime, annex, section, entries[] | numbers[] }
+// Anything the parser cannot read with certainty goes to `unsupported` with the instruction text:
+// build.mjs treats an unsupported act as an unparsed act (condition 5: page the founder, list ages).
+import { cls, findAll, isEl, parseHtml, text } from "./html.mjs"
+import { paras, tableRows } from "./items.mjs"
+import { sectionOf, tableEntries } from "./parse.mjs"
+
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+
+/** "Regulation (EU) No 269/2014" / "Regulation (EU) 2024/2642" / "Regulation (EC) No 765/2006" → "2014R0269" style ids. */
+export function regimeIdFromRef(ref) {
+  const m = ref.match(/(\d{1,4})\/(\d{4})/)
+  if (!m) return null
+  const [a, b] = [m[1], m[2]]
+  const [n, y] = +a >= 1900 ? [b, a] : [a, b] // 2024/2642 vs 269/2014
+  return `${y}R${String(n).padStart(4, "0")}`
+}
+
+const isDataTable = (t) => tableRows(t).slice(0, 3).some((r) => !r.mark && r.some((c) => /^names?$/i.test(c.text)))
+
+export function parseAct(html, { celex }) {
+  const root = parseHtml(html)
+  const body = findAll(root, (n) => n.tag === "body")[0] ?? root
+  // Stream of text blocks and data tables in document order.
+  const stream = []
+  const go = (n) => {
+    for (const c of n.children) {
+      if (!isEl(c)) continue
+      if (c.tag === "table" && isDataTable(c)) stream.push({ k: "data", table: c })
+      else if (c.tag === "p") {
+        const t = text(c)
+        if (t) stream.push({ k: "text", cls: cls(c).join(" "), text: t })
+      } else go(c)
+    }
+  }
+  go(body)
+  const title = stream.filter((x) => x.k === "text" && /oj-doc-ti/.test(x.cls)).map((x) => x.text)
+  const heading = title.join(" ")
+  const dateM = text(body).match(/\b(\d{1,2}\.\d{1,2}\.\d{4})\b/)
+  const ojDate = dateM ? dateM[1].split(".").reverse().map((x) => x.padStart(2, "0")).join("-") : null
+  const force = stream.find((x) => x.k === "text" && /shall enter into force/i.test(x.text))?.text ?? ""
+  // The act's own number comes first in the heading; the regulation it implements/amends comes after "implementing"/"amending".
+  const targets = [...heading.replace(/^.*?\d{4}\/\d+\s/, "").matchAll(/Regulation \((?:EU|EC)\)(?: No)? \d+\/\d+/gi)].map((m) => regimeIdFromRef(m[0]))
+  const at = stream.findIndex((x) => x.k === "text" && /^ANNEX$/i.test(x.text.trim()))
+  const ops = []
+  const unsupported = []
+  if (at < 0) return { celex, heading, ojDate, force, targets, ops, unsupported: [{ reason: "no ANNEX section (regulation text amended, not an annex list)" }] }
+
+  let main = "" // the instruction sentence: "... are added / replaced / deleted ..."
+  let heads = [] // short headings since the previous data table ("Persons", "Entities")
+  let regimeRef = null
+  let annex = null
+  const deleteBlocks = []
+  const lastAnnex = () => annex
+  let unconsumed = false // an instruction verb was seen that no operation has taken over
+  const flushDelete = () => {
+    if (!/deleted|removed/i.test(main) || !deleteBlocks.length) return
+    const numbers = deleteBlocks.flatMap((t) => [...t.matchAll(/(?:^|[;\s])[‘']?(\d{1,4})\.\s/g)].map((m) => m[1]))
+    const regime = regimeRef ? regimeIdFromRef(regimeRef) : targets[0]
+    if (numbers.length && regime && annex) unconsumed = false
+    if (numbers.length && regime && annex) ops.push({ op: "delete", regime, annex, section: sectionOf(main.match(/‘([^’]+)’/)?.[1] ?? ""), numbers })
+    else unsupported.push({ reason: "deletion without readable entry numbers", annex, text: main.slice(0, 300) })
+    deleteBlocks.length = 0
+    main = ""
+  }
+  for (const x of stream.slice(at + 1)) {
+    if (x.k === "text") {
+      if (/^(ELI|ISSN)\b/.test(x.text)) continue
+      if (/\b(?:added|inserted|replaced|deleted|removed|amended)\b/i.test(x.text)) unconsumed = true
+      const r = x.text.match(/Regulation \((?:EU|EC)\)(?: No)? \d+\/\d+/)
+      if (r) regimeRef = r[0]
+      const a = x.text.match(/\bAnnex(?:es)? ([IVXLC]+[a-z]?)\b/)
+      if (a) annex = a[1]
+      if (x.text.length >= 60 && /added|inserted|replaced|deleted|removed|amended/i.test(x.text)) {
+        flushDelete()
+        main = /amended as follows/i.test(x.text) && main ? main : x.text
+        heads = []
+        if (/entries? (?:number )?[\d, and]+ (?:is|are) (?:deleted|replaced)/i.test(x.text) && /deleted/.test(x.text)) deleteBlocks.push(x.text)
+      } else if (/deleted|removed/i.test(main) && /^[‘']?\d{1,4}\.\s/.test(x.text)) deleteBlocks.push(x.text)
+      else heads.push(x.text)
+      continue
+    }
+    flushDelete()
+    const regime = regimeRef ? regimeIdFromRef(regimeRef) : targets[0]
+    const kind = /replaced/i.test(main) ? "replace" : /deleted|removed/i.test(main) ? "delete" : /added|inserted/i.test(main) ? "add" : null
+    const quoted = main.match(/under the heading ‘([^’]+)’/)?.[1]
+    const headText = heads.at(-1) ?? quoted ?? ""
+    const section = sectionOf(heads.length ? headText : quoted ?? "")
+    if (!kind || !regime || !annex) {
+      unsupported.push({ reason: "instruction not recognised", annex, text: main.slice(0, 300) })
+      continue
+    }
+    const entries = []
+    tableEntries({ rows: tableRows(x.table) }, { regime, annex, table: 0, lineage: null }, entries, headText)
+    if (!entries.length) unsupported.push({ reason: "data table without parsable entries", annex, text: main.slice(0, 300) })
+    else {
+      ops.push({ op: kind, regime, annex, section, entries: entries.map((e) => ({ ...e, section })) })
+      unconsumed = false
+    }
+    heads = []
+  }
+  flushDelete()
+  if (unconsumed) unsupported.push({ reason: "instruction text without a data table or readable deletion", annex, text: main.slice(0, 300) })
+  // Text-only deletions: "entries 4 and 5 are deleted" / quoted "‘125. NAME’" blocks.
+  if (!ops.some((o) => o.op === "delete") && !unsupported.length) {
+    // handled below by the caller via deletedNumbers(); kept simple on purpose
+  }
+  if (!ops.length && !unsupported.length) unsupported.push({ reason: "ANNEX section without a recognised operation", annex, text: stream.slice(at + 1, at + 4).map((x) => x.text ?? "[table]").join(" ").slice(0, 300) })
+  return { celex, heading, ojDate, force, targets, ops, unsupported }
+}
+
+/** Numbers named in a text-only deletion instruction. Returns [] when the text does not clearly list entry numbers. */
+export function deletedNumbers(instruction) {
+  const m = instruction.match(/entr(?:y|ies)(?: number| no\.?)?s?\s+([\d,\s]+(?:and\s+\d+)?)\s+(?:is|are) deleted/i)
+  if (!m) return []
+  return [...m[1].matchAll(/\d+/g)].map((x) => x[0])
+}
+
+export { MONTHS }

@@ -24,7 +24,13 @@
    "consolidation": "02003R0147-20240913",
    "tableEntries": 0,
    "flowEntries": 0,
-   "status": "no-adapter-or-empty"
+   "status": "no-adapter-or-empty",
+   "expectEmpty": {
+    "reason": "annexes are competent-authority websites and goods lists only; no person list",
+    "unverified": true,
+    "checkedOn": "2026-12-19",
+    "note": "read from the consolidated text only; confirm against the FSF programme list (condition 2/3)"
+   }
   },
   {
    "base": "32003R1210",
@@ -40,7 +46,13 @@
    "consolidation": "02004R0314-20260219",
    "tableEntries": 0,
    "flowEntries": 0,
-   "status": "no-adapter-or-empty"
+   "status": "no-adapter-or-empty",
+   "expectEmpty": {
+    "reason": "annexes are equipment and competent-authority lists only; no person list",
+    "unverified": true,
+    "checkedOn": "2026-12-19",
+    "note": "read from the consolidated text only; confirm against the FSF programme list (condition 2/3)"
+   }
   },
   {
    "base": "32005R1183",
@@ -56,7 +68,13 @@
    "consolidation": "02006R0305-20240913",
    "tableEntries": 0,
    "flowEntries": 0,
-   "status": "no-adapter-or-empty"
+   "status": "no-adapter-or-empty",
+   "expectEmpty": {
+    "reason": "Annex I reads 'to be completed after the persons and entities have been registered'; no entries",
+    "unverified": true,
+    "checkedOn": "2026-12-19",
+    "note": "read from the consolidated text only; confirm against the FSF programme list (condition 2/3)"
+   }
   },
   {
    "base": "32006R0765",
@@ -72,7 +90,13 @@
    "consolidation": "02006R1412-20240913",
    "tableEntries": 0,
    "flowEntries": 0,
-   "status": "no-adapter-or-empty"
+   "status": "no-adapter-or-empty",
+   "expectEmpty": {
+    "reason": "only a competent-authority annex",
+    "unverified": true,
+    "checkedOn": "2026-12-19",
+    "note": "read from the consolidated text only; confirm against the FSF programme list (condition 2/3)"
+   }
   },
   {
    "base": "32009R1284",
@@ -136,7 +160,13 @@
    "consolidation": "02012R0377-20250924",
    "tableEntries": 0,
    "flowEntries": 0,
-   "status": "no-adapter-or-empty"
+   "status": "no-adapter-or-empty",
+   "expectEmpty": {
+    "reason": "Annex I persons table present but empty in the consolidated text",
+    "unverified": true,
+    "checkedOn": "2026-12-19",
+    "note": "read from the consolidated text only; confirm against the FSF programme list (condition 2/3)"
+   }
   },
   {
    "base": "32013R0401",
@@ -208,7 +238,13 @@
    "consolidation": "02015R1755-20250924",
    "tableEntries": 0,
    "flowEntries": 0,
-   "status": "no-adapter-or-empty"
+   "status": "no-adapter-or-empty",
+   "expectEmpty": {
+    "reason": "Annex I table present but empty in the consolidated text",
+    "unverified": true,
+    "checkedOn": "2026-12-19",
+    "note": "read from the consolidated text only; confirm against the FSF programme list (condition 2/3)"
+   }
   },
   {
    "base": "32016R0044",
@@ -280,7 +316,13 @@
    "consolidation": "02019R1890-20251126",
    "tableEntries": 0,
    "flowEntries": 0,
-   "status": "no-adapter-or-empty"
+   "status": "no-adapter-or-empty",
+   "expectEmpty": {
+    "reason": "Annex I contains only a dash; no entries",
+    "unverified": true,
+    "checkedOn": "2026-12-19",
+    "note": "read from the consolidated text only; confirm against the FSF programme list (condition 2/3)"
+   }
   },
   {
    "base": "32020R1998",
@@ -296,7 +338,13 @@
    "consolidation": "02021R1275-20240913",
    "tableEntries": 0,
    "flowEntries": 0,
-   "status": "no-adapter-or-empty"
+   "status": "no-adapter-or-empty",
+   "expectEmpty": {
+    "reason": "Annex I reads '[…]' (no entries in this consolidation)",
+    "unverified": true,
+    "checkedOn": "2026-12-19",
+    "note": "read from the consolidated text only; confirm against the FSF programme list (condition 2/3)"
+   }
   },
   {
    "base": "32022R0263",
@@ -304,7 +352,13 @@
    "consolidation": "02022R0263-20250225",
    "tableEntries": 0,
    "flowEntries": 0,
-   "status": "no-adapter-or-empty"
+   "status": "no-adapter-or-empty",
+   "expectEmpty": {
+    "reason": "annexes are goods, software and country lists; no person annex",
+    "unverified": true,
+    "checkedOn": "2026-12-19",
+    "note": "read from the consolidated text only; confirm against the FSF programme list (condition 2/3)"
+   }
   },
   {
    "base": "32022R2309",
@@ -344,7 +398,13 @@
    "consolidation": "02023R2406-20240913",
    "tableEntries": 0,
    "flowEntries": 0,
-   "status": "no-adapter-or-empty"
+   "status": "no-adapter-or-empty",
+   "expectEmpty": {
+    "reason": "Annex I reads '[…]' (no entries in this consolidation)",
+    "unverified": true,
+    "checkedOn": "2026-12-19",
+    "note": "read from the consolidated text only; confirm against the FSF programme list (condition 2/3)"
+   }
   },
   {
    "base": "32024R0287",

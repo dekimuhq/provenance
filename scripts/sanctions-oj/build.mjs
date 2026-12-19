@@ -1,0 +1,200 @@
+#!/usr/bin/env node
+// Build the route-2 screening list from the Official Journal.
+//   node scripts/sanctions-oj/build.mjs [--cache DIR] [--out DIR] [--offline] [--prev report.json]
+// base consolidation per regime (parse.mjs) + amending acts newer than it (act.mjs, layer.mjs)
+// → snapshot.json {fetchedAt, source, entries:[{id,name}]} (the shape the apps' matcher reads),
+//   lineage.jsonl (one row per entry), report.json (counts, unparsed acts, guards).
+// Exit 1 when a guard refuses the build; a refused build never counts as a refresh.
+import { createHash } from "node:crypto"
+import { mkdir, readFile, writeFile } from "node:fs/promises"
+import { dirname, join } from "node:path"
+import { fileURLToPath } from "node:url"
+import { actMeta, actsSince, fetchXhtml, sparql } from "./cellar.mjs"
+import { parseAct } from "./act.mjs"
+import { applyAct, entriesOf, keyOf, stateFrom } from "./layer.mjs"
+import { parseRegime } from "./parse.mjs"
+
+const HERE = dirname(fileURLToPath(import.meta.url))
+const arg = (n, d) => (process.argv.includes(n) ? process.argv[process.argv.indexOf(n) + 1] : d)
+const CACHE = arg("--cache", join(HERE, "../../out/sanctions-oj"))
+const OUT = arg("--out", join(CACHE, "build"))
+const OFFLINE = process.argv.includes("--offline")
+const PREV = arg("--prev", null)
+const DAY = 86_400_000
+
+const read = async (p) => readFile(p, "utf8").catch(() => null)
+async function cached(path, fetcher) {
+  const have = await read(path)
+  if (have) return have
+  if (OFFLINE) return null
+  const got = await fetcher()
+  if (got) {
+    await mkdir(dirname(path), { recursive: true })
+    await writeFile(path, got)
+  }
+  return got
+}
+
+const { regimes: table } = JSON.parse(await readFile(arg("--regimes", join(HERE, "regimes.json")), "utf8"))
+const regimeId = (r) => r.base.slice(1) // "32014R0269" → "2014R0269"
+const consDate = (r) => r.consolidation.slice(-8).replace(/(\d{4})(\d\d)(\d\d)/, "$1-$2-$3")
+const refOf = (id) => (id.slice(0, 4) >= "2015" ? `${id.slice(0, 4)}/${+id.slice(5)}` : `${+id.slice(5)}/${id.slice(0, 4)}`)
+
+const problems = [] // guard failures (build refused)
+const warnings = []
+
+// 1. Base consolidations.
+const base = {}
+for (const r of table) {
+  const html = await cached(join(CACHE, "cons", `${r.consolidation}.xhtml`), () => fetchXhtml(r.consolidation))
+  if (!html) {
+    problems.push(`${regimeId(r)}: consolidation ${r.consolidation} not available`)
+    continue
+  }
+  const parsed = parseRegime(html, { regime: regimeId(r) })
+  base[regimeId(r)] = { r, parsed, html: createHash("sha256").update(html).digest("hex") }
+  if (!parsed.entries.length && !r.expectEmpty?.reason) problems.push(`${regimeId(r)}: no entries parsed and no expectEmpty reason in regimes.json (condition 3)`)
+}
+
+// 2. Amending acts newer than each consolidation (31 days of overlap; applying twice is idempotent).
+const since = table.map(consDate).sort()[0]
+const sinceDate = new Date(new Date(since).getTime() - 31 * DAY).toISOString().slice(0, 10)
+let actList = JSON.parse((await read(join(CACHE, "acts.json"))) ?? "null")
+if (!actList && !OFFLINE) {
+  actList = await actsSince(sinceDate, table.map((r) => refOf(regimeId(r))))
+  await mkdir(CACHE, { recursive: true })
+  await writeFile(join(CACHE, "acts.json"), JSON.stringify(actList))
+}
+actList ??= []
+const acts = []
+for (const a of actList) {
+  const html = await cached(join(CACHE, "acts", `${a.celex}.xhtml`), () => fetchXhtml(a.celex))
+  if (!html) continue
+  acts.push({ ...parseAct(html, { celex: a.celex }), listedDate: a.date })
+}
+
+// 3. Layer per regime, in publication order.
+const result = {}
+const unparsed = []
+const textOnly = []
+for (const [id, b] of Object.entries(base)) {
+  const state = stateFrom(b.parsed.entries)
+  const inScope = new Set(b.parsed.annexes.map((a) => a.id))
+  const stats = { added: 0, replaced: 0, deleted: 0, already: 0, acts: [] }
+  const mine = acts
+    .filter((a) => a.targets.includes(id) || a.ops.some((o) => o.regime === id))
+    .filter((a) => (a.ojDate ?? a.listedDate) > new Date(new Date(consDate(b.r)).getTime() - 31 * DAY).toISOString().slice(0, 10))
+    .sort((x, y) => (x.ojDate ?? "").localeCompare(y.ojDate ?? "") || x.celex.localeCompare(y.celex))
+  for (const a of mine) {
+    if (a.unsupported.length) {
+      const textual = a.unsupported.every((u) => /no ANNEX section/.test(u.reason))
+      // An instruction that names an annex which is not a parsed person list (goods, vessels, ...) is out of scope.
+      const outside = a.unsupported.every((u) => u.annex && !inScope.has(u.annex))
+      if (outside) {
+        stats.outOfScope = (stats.outOfScope ?? 0) + 1
+        continue
+      }
+      ;(textual ? textOnly : unparsed).push({ celex: a.celex, regime: id, ojDate: a.ojDate, reasons: a.unsupported.map((u) => `${u.reason}${u.annex ? ` (annex ${u.annex})` : ""}`) })
+      continue
+    }
+    const ops = a.ops.filter((o) => o.regime === id && inScope.has(o.annex))
+    if (!ops.length) continue // touches an annex that is not a parsed person list (goods, vessels, ...)
+    const res = applyAct(state, { ...a, ops }, null)
+    if (res.conflicts.length) unparsed.push({ celex: a.celex, regime: id, ojDate: a.ojDate, reasons: res.conflicts.slice(0, 5) })
+    else {
+      for (const k of ["added", "replaced", "deleted", "already"]) stats[k] += res[k]
+      stats.acts.push(a.celex)
+    }
+  }
+  result[id] = { entries: entriesOf(state), stats, base: b }
+}
+
+// 4. Lineage completeness (condition 1): every source act needs OJ date + Cellar URI.
+const celexOf = (e) => {
+  const c = e.lineage?.celex
+  return c ? decodeURIComponent(c).replace(/R\(\d+\)$/, "") : null
+}
+const need = new Set(Object.keys(result).map((id) => `3${id}`))
+for (const { entries } of Object.values(result)) for (const e of entries) if (celexOf(e)) need.add(celexOf(e))
+const meta = {}
+const metaPath = join(CACHE, "act-meta.json")
+Object.assign(meta, JSON.parse((await read(metaPath)) ?? "{}"))
+const missing = [...need].filter((c) => !meta[c])
+if (missing.length && !OFFLINE) {
+  for (let i = 0; i < missing.length; i += 80) Object.assign(meta, await actMeta(missing.slice(i, i + 80)))
+  await writeFile(metaPath, JSON.stringify(meta))
+}
+
+const rows = []
+const lineageRows = []
+let ambiguous = 0
+for (const [id, { entries, base: b }] of Object.entries(result)) {
+  const seen = new Map()
+  for (const e of entries) {
+    const k = keyOf(id, e.annex, e.section, e.no)
+    seen.set(k, (seen.get(k) ?? 0) + 1)
+  }
+  for (const e of entries) {
+    const k = keyOf(id, e.annex, e.section, e.no)
+    const dup = seen.get(k) > 1
+    if (dup) ambiguous++
+    const eid = dup ? `${k}#${e.table}` : k
+    const c = celexOf(e)
+    const m = c ? meta[c] : null
+    const own = `3${id}` // entries without an amendment marker come from the regulation itself
+    const ojDate = e.lineage?.ojDate ?? m?.ojDate ?? (c ? null : meta[own]?.ojDate ?? null)
+    const lin = {
+      id: eid,
+      regime: id,
+      annex: e.annex,
+      entry: e.no,
+      sourceAct: c ?? own,
+      ojDate,
+      listedOn: e.listedOn || null,
+      baseConsolidation: e.lineage?.marker === "act" ? null : b.r.consolidation,
+      cellar: `https://publications.europa.eu/resource/celex/${c ?? own}`,
+    }
+    const absent = ["sourceAct", "ojDate", "cellar"].filter((f) => !lin[f])
+    if (absent.length) problems.push(`${eid}: lineage missing ${absent.join(",")}`)
+    lineageRows.push(lin)
+    for (const name of e.names) rows.push({ id: eid, name })
+  }
+}
+const seenRow = new Set()
+const entries = rows.filter((r) => (seenRow.has(r.id + "\0" + r.name) ? false : seenRow.add(r.id + "\0" + r.name)))
+
+// 5. Count guard vs the previous build.
+const prev = PREV ? JSON.parse((await read(PREV)) ?? "null") : null
+const counts = Object.fromEntries(Object.entries(result).map(([id, v]) => [id, v.entries.length]))
+if (prev) for (const [id, n] of Object.entries(prev.counts ?? {})) if (n > 0 && (counts[id] ?? 0) < n * 0.98) problems.push(`${id}: ${counts[id] ?? 0} entries vs ${n} in the previous build (more than 2% down)`)
+if (ambiguous) warnings.push(`${ambiguous} entries share a key across tables; acts cannot target them`)
+
+const snapshot = {
+  fetchedAt: [...acts.map((a) => a.ojDate), ...Object.values(meta).map((m) => m.ojDate)].filter(Boolean).sort().at(-1) ?? null,
+  source: "route2",
+  entries,
+}
+const snapJson = JSON.stringify(snapshot)
+const report = {
+  builtAt: new Date().toISOString(),
+  snapshotSha256: createHash("sha256").update(snapJson).digest("hex"),
+  rows: entries.length,
+  entryCount: lineageRows.length,
+  counts,
+  stats: Object.fromEntries(Object.entries(result).map(([id, v]) => [id, v.stats])),
+  annexes: Object.fromEntries(Object.entries(result).map(([id, v]) => [id, v.base.parsed.annexes.map((a) => `${a.id}:${a.count}`)])),
+  unparsedActs: unparsed,
+  textOnlyActs: textOnly,
+  unverifiedEmpty: Object.entries(base).filter(([, v]) => !v.parsed.entries.length).map(([id, v]) => ({ regime: id, ...v.r.expectEmpty })),
+  warnings,
+  problems,
+}
+await mkdir(OUT, { recursive: true })
+await writeFile(join(OUT, "report.json"), JSON.stringify(report, null, 1) + "\n")
+if (problems.length) {
+  console.error(`REFUSED: ${problems.length} problem(s)\n` + problems.slice(0, 20).join("\n"))
+  process.exit(1)
+}
+await writeFile(join(OUT, "snapshot.json"), snapJson)
+await writeFile(join(OUT, "lineage.jsonl"), lineageRows.map((r) => JSON.stringify(r)).join("\n") + "\n")
+console.log(`ok: ${report.entryCount} entries, ${report.rows} rows, fetchedAt ${snapshot.fetchedAt}, unparsed acts ${unparsed.length}`)

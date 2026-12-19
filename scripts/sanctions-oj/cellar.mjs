@@ -34,3 +34,25 @@ export async function fetchXhtml(celex) {
   if (!res.ok) throw new Error(`cellar ${celex} ${res.status}`)
   return await res.text()
 }
+
+/** Council/Commission acts on restrictive measures published since `since` (YYYY-MM-DD), newest last. */
+export async function actsSince(since, refs) {
+  const rows = await sparql(`PREFIX cdm: <http://publications.europa.eu/ontology/cdm#>
+SELECT DISTINCT ?celex ?date ?title WHERE {
+  ?w cdm:resource_legal_id_celex ?celex . ?w cdm:work_date_document ?date .
+  ?e cdm:expression_belongs_to_work ?w ; cdm:expression_uses_language <http://publications.europa.eu/resource/authority/language/ENG> ; cdm:expression_title ?title .
+  FILTER(?date >= "${since}"^^<http://www.w3.org/2001/XMLSchema#date> && REGEX(STR(?celex),"^3[0-9]{4}R[0-9]{4}$") && (CONTAINS(?title,"restrictive measures") || CONTAINS(?title,"Iraq")) && REGEX(?title,"^(Council|Commission)"))
+} ORDER BY ?date LIMIT 5000`)
+  return rows.filter((r) => refs.some((x) => r.title.includes(x)) && !/Corrigendum/i.test(r.title))
+}
+
+/** OJ publication date, entry-into-force date and ELI per CELEX (one query). */
+export async function actMeta(celexes) {
+  if (!celexes.length) return {}
+  const rows = await sparql(`PREFIX cdm: <http://publications.europa.eu/ontology/cdm#>
+SELECT DISTINCT ?celex ?oj ?oj2 ?eif ?eli WHERE {
+  ?w cdm:resource_legal_id_celex ?celex . FILTER(STR(?celex) IN (${celexes.map((c) => `"${c}"`).join(",")}))
+  OPTIONAL { ?w cdm:official-journal-act_date_publication ?oj } OPTIONAL { ?w cdm:resource_legal_published_in_official-journal ?oji . ?oji cdm:publication_general_date_publication ?oj2 } OPTIONAL { ?w cdm:resource_legal_date_entry-into-force ?eif } OPTIONAL { ?w cdm:resource_legal_eli ?eli }
+}`)
+  return Object.fromEntries(rows.map((r) => [r.celex, { ojDate: r.oj ?? r.oj2 ?? null, effective: r.eif ?? null, eli: r.eli ?? null }]))
+}

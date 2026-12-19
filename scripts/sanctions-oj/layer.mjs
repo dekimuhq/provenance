@@ -1,0 +1,79 @@
+// Apply parsed amending-act operations (act.mjs) to the entries parsed from a consolidated base (parse.mjs).
+// Every operation is accounted for: a replace must match exactly the entries it names, a delete must hit
+// existing entries, an add must not collide with a different entry. Anything else is a conflict, and the
+// act is not applied (build.mjs reports it as unparsed: the list ages, the founder is paged).
+const norm = (s) => s.toLowerCase().replace(/[‘’“”"'`´]/g, "").replace(/\s+/g, " ").trim()
+const same = (a, b) => {
+  const [x, y] = [a.map(norm).sort(), b.map(norm).sort()]
+  return x.length === y.length && x.every((v, i) => v === y[i])
+}
+
+/** Exact key first; when the act names no section, any single entry with that annex + number. */
+function find(map, regime, annex, section, no) {
+  const exact = map.get(keyOf(regime, annex, section, no))
+  if (exact || section) return { key: keyOf(regime, annex, section, no), cur: exact }
+  const hits = [...map.entries()].filter(([k]) => k.startsWith(`${regime}|${annex}|`) && k.endsWith(`|${no}`))
+  if (hits.length === 1) return { key: hits[0][0], cur: hits[0][1] }
+  return { key: keyOf(regime, annex, section, no), cur: hits.length ? hits.flatMap(([, v]) => v) : undefined }
+}
+
+export const keyOf = (regime, annex, section, no) => `${regime}|${annex}|${section || "-"}|${no}`
+
+/** @returns {{map: Map<string, object[]>}} key → entries (more than one = ambiguous across tables) */
+export function stateFrom(entries) {
+  const map = new Map()
+  for (const e of entries) {
+    const k = keyOf(e.regime, e.annex, e.section, e.no)
+    ;(map.get(k) ?? map.set(k, []).get(k)).push(e)
+  }
+  return { map }
+}
+
+/**
+ * Apply one act to a state. Returns {applied, already, conflicts[]}; mutates the state only when there
+ * are no conflicts (all-or-nothing per act).
+ */
+export function applyAct(state, act, meta) {
+  const staged = new Map(state.map)
+  const stats = { added: 0, replaced: 0, deleted: 0, already: 0 }
+  const conflicts = []
+  const lineage = { celex: act.celex, marker: "act", ojDate: meta?.ojDate ?? act.ojDate, effective: meta?.effective ?? null, eli: meta?.eli ?? null }
+  for (const op of act.ops) {
+    if (op.op === "delete") {
+      for (const no of op.numbers) {
+        const { key: k, cur } = find(staged, op.regime, op.annex, op.section, no)
+        if (!cur) stats.already++ // not present: an earlier consolidation or act already removed it
+        else if (cur.length > 1) conflicts.push(`delete ${k}: ambiguous across tables`)
+        else {
+          staged.delete(k)
+          stats.deleted++
+        }
+      }
+      continue
+    }
+    for (const e of op.entries) {
+      const { key: k, cur } = find(staged, op.regime, op.annex, e.section || op.section, e.no)
+      const next = { ...e, section: e.section || op.section, lineage }
+      if (op.op === "add") {
+        if (!cur) {
+          staged.set(k, [next])
+          stats.added++
+        } else if (cur.length === 1 && same(cur[0].names, e.names)) stats.already++
+        else conflicts.push(`add ${k}: slot already holds a different entry (${cur[0].names[0]} vs ${e.names[0]})`)
+      } else if (op.op === "replace") {
+        if (!cur) conflicts.push(`replace ${k}: no entry to replace (${e.names[0]})`)
+        else if (cur.length > 1) conflicts.push(`replace ${k}: ambiguous across tables`)
+        else if (same(cur[0].names, e.names) && cur[0].lineage?.celex === act.celex) stats.already++
+        else {
+          staged.set(k, [{ ...next, section: cur[0].section, table: cur[0].table }])
+          stats.replaced++
+        }
+      }
+    }
+  }
+  if (conflicts.length) return { ...stats, conflicts }
+  state.map = staged
+  return { ...stats, conflicts: [] }
+}
+
+export const entriesOf = (state) => [...state.map.values()].flat()
