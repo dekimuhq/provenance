@@ -6,7 +6,9 @@ Dated, hashed snapshots of the public sources the Dekimu ecosystem depends on, k
 - `manifest/<source>.jsonl` is append-only: one row (URL, time, SHA-256, size, headers) each time a file's bytes change. It is never rewritten.
 - `scripts/fetch.mjs` does the fetching: one request per second, a plain user agent, no credentials.
 
-Bytes are kept as the latest copy plus one previous. The manifest keeps every hash, so an old version can still be checked against its hash if someone holds a copy.
+Bytes are kept as the latest copy plus one previous (`<name>` and `<name>.prev`). The manifest keeps every hash, so an old version can still be checked against its hash if someone holds a copy.
+
+A daily workflow (`snapshot.yml`) does the fetching. It commits new manifest rows to `main`, and republishes the bytes of licence-checked sources as one rewritten commit on the `snapshots` branch, so the repo never grows by more than two copies of each file. `NOTICE.md` on that branch gives the source, terms and attribution of each.
 
 ## Check a file
 
@@ -20,13 +22,19 @@ grep <that-hash> manifest/ecb-fx.jsonl
 ```sh
 node scripts/fetch.mjs --check   # validate sources.public.json, no network
 node scripts/fetch.mjs           # fetch everything, append changed files to the manifest
+node scripts/fetch.mjs --fill    # also write bytes that are unchanged but missing locally
+node scripts/publish.mjs         # keep only licence-checked sources in out/ (what the workflow publishes)
 ```
 
 Needs Node 22 or newer. No dependencies.
 
 ## Scope
 
-Open-reuse sources only (EU, government and public-register data). A source with `licenceChecked: false` is fetched and hashed, but its bytes are not republished until the licence is confirmed. Copyrighted vendor pages are not listed here.
+Two kinds of source. Open-reuse sources (EU, government and public-register data) have `licenceChecked: true`, with the terms' URL and the date we read them, and their bytes are republished. Everything else is `licenceChecked: false`: fetched and hashed, bytes not republished. That covers the vendor data processing agreements (copyrighted) and the California data broker CSV (it lists contact names and emails). For those, the published hash is the evidence: anyone holding a copy of the page can check it against the manifest.
+
+The EU acts are the Official Journal originals by CELEX number, not consolidated versions. Which formats exist depends on the act's age, so a missing PDF or XHTML is logged as `absent`, and only an act with neither fails the run.
+
+To add an EU act, add its CELEX number to `eurlex-cellar` in `sources.public.json`.
 
 ## Licence
 

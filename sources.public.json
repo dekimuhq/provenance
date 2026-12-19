@@ -5,8 +5,11 @@
       "id": "ecb-fx",
       "title": "ECB euro foreign exchange reference rates (daily + full history)",
       "cadence": "daily",
-      "licence": "ECB reuse policy (attribution)",
-      "licenceChecked": false,
+      "licence": "ECB reuse policy: free use with the ECB cited as source, changes stated",
+      "licenceUrl": "https://www.ecb.europa.eu/services/disclaimer/html/index.en.html",
+      "licenceChecked": true,
+      "licenceCheckedOn": "2026-12-19",
+      "attribution": "Source: European Central Bank (https://www.ecb.europa.eu)",
       "files": [
         { "name": "eurofxref-daily.xml", "url": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml" },
         { "name": "eurofxref-hist.xml", "url": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist.xml" }
@@ -16,8 +19,11 @@
       "id": "aeat-verifactu",
       "title": "AEAT Verifactu technical information, WSDL, schema and web-services description",
       "cadence": "weekly",
-      "licence": "to confirm (Spanish public-sector reuse)",
-      "licenceChecked": false,
+      "licence": "AEAT reuse conditions (RD 1495/2011 basic mode): commercial reuse allowed, cite the source and date, no distortion, no implied endorsement",
+      "licenceUrl": "https://sede.agenciatributaria.gob.es/Sede/gobierno-abierto/reutilizacion-informacion/condiciones-reutilizacion.html",
+      "licenceChecked": true,
+      "licenceCheckedOn": "2026-12-19",
+      "attribution": "Source: Agencia Estatal de Administración Tributaria (https://sede.agenciatributaria.gob.es)",
       "files": [
         { "name": "informacion-tecnica.html", "url": "https://sede.agenciatributaria.gob.es/Sede/iva/sistemas-informaticos-facturacion-verifactu/informacion-tecnica.html" },
         { "name": "SistemaFacturacion.wsdl", "url": "https://www2.agenciatributaria.gob.es/static_files/common/internet/dep/aplicaciones/es/aeat/tikeV1.0/cont/ws/SistemaFacturacion.wsdl" },
@@ -29,8 +35,11 @@
       "id": "eu-lotl",
       "title": "EU List of Trusted Lists (eIDAS), the pointer file to the member-state trusted lists",
       "cadence": "daily",
-      "licence": "Commission reuse (Decision 2011/833/EU), to confirm",
-      "licenceChecked": false,
+      "licence": "Commission reuse (Decision 2011/833/EU): source acknowledged, meaning not distorted",
+      "licenceUrl": "https://commission.europa.eu/legal-notice_en",
+      "licenceChecked": true,
+      "licenceCheckedOn": "2026-12-19",
+      "attribution": "Source: European Commission (https://ec.europa.eu/tools/lotl)",
       "files": [
         { "name": "eu-lotl.xml", "url": "https://ec.europa.eu/tools/lotl/eu-lotl.xml" }
       ]
@@ -39,7 +48,7 @@
       "id": "ca-data-brokers",
       "title": "California data broker registry (CPPA), complete CSV",
       "cadence": "weekly",
-      "licence": "California public record, terms to confirm",
+      "licence": "California public record; no licence stated on the registry page. The CSV carries contact names and emails, so the bytes stay private (hash only) even if the state treats it as public domain",
       "licenceChecked": false,
       "files": [
         { "name": "complete-reg-data-brokers.csv", "url": "https://cppa.ca.gov/data_broker_registry/complete-reg-data-brokers.csv" }
@@ -49,8 +58,11 @@
       "id": "commission-ai-content-cop",
       "title": "Commission Code of Practice on Transparency of AI-generated Content (page, still changing)",
       "cadence": "daily",
-      "licence": "Commission reuse (Decision 2011/833/EU), to confirm",
-      "licenceChecked": false,
+      "licence": "Commission web content: CC BY 4.0 unless a notice says otherwise (Decision 2011/833/EU)",
+      "licenceUrl": "https://commission.europa.eu/legal-notice_en",
+      "licenceChecked": true,
+      "licenceCheckedOn": "2026-12-19",
+      "attribution": "Source: European Commission (https://digital-strategy.ec.europa.eu)",
       "files": [
         { "name": "code-practice-ai-generated-content.html", "url": "https://digital-strategy.ec.europa.eu/en/policies/code-practice-ai-generated-content" }
       ]
@@ -59,8 +71,11 @@
       "id": "boe-laws",
       "title": "Spanish consolidated laws cited by the Dekimu ecosystem (BOE open-data API)",
       "cadence": "weekly",
-      "licence": "BOE open data (CC BY 4.0 per BOE legal notice), to confirm",
-      "licenceChecked": false,
+      "licence": "BOE reuse conditions (in force 28-06-2024): commercial reuse allowed, cite source, consolidated text is informative only, no implied official status",
+      "licenceUrl": "https://www.boe.es/informacion/aviso_legal/index.php",
+      "licenceChecked": true,
+      "licenceCheckedOn": "2026-12-19",
+      "attribution": "Fuente de los datos: Agencia Estatal Boletín Oficial del Estado (https://www.boe.es). Textos consolidados de carácter meramente informativo.",
       "files": [
         { "name": "BOE-A-2007-20555.xml", "url": "https://www.boe.es/datosabiertos/api/legislacion-consolidada/id/BOE-A-2007-20555/texto", "accept": "application/xml" },
         { "name": "BOE-A-2012-14696.xml", "url": "https://www.boe.es/datosabiertos/api/legislacion-consolidada/id/BOE-A-2012-14696/texto", "accept": "application/xml" },
@@ -80,16 +95,59 @@
       ]
     },
     {
-      "id": "eurlex-cellar",
-      "title": "EU acts via the Publications Office (Cellar) by CELEX number: starter set, full list is derived from our repo citations",
-      "cadence": "weekly",
-      "licence": "Commission reuse (Decision 2011/833/EU), to confirm",
+      "id": "vendor-dpas",
+      "title": "Data processing agreements and Data Privacy Framework statements of the vendors that process customer data for the Dekimu ecosystem",
+      "cadence": "daily",
+      "licence": "Copyrighted vendor documents: fetched and hashed only, bytes are not republished. A hash proves what a page said on a date to anyone who holds a copy",
       "licenceChecked": false,
       "files": [
-        { "name": "32024R1689.pdf", "url": "https://publications.europa.eu/resource/celex/32024R1689", "accept": "application/pdf", "acceptLanguage": "eng" },
-        { "name": "32024R1689.xhtml", "url": "https://publications.europa.eu/resource/celex/32024R1689", "accept": "application/xhtml+xml", "acceptLanguage": "eng" },
-        { "name": "32016R0679.pdf", "url": "https://publications.europa.eu/resource/celex/32016R0679", "accept": "application/pdf;type=pdfa1a", "acceptLanguage": "eng" },
-        { "name": "32016R0679.xhtml", "url": "https://publications.europa.eu/resource/celex/32016R0679", "accept": "application/xhtml+xml", "acceptLanguage": "eng" }
+        { "name": "stripe-dpa.html", "url": "https://stripe.com/legal/dpa" },
+        { "name": "stripe-dpf.html", "url": "https://stripe.com/legal/data-privacy-framework" },
+        { "name": "vercel-dpa.html", "url": "https://vercel.com/legal/dpa" },
+        { "name": "upstash-dpa.pdf", "url": "https://upstash.com/trust/dpa.pdf" },
+        { "name": "resend-dpa.html", "url": "https://resend.com/legal/dpa" },
+        { "name": "anthropic-dpa.html", "url": "https://www.anthropic.com/legal/data-processing-addendum" },
+        { "name": "scaleway-dpa.pdf", "url": "https://www-uploads.scaleway.com/DPA_2024_ENG_b0abb5cc26.pdf" },
+        { "name": "github-dpa.pdf", "url": "https://github.com/customer-terms/github-data-protection-agreement", "allowStatus": 500 }
+      ]
+    },
+    {
+      "id": "dpf-participants",
+      "title": "Data Privacy Framework participants list (US Department of Commerce), the full export the website offers as a spreadsheet",
+      "cadence": "daily",
+      "licence": "US Government database; no reuse terms checked yet, so hash only",
+      "licenceChecked": false,
+      "files": [
+        {
+          "name": "DataPrivacyFrameworkParticipantsList.xlsx",
+          "url": "https://dpfapi.azurewebsites.net/api/downloadFile",
+          "method": "POST",
+          "body": { "FileName": "DataPrivacyFrameworkParticipantsList.xlsx", "FileSizeKB": 3600, "FileType": "xlsx", "Id": 0, "Guid": "DataPrivacyFrameworkParticipantsList.xlsx" }
+        }
+      ]
+    },
+    {
+      "id": "eurlex-cellar",
+      "title": "EU acts as published in the Official Journal, via the Publications Office (Cellar), by CELEX number. The list is every act cited in the Dekimu repos; originals, not consolidated versions",
+      "cadence": "weekly",
+      "licence": "EUR-Lex legal notice: legal documents may be reused commercially or not (Decision 2011/833/EU); only the Official Journal is authentic",
+      "licenceUrl": "https://eur-lex.europa.eu/content/legal-notice/legal-notice.html",
+      "licenceChecked": true,
+      "licenceCheckedOn": "2026-12-19",
+      "attribution": "Source: Publications Office of the European Union (https://publications.europa.eu), Official Journal of the European Union",
+      "celex": [
+        "31985L0374", "31993L0013", "31996L0009", "31998L0006", "31999L0093", "32000L0031",
+        "32000L0035", "32002L0058", "32003L0088", "32005L0029", "32006L0112", "32006L0114",
+        "32008L0008", "32008R0593", "32009L0136", "32010R0904", "32011L0007", "32011L0083",
+        "32011L0093", "32011R0282", "32012R1215", "32013L0011", "32013R0524", "32014R0269",
+        "32014R0910", "32015D1505", "32015L2366", "32016L0680", "32016L1148", "32016L2102",
+        "32016R0679", "32016R1011", "32017L1132", "32018D1523", "32018L1673", "32018L1972",
+        "32018R0302", "32019L0770", "32019L0771", "32019L0882", "32019L1995", "32019L2161",
+        "32019R1150", "32021D0914", "32021D0915", "32021R0821", "32022L2555", "32022R2065",
+        "32022R2554", "32023D1795", "32023L2673", "32023R2854", "32024L0825", "32024L1226",
+        "32024L2853", "32024R0886", "32024R1183", "32024R1689", "32024R1739", "32024R1772",
+        "32024R2690", "32024R2847", "32024R3228", "32025L0516", "32025R2518", "32026D0179",
+        "32026D1347", "32026R1073", "32026R1744", "32026R1881"
       ]
     }
   ]

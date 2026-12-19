@@ -5,12 +5,14 @@
 //
 //   node scripts/fetch.mjs                # fetch everything
 //   node scripts/fetch.mjs --only ecb-fx  # one source
+//   node scripts/fetch.mjs --fill         # also write bytes that are unchanged but missing from out/
+//   node scripts/fetch.mjs --due          # scheduled mode: weekly sources only on Mondays (UTC)
 //   node scripts/fetch.mjs --check        # validate sources.public.json, no network
 //
 // Exit code 1 if any file failed to fetch or the sources file is invalid.
 
 import { createHash } from "node:crypto"
-import { appendFile, mkdir, readFile, writeFile } from "node:fs/promises"
+import { appendFile, mkdir, readFile, rename, stat, writeFile } from "node:fs/promises"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 
@@ -20,9 +22,27 @@ const DELAY_MS = 1000 // one request per second per run: these are public instit
 
 const args = process.argv.slice(2)
 const checkOnly = args.includes("--check")
+const due = args.includes("--due")
+const fill = args.includes("--fill")
 const only = args.includes("--only") ? args[args.indexOf("--only") + 1] : null
 
-const { sources } = JSON.parse(await readFile(join(ROOT, "sources.public.json"), "utf8"))
+const { sources: raw } = JSON.parse(await readFile(join(ROOT, "sources.public.json"), "utf8"))
+
+// A source may list `celex` numbers instead of files: each becomes the Official Journal
+// original as PDF and as XHTML, fetched from the Publications Office (Cellar).
+const sources = raw.map((s) => {
+  if (!s.celex) return s
+  const files = [...(s.files ?? [])]
+  for (const c of s.celex) {
+    const url = `https://publications.europa.eu/resource/celex/${c}`
+    // Which formats exist depends on the act's age (old directives: no XHTML; 2024+ acts: PDF/A-2a),
+    // so each file tries its variants in order and a format that does not exist is not an error.
+    const pdf = ["application/pdf;type=pdfa1a", "application/pdf;type=pdfa2a", "application/pdf;type=pdfa1b"]
+    files.push({ name: `${c}.pdf`, url, accept: pdf, acceptLanguage: "eng", celex: c })
+    files.push({ name: `${c}.xhtml`, url, accept: ["application/xhtml+xml", "text/html"], acceptLanguage: "eng", celex: c })
+  }
+  return { ...s, files }
+})
 
 function validate() {
   const errors = []
@@ -32,14 +52,20 @@ function validate() {
     if (ids.has(s.id)) errors.push(`duplicate id: ${s.id}`)
     ids.add(s.id)
     for (const k of ["title", "cadence", "licence"]) if (!s[k]) errors.push(`${s.id}: missing ${k}`)
+    if (!["daily", "weekly"].includes(s.cadence)) errors.push(`${s.id}: cadence must be daily or weekly`)
     if (typeof s.licenceChecked !== "boolean") errors.push(`${s.id}: licenceChecked must be boolean`)
+    if (s.licenceChecked && !(/^https:\/\//.test(s.licenceUrl ?? "") && /^\d{4}-\d{2}-\d{2}$/.test(s.licenceCheckedOn ?? "")))
+      errors.push(`${s.id}: licenceChecked needs licenceUrl (https) and licenceCheckedOn (YYYY-MM-DD)`)
     const names = new Set()
     for (const f of s.files ?? []) {
       if (!/^[A-Za-z0-9._-]+$/.test(f.name ?? "")) errors.push(`${s.id}: bad file name ${f.name}`)
       if (names.has(f.name)) errors.push(`${s.id}: duplicate file name ${f.name}`)
       names.add(f.name)
       if (!/^https:\/\//.test(f.url ?? "")) errors.push(`${s.id}/${f.name}: url must be https`)
+      if (f.method && !["GET", "POST"].includes(f.method)) errors.push(`${s.id}/${f.name}: method must be GET or POST`)
     }
+    for (const c of s.celex ?? []) if (!/^3\d{4}[A-Z]\d{4}$/.test(c)) errors.push(`${s.id}: bad CELEX ${c}`)
+    if (new Set(s.celex ?? []).size !== (s.celex ?? []).length) errors.push(`${s.id}: duplicate CELEX`)
     if (!s.files?.length) errors.push(`${s.id}: no files`)
   }
   return errors
@@ -69,35 +95,77 @@ async function lastRows(id) {
   }
 }
 
+// Try each Accept value in order (a 4xx moves to the next); one retry on a 5xx or a network error.
+async function get(f) {
+  const accepts = [].concat(f.accept ?? [null])
+  let last
+  for (const accept of accepts) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const res = await fetch(f.url, {
+          method: f.method ?? "GET",
+          ...(f.body ? { body: JSON.stringify(f.body) } : {}),
+          redirect: "follow",
+          signal: AbortSignal.timeout(90_000),
+          headers: {
+            "user-agent": UA,
+            ...(f.body ? { "content-type": "application/json" } : {}),
+            ...(accept ? { accept } : {}),
+            ...(f.acceptLanguage ? { "accept-language": f.acceptLanguage } : {}),
+          },
+        })
+        if (res.ok) return res
+        // GitHub serves its DPA PDF with status 500; accept that only for a file that says so and is really a PDF.
+        if (f.allowStatus === res.status && /pdf/.test(res.headers.get("content-type") ?? "")) return res
+        last = new Error(`HTTP ${res.status}`)
+        if (res.status < 500) break
+      } catch (e) {
+        last = e
+      }
+      await new Promise((r) => setTimeout(r, 3000))
+    }
+  }
+  throw last
+}
+
+const have = new Set() // celex numbers with at least one format
 let failed = 0
 let first = true
 for (const s of sources) {
   if (only && s.id !== only) continue
+  if (due && s.cadence === "weekly" && new Date().getUTCDay() !== 1) continue
   const prev = await lastRows(s.id)
   for (const f of s.files) {
     if (!first) await new Promise((r) => setTimeout(r, DELAY_MS))
     first = false
     try {
-      const res = await fetch(f.url, {
-        redirect: "follow",
-        signal: AbortSignal.timeout(90_000),
-        headers: {
-          "user-agent": UA,
-          ...(f.accept ? { accept: f.accept } : {}),
-          ...(f.acceptLanguage ? { "accept-language": f.acceptLanguage } : {}),
-        },
-      })
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      let res
+      try {
+        res = await get(f)
+      } catch (e) {
+        if (f.celex && /HTTP (404|300)/.test(e.message)) {
+          console.log(`absent   ${s.id}/${f.name} (no such format)`)
+          continue
+        }
+        throw e
+      }
       const bytes = Buffer.from(await res.arrayBuffer())
       if (bytes.length === 0) throw new Error("empty body")
+      if (f.celex) have.add(f.celex)
       const sha256 = createHash("sha256").update(bytes).digest("hex")
       const before = prev.get(f.name)
+      const dest = join(ROOT, "out", s.id, f.name)
       if (before?.sha256 === sha256) {
-        console.log(`same     ${s.id}/${f.name}`)
+        if (fill && !(await stat(dest).catch(() => null))) {
+          await mkdir(join(ROOT, "out", s.id), { recursive: true })
+          await writeFile(dest, bytes)
+          console.log(`filled   ${s.id}/${f.name}`)
+        } else console.log(`same     ${s.id}/${f.name}`)
         continue
       }
       await mkdir(join(ROOT, "out", s.id), { recursive: true })
-      await writeFile(join(ROOT, "out", s.id, f.name), bytes)
+      if (before) await rename(dest, `${dest}.prev`).catch(() => {}) // keep exactly one previous copy
+      await writeFile(dest, bytes)
       const row = {
         id: s.id,
         name: f.name,
@@ -115,6 +183,17 @@ for (const s of sources) {
     } catch (e) {
       failed++
       console.error(`FAILED   ${s.id}/${f.name}: ${e.message}`)
+    }
+  }
+}
+// An act with no format at all is a real failure (wrong CELEX, or the Office moved it).
+for (const s of sources) {
+  if (only && s.id !== only) continue
+  if (due && s.cadence === "weekly" && new Date().getUTCDay() !== 1) continue
+  for (const c of s.celex ?? []) {
+    if (!have.has(c)) {
+      failed++
+      console.error(`FAILED   ${s.id}/${c}: no PDF or XHTML available`)
     }
   }
 }
