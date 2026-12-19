@@ -43,7 +43,10 @@ export function applyAct(state, act, meta) {
     if (op.op === "delete") {
       for (const no of op.numbers) {
         const { key: k, cur } = find(staged, op.regime, op.annex, op.section, no)
-        if (!cur) stats.already++ // not present: an earlier consolidation or act already removed it
+        if (!cur) {
+          stats.already++ // not present: an earlier consolidation or act already removed it
+          if (op.labels?.[no]) removed.push({ key: k, names: [op.labels[no]], already: true })
+        }
         else if (cur.length > 1) conflicts.push(`delete ${k}: ambiguous across tables`)
         else {
           removed.push({ key: k, names: cur[0].names })

@@ -95,7 +95,10 @@ export function parseAct(html, { celex }) {
     const numbers = [...new Set(deleteBlocks.flatMap((t) => [...deletedNumbers(t), ...[...t.matchAll(/(?:^|[;\s])[‘']?(\d{1,4})\.\s/g)].map((m) => m[1])]))]
     const regime = regimeRef ? regimeIdFromRef(regimeRef) : targets[0]
     if (numbers.length && regime && annex) unconsumed = false
-    if (numbers.length && regime && annex) ops.push({ op: "delete", regime, annex, section: sectionOf(main.match(/‘([^’]+)’/)?.[1] ?? ""), numbers })
+    // "5. Political Security Directorate; 6. General ..." names, when the act prints them next to the numbers.
+    const labels = {}
+    for (const t of deleteBlocks) for (const m of t.matchAll(/(?:^|[;\s])[‘']?(\d{1,4})\.\s+([^;‘’]{3,120}?)\s*(?=;|$|\.\s*$|[’'])/g)) labels[m[1]] ??= m[2].trim()
+    if (numbers.length && regime && annex) ops.push({ op: "delete", regime, annex, section: sectionOf(main.match(/‘([^’]+)’/)?.[1] ?? ""), numbers, labels })
     else unsupported.push({ reason: "deletion without readable entry numbers", annex, text: main.slice(0, 300) })
     deleteBlocks.length = 0
     main = ""

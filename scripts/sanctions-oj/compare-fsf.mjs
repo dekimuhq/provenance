@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Condition 2: coverage of the route-2 snapshot against an FSF CSV copy.
-//   node scripts/sanctions-oj/compare-fsf.mjs <fsf.csv> [snapshot.json] [--out report.json]
+//   node scripts/sanctions-oj/compare-fsf.mjs <fsf.csv> [snapshot.json] [--out report.json] [--deletions deletions.jsonl]
 // Names only (the apps' matcher reads names): every FSF name (whole name, else first+middle+last)
 // is looked up by normalised form in the route-2 snapshot. Reports missing names grouped by FSF
 // programme and by the regulation that listed them, plus names only route 2 has.
@@ -95,12 +95,21 @@ const fuzzyBest = (norm1) => {
   return best
 }
 for (const a of absentEntities) a.fuzzy = Math.max(...[...entityNames.get(a.entity).norms].map(fuzzyBest))
-const trulyAbsent = absentEntities.filter((a) => a.fuzzy < 0.85)
+// An FSF entity the OJ deleted (an applied act removed it) is not a hole of route 2: the FSF lags the Official Journal.
+const delPath = process.argv.includes("--deletions") ? process.argv[process.argv.indexOf("--deletions") + 1] : null
+const deleted = new Map() // normalised name → { celex, ojDate }
+if (delPath) for (const l of readFileSync(delPath, "utf8").split("\n").filter(Boolean)) { const d = JSON.parse(l); for (const n of d.names) deleted.set(norm(n), { celex: d.celex, ojDate: d.ojDate }) }
+for (const a of absentEntities) {
+  // The act's name may be shorter than the FSF's ("Ilunga KAMPETE" vs "Hugues Raston Ilunga Kampete"): every token of it inside an FSF name counts.
+  const hit = [...entityNames.get(a.entity).norms].flatMap((n) => [...deleted].filter(([d]) => d === n || (d.includes(" ") && d.split(" ").every((t) => n.split(" ").includes(t)))).map(([, v]) => v))[0]
+  if (hit) a.ojDeleted = hit
+}
+const trulyAbsent = absentEntities.filter((a) => a.fuzzy < 0.85 && !a.ojDeleted)
 const absentByReg = {}
 for (const a of absentEntities) absentByReg[`${a.programme} ${a.reg}`] = (absentByReg[`${a.programme} ${a.reg}`] ?? 0) + 1
 
 const report = {
-  entities: { total: entityNames.size, absent: absentEntities.length, absentEvenFuzzy: trulyAbsent.length, trulyAbsentByProgramme: Object.fromEntries(Object.entries(trulyAbsent.reduce((m, a) => ((m[a.programme] = (m[a.programme] ?? 0) + 1), m), {})).sort((a, b) => b[1] - a[1])), partial: Object.values(entityStats).reduce((n, s) => n + s.partial, 0) },
+  entities: { total: entityNames.size, absent: absentEntities.length, ojDeleted: absentEntities.filter((a) => a.ojDeleted).length, absentEvenFuzzy: trulyAbsent.length, trulyAbsentByProgramme: Object.fromEntries(Object.entries(trulyAbsent.reduce((m, a) => ((m[a.programme] = (m[a.programme] ?? 0) + 1), m), {})).sort((a, b) => b[1] - a[1])), partial: Object.values(entityStats).reduce((n, s) => n + s.partial, 0) },
   entityStatsByProgramme: Object.fromEntries(Object.entries(entityStats).sort((a, b) => b[1].absent - a[1].absent)),
   absentByRegulation: Object.fromEntries(Object.entries(absentByReg).sort((a, b) => b[1] - a[1]).slice(0, 40)),
   fsfRows: fsf.length,
