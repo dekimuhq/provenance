@@ -20,6 +20,41 @@ const PATRONYMIC = /^(?:\p{L}{2,}(?:[aoeiy]?vich|ovych|evych|[aoeiy]?vna|ych)|\p
 const LEGAL_FORM = /^(?:(?:public|open|closed|private)\s+)?(?:joint[- ]stock company|limited liability company|company)\s+|^(?:pjsc|ojsc|cjsc|jsc|llc|ooo|oao|zao|pao)\s+|^(?:(?:публичное|открытое|закрытое)\s+)?(?:акционерное общество|общество с ограниченной ответственностью)\s+|^(?:пао|оао|зао|ооо|ао)\s+/iu
 const QUOTES = /^[\s‘’'"“”«»]+|[\s‘’'"“”«»]+$/g
 
+// An alias list printed as one string: "HESA, HESA Trade Center, HTC, IAMCO" (the FSF prints each as its own name).
+// Only multi-word pieces and (entities) bare acronyms are kept: a one-word piece is a given name, a surname variant, a
+// place or a legal form ("Ali", "Ayyoub", "Tripoli", "LLC"), and the FSF does not list those as names of their own.
+// Persons: "SURNAME, Given" is one name, so two pieces split only when both are 2+ words and the second is not a rank
+// ("AL KUNI, Colonel Amid Husain"). An address in the string ("… Address: 30 Mira Street, Cherepovets") never splits.
+// Pieces are cleaned of trailing unbalanced ")" and dashes ("(b)" enumerators are already gone: PAREN blanked them); "née …" / "born …" notes are dropped.
+const ACRONYM = /^[\p{Lu}][\p{Lu}\p{N}-]{1,7}$/u
+// Legal-form words and place names that look like acronyms are not names; nor are multi-word legal forms or branch labels.
+const GENERIC = /^(?:LLC|LLP|LP|JSC|PJSC|OJSC|CJSC|PAO|OAO|ZAO|OOO|AO|ООО|ПАО|ОАО|ЗАО|АО|LTD|INC|PLC|SA|SAU|SARL|SRL|SPA|SAS|GMBH|AG|NV|BV|AB|OY|KG|FZE|FZC|FZCO|DMCC|LIMITED|UAE|USA|UK|EU|PRC|DPRK|HK)$/iu
+const GENERIC_PHRASE = /^(?:(?:public|private|closed|open|limited)\s+)*(?:joint[- ]stock\s+company|limited\s+liability\s+company|limited\s+company|company|limited|corporation)$|^(?:branch|office)\b|\b(?:branch|office)$/i
+// A piece that starts in lower case is the tail of a longer name, unless it is a name particle.
+const LOWER_START = /^\p{Ll}(?<!^(?=(?:al|el|ul|bin|ibn|abu|de|van|von)[\s-]).)/u
+const NOTE = /^(?:née|nee|born|a\.?k\.?a\.?|f\.?k\.?a\.?|alias)\b/i
+function aliasList(base, person) {
+  const pieces = base
+    .split(/,\s*/)
+    .map((a) => {
+      let x = a.replace(/[\s–-]+$/, "").trim()
+      while (x.endsWith(")") && (x.match(/\)/g) ?? []).length > (x.match(/\(/g) ?? []).length) x = x.slice(0, -1).trim()
+      return x
+    })
+    .filter((x) => x.length > 1 && /\p{L}/u.test(x))
+  if (pieces.length < 2 || /\bAddress\b/i.test(base)) return []
+  const words = (x) => x.split(/\s+/).length
+  // "AL KUNI, Amid Husain", "DAGALO, Al-Goney Hamdan": an all-capitals first piece is a surname, the rest its given names.
+  if (person && !/\p{Ll}/u.test(pieces[0])) return []
+  if (person && pieces.length === 2 && !(pieces.every((x) => words(x) >= 2) && !TITLE.test(pieces[1]))) return []
+  const open = (x) => {
+    let d = 0
+    for (const c of x) if ((d += c === "(" ? 1 : c === ")" ? -1 : 0) < 0) return true
+    return d !== 0
+  }
+  return pieces.filter((x) => !NOTE.test(x) && !GENERIC_PHRASE.test(x) && !open(x) && !LOWER_START.test(x) && !/\d{4}/.test(x) && (words(x) >= 2 || (!person && ACRONYM.test(x) && !GENERIC.test(x))))
+}
+
 /** @param {string[]} names @param {{person?: boolean}} opts @returns {string[]} originals first, then variants */
 export function expandNames(names, { person = false } = {}) {
   const out = new Set(names)
@@ -64,8 +99,7 @@ export function expandNames(names, { person = false } = {}) {
           if (bare.length > 1) out.add(bare)
         }
     }
-    const alts = base.split(/,\s+/)
-    if (alts.length > 2 && alts.every((a) => a.trim().split(/\s+/).length >= 2)) for (const a of alts) out.add(a.trim())
+    for (const a of aliasList(base, person)) out.add(a)
     if (person) {
       const t3 = base.split(/\s+/)
       if (t3.length >= 3) {
