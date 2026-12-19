@@ -23,6 +23,14 @@ const numbered = (t) => {
   const rows = tableRows(t).filter((r) => !r.mark)
   return rows.length > 0 && rows.every((r) => r.length === 2 && /^[‘'’]?\s*\d{1,4}\.?\s*$/.test(r[0].text) && r[1].paras.length)
 }
+/** Entry paragraphs → "NAME (alias ...) Other information: the rest": only the leading name/alias paragraphs are names. */
+const ALIAS_PARA = /^\(?\s*(?:(?:good|low) quality\s+)?(?:alias|a\.k\.a|f\.k\.a|n\.k\.a|also known as|formerly known as|name \(original script\)|original script)/i
+function headAndRest(ps) {
+  let i = 1
+  while (i < ps.length && ALIAS_PARA.test(ps[i])) i++
+  const rest = ps.slice(i).join(" ")
+  return ps.slice(0, i).join(" ") + (rest ? `. Other information: ${rest}` : "")
+}
 const isDataTable = (t) => tableRows(t).slice(0, 3).some((r) => !r.mark && r.some((c) => /^names?$/i.test(c.text)))
 
 export function parseAct(html, { celex }) {
@@ -34,7 +42,7 @@ export function parseAct(html, { celex }) {
     for (const c of n.children) {
       if (!isEl(c)) continue
       if (c.tag === "table" && isDataTable(c)) stream.push({ k: "data", table: c })
-      else if (c.tag === "table" && numbered(c)) for (const r of tableRows(c)) stream.push({ k: "text", cls: "numbered-entry", text: `‘${r[0].text.replace(/^[‘'’\s]+/, "").replace(/\.$/, "")}. ${r[1].paras.join(" ")}’` })
+      else if (c.tag === "table" && numbered(c)) for (const r of tableRows(c)) stream.push({ k: "text", cls: "numbered-entry", text: `‘${r[0].text.replace(/^[‘'’\s]+/, "").replace(/\.$/, "")}. ${headAndRest(r[1].paras)}’` })
       else if (c.tag === "p") {
         const t = text(c)
         if (t) stream.push({ k: "text", cls: cls(c).join(" "), text: t })

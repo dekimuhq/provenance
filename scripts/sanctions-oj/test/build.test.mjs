@@ -55,5 +55,5 @@ test("guard: more than 2% fewer entries than the previous build refuses the buil
   const second = setup({ entries: 90 })
   const r = run(second, ["--prev", join(first, "build", "report.json")])
   assert.equal(r.status, 1)
-  assert.match(r.stderr, /more than 2% down/)
+  assert.match(r.stderr, /more than 2% and 5 entries down/)
 })
