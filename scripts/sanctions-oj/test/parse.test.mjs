@@ -261,7 +261,9 @@ test("given names and surname in two paragraphs join, also with a footnote marke
       row("1.", ["Alexander Alexandrovich", "SAMOFAL ►M17 (*1) ◄"]) +
       row("2.", ["Socorro Elizabeth", "HERNÁNDEZ DE HERNÁNDEZ"]) +
       row("3.", ["Given Names", "Mixed Case Surname"]) +
-      row("4.", ["Given Names", "نام خانوادگی طولانی"]),
+      row("4.", ["Given Names", "نام خانوادگی طولانی"]) +
+      row("5.", ["Ivan Ivanovich", "PETROV ►C1 (*)"]) +
+      row("6.", ["Ivan Ivanovich", "SIDOROV ►A1 (* 2) ◄"]),
     entities: row("1.", "ACME LTD"),
   })
   const { entries } = parseRegime(html, { regime: "2099R0001" })
@@ -269,6 +271,8 @@ test("given names and surname in two paragraphs join, also with a footnote marke
   assert.ok(entries[1].names.includes("Socorro Elizabeth HERNÁNDEZ DE HERNÁNDEZ"))
   assert.ok(!entries[2].names.includes("Given Names Mixed Case Surname")) // 3-word surname only when capitalised
   assert.ok(!entries[3].names.includes("Given Names نام خانوادگی طولانی")) // uncased script is not "capitalised"
+  assert.ok(entries[4].names.includes("Ivan Ivanovich PETROV")) // corrigendum marker + bare footnote
+  assert.ok(entries[5].names.includes("Ivan Ivanovich SIDOROV")) // accession marker + "(* 2)"
 })
 
 test("a person annex printed as one paragraph (881/2002 Annex IA) is read, and an unparsed person annex is reported", () => {
