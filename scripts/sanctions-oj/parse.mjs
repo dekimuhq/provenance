@@ -53,7 +53,14 @@ const PREFIX = /^(?:russian|ukrainian|belarusian|arabic|farsi|persian|korean|chi
 const explodeAll = (xs) => [...new Set(xs.flatMap((x) => explodeName(x)))]
 
 /** One name-ish string → the distinct names it carries (aliases, script variants). */
+const INFIX = /^(.*?\S)\s*\(\s*(?:(?:good|low) quality\s+)?(?:a\.k\.a\.?|alias(?:es)?|also known as|or)\s*:?\s+([^()]*)\)\s*([^\s(,;].*)$/i
 export function explodeName(s) {
+  // "Munir (a.k.a. Mounir, Muneer) ADANOV" / "Fater (or Faater) Institute": the alias list sits inside the name.
+  const im = s.replace(MARKS, " ").match(INFIX)
+  if (im && !/\b(?:alias|a\.k\.a)/i.test(im[3].slice(0, 12))) {
+    const rest = im[3]
+    return explodeAll([`${im[1]} ${rest}`, ...im[2].split(/\s*[,;]\s*|\s+or\s+/).filter(Boolean).map((a) => `${a} ${rest}`)])
+  }
   const out = []
   const scripts = [] // script variants follow the primary name
   let t = s.replace(MARKS, " ").replace(/^\s*\(?\d{1,4}[.)]\s+(?=\S)/, "")
@@ -83,7 +90,21 @@ export function splitHead(head) {
   let h = head.replace(/^NAME:\s*/i, "").trim()
   const s = h.match(STOP)
   if (s) h = h.slice(0, s.index)
-  h = h.replace(/\s+(?:has|is|was|are|who|which|Listed pursuant)\s.*$/i, (m) => (h.length - m.length > 3 ? "" : m))
+  h = h.replace(/\s+(?:has|is|was|are|who|which|Listed pursuant|and the following)\s.*$/i, (m) => (h.length - m.length > 3 ? "" : m))
+  // "Name. Description ..." / "Name: Description ..." (267/2012 annex VIII): keep the name only. Abbreviations ("Co.", "S.A.") do not end a name.
+  if (h.length > 60) {
+    let depth = 0
+    for (let i = 0; i < h.length; i++) {
+      const c = h[i]
+      if (c === "(") depth++
+      else if (c === ")") depth = Math.max(0, depth - 1)
+      else if (depth === 0 && i >= 6 && ((c === "." && /^\.\s+[A-Z]/.test(h.slice(i, i + 3))) || (c === ":" && h[i + 1] === " "))) {
+        const before = h.slice(0, i)
+        if (!/(?:^|\s)(?:Co|Ltd|Inc|Corp|Dr|St|Mr|Ms|Prof|Eng|S\.?A|N\.?V|B\.?V|Gen|Col)$/i.test(before)) h = before
+        break
+      }
+    }
+  }
   const [name, ...aliases] = explodeName(h)
   return { name: name ?? "", aliases }
 }

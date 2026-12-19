@@ -36,6 +36,7 @@ export function stateFrom(entries) {
 export function applyAct(state, act, meta) {
   const staged = new Map(state.map)
   const stats = { added: 0, replaced: 0, deleted: 0, already: 0 }
+  const removed = [] // entries this act deletes: the build keeps them as the explanation for an FSF entry route 2 lacks
   const conflicts = []
   const lineage = { celex: act.celex, marker: "act", ojDate: meta?.ojDate ?? act.ojDate, effective: meta?.effective ?? null, eli: meta?.eli ?? null }
   for (const op of act.ops) {
@@ -45,6 +46,7 @@ export function applyAct(state, act, meta) {
         if (!cur) stats.already++ // not present: an earlier consolidation or act already removed it
         else if (cur.length > 1) conflicts.push(`delete ${k}: ambiguous across tables`)
         else {
+          removed.push({ key: k, names: cur[0].names })
           staged.delete(k)
           stats.deleted++
         }
@@ -73,7 +75,7 @@ export function applyAct(state, act, meta) {
   }
   if (conflicts.length) return { ...stats, conflicts }
   state.map = staged
-  return { ...stats, conflicts: [] }
+  return { ...stats, removed, conflicts: [] }
 }
 
 export const entriesOf = (state) => [...state.map.values()].flat()

@@ -35,6 +35,16 @@ export function expandNames(names, { person = false } = {}) {
       const swapped = (before.slice(0, before.lastIndexOf(" ") + 1) + t + n.slice(at + m.length)).replace(PAREN, " ").replace(/\s+/g, " ").trim()
       if (swapped.length > 1) out.add(swapped)
     }
+    // Latin and non-Latin tokens in one name ("Wasim AL-ASSAD وسيم الأسد") → each script on its own; "A B, C D, E F" → three names.
+    const toks = base.split(/\s+/)
+    const lat = toks.filter((t) => LATIN.test(t))
+    const oth = toks.filter((t) => !LATIN.test(t) && /\p{L}/u.test(t))
+    if (lat.length && oth.length) {
+      out.add(lat.join(" "))
+      out.add(oth.join(" "))
+    }
+    const alts = base.split(/,\s+/)
+    if (alts.length > 1 && alts.every((a) => a.trim().split(/\s+/).length >= 2)) for (const a of alts) out.add(a.trim())
     if (person) {
       for (const v of [n, base]) {
         const stripped = v.replace(TITLE, "").trim()

@@ -78,6 +78,7 @@ for (const a of actList) {
 const result = {}
 const unparsed = []
 const textOnly = []
+const deletions = [] // every entry an applied act removed (explains an FSF entity route 2 does not carry)
 for (const [id, b] of Object.entries(base)) {
   const state = stateFrom(b.parsed.entries)
   const inScope = new Set(b.parsed.annexes.map((a) => a.id))
@@ -104,6 +105,7 @@ for (const [id, b] of Object.entries(base)) {
     if (res.conflicts.length) unparsed.push({ celex: a.celex, regime: id, ojDate: a.ojDate, reasons: res.conflicts.slice(0, 5) })
     else {
       for (const k of ["added", "replaced", "deleted", "already"]) stats[k] += res[k]
+      for (const r of res.removed ?? []) deletions.push({ ...r, celex: a.celex, ojDate: a.ojDate })
       stats.acts.push(a.celex)
     }
   }
@@ -209,5 +211,6 @@ if (problems.length) {
   process.exit(1)
 }
 await writeFile(join(OUT, "snapshot.json"), snapJson)
+await writeFile(join(OUT, "deletions.jsonl"), deletions.map((r) => JSON.stringify(r)).join("\n") + "\n")
 await writeFile(join(OUT, "lineage.jsonl"), lineageRows.map((r) => JSON.stringify(r)).join("\n") + "\n")
 console.log(`ok: ${report.entryCount} entries, ${report.rows} rows, fetchedAt ${snapshot.fetchedAt}, unparsed acts ${unparsed.length}`)
