@@ -11,6 +11,9 @@
 const LATIN = /\p{Script=Latin}/u
 const TITLE =
   /^(?:(?:IRGC|Iranian|Syrian|Retired|Ret\.?|Former)\s+)*(?:(?:Lt\.?|Lieutenant|Maj\.?|Major|Brig\.?|Brigadier|Colonel|Col\.?|Captain|Capt\.?|Commander|Rear|Vice|Admiral|Air|Marshal|Sheikh|Shaykh|Sheik|Sayyid|Seyyed|Engineer|Eng\.?|Dr\.?|Prof\.?|Professor|Mr\.?|Mrs\.?|Ms\.?|Hajj|Haji|General|Gen\.?)(?=[\s.-])[\s.-]*)+/i
+// Rank only, honorifics kept: "IRGC Brigadier-General Seyyed Mahdi FARAHI" → "Seyyed Mahdi FARAHI" (the FSF prints it that way).
+const RANK =
+  /^(?:(?:IRGC|Iranian|Syrian|Retired|Ret\.?|Former)\s+)*(?:(?:Lt\.?|Lieutenant|Maj\.?|Major|Brig\.?|Brigadier|Colonel|Col\.?|Captain|Capt\.?|Commander|Rear|Vice|Admiral|Air|Marshal|General|Gen\.?)(?=[\s.-])[\s.-]*)+/i
 const PAREN = /\(([^()]*)\)/g
 // Slavic patronymics: Latin (-ovich, -evich, -avich, -ovna, -evna, -ivna …) and Cyrillic (-ович, -евич, -ьич, -овна, -евна, -ична …).
 const PATRONYMIC = /^(?:\p{L}{2,}(?:[aoeiy]?vich|ovych|evych|[aoeiy]?vna|ych)|\p{L}{2,}(?:ович|евич|ьич|овна|евна|ична|ьевна|ьевич|ывна))$/iu
@@ -77,6 +80,8 @@ export function expandNames(names, { person = false } = {}) {
       for (const v of [n, base]) {
         const stripped = v.replace(TITLE, "").trim()
         if (stripped && stripped !== v && /\p{L}{2}/u.test(stripped)) out.add(stripped)
+        const unranked = v.replace(RANK, "").trim()
+        if (unranked && unranked !== v && unranked !== stripped && /\p{L}{2}/u.test(unranked)) out.add(unranked)
         // "AL KUNI, Colonel Amid Husain" → "Amid Husain AL KUNI"
         const sw = v.split(/,\s+/)
         if (sw.length === 2 && /\p{L}{2}/u.test(sw[1])) out.add(`${sw[1].replace(TITLE, "").trim()} ${sw[0]}`.trim())

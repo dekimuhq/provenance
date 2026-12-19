@@ -119,7 +119,7 @@ export function splitHead(head) {
       else if (c === ")") depth = Math.max(0, depth - 1)
       else if (depth === 0 && i >= 6 && ((c === "." && /^\.\s+[A-Z]/.test(h.slice(i, i + 3))) || (c === ":" && h[i + 1] === " "))) {
         const before = h.slice(0, i)
-        if (/(?:^|\s)(?:Co|Ltd|Inc|Corp|Dr|St|Mr|Ms|Prof|Eng|S\.?A|N\.?V|B\.?V|Gen|Col|[afn]\.k\.a\.?|alias(?:es)?)$/i.test(before)) continue // an abbreviation or an alias label, not the end of the name
+        if (/(?:^|\s)(?:Co|Ltd|Inc|Corp|Dr|St|Mr|Ms|Prof|Eng|S\.?A|N\.?V|B\.?V|Gen|Col|[A-Z]|[afn]\.k\.a\.?|alias(?:es)?)$/i.test(before)) continue // an abbreviation or an alias label, not the end of the name
         h = before
         break
       }
