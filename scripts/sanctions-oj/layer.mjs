@@ -56,6 +56,23 @@ export function applyAct(state, act, meta) {
       }
       continue
     }
+    if (op.op === "deleteNamed") {
+      // An entry printed in full, no number: matched by its primary name within the annex and section.
+      const prefix = `${op.regime}|${op.annex}|`
+      for (const name of op.names) {
+        const hits = [...staged.entries()].filter(([k, v]) => k.startsWith(prefix) && (!op.section || v[0].section === op.section) && v.some((x) => x.names.some((n) => norm(n) === norm(name))))
+        if (!hits.length) {
+          stats.already++ // not present: an earlier consolidation or act already removed it
+          removed.push({ key: `${prefix}${name}`, names: [name], already: true })
+        }
+        for (const [k, v] of hits) {
+          removed.push({ key: k, names: v[0].names })
+          staged.delete(k)
+          stats.deleted++
+        }
+      }
+      continue
+    }
     if (op.op === "replaceAll") {
       // The act re-adopts the whole annex: every entry not named again is gone from this act's entry into force.
       const prefix = `${op.regime}|${op.annex}|`

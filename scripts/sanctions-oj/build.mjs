@@ -150,9 +150,9 @@ for (const [id, b] of Object.entries(base)) {
     let ops = a.ops.filter((o) => o.regime === id && (inScope.has(o.annex) || (o.op === "add" && known.emptyPerson.has(o.annex))))
     const dayAfter = (d) => (d ? new Date(new Date(d).getTime() + DAY).toISOString().slice(0, 10) : null)
     const eif = meta[a.celex]?.effective ?? dayAfter(meta[a.celex]?.ojDate ?? a.ojDate ?? a.listedDate)
-    if (eif && eif > TODAY && ops.some((o) => o.op === "delete")) {
+    if (eif && eif > TODAY && ops.some((o) => o.op === "delete" || o.op === "deleteNamed")) {
       pendingDeletes.push({ celex: a.celex, regime: id, effective: eif })
-      ops = ops.filter((o) => o.op !== "delete")
+      ops = ops.filter((o) => o.op !== "delete" && o.op !== "deleteNamed")
     }
     if (!ops.length) continue // touches an annex that is not a parsed person list (goods, vessels, ...)
     const res = applyAct(state, { ...a, ops }, null)

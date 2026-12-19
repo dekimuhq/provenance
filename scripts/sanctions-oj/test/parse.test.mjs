@@ -210,3 +210,19 @@ test("names printed twice, and an a.k.a. label behind the cut description", () =
   const k = splitHead("KHATIBA JAMA’AT AL-TAWHID WAL-JIHAD (KTJ) (original script: Катиба Джамаат) A.k.a.: a) JANNAT OSHIKLARI; b) Jama'at al-Tawhid wal-Jihad. Other information: x")
   assert.ok(k.aliases.includes("JANNAT OSHIKLARI"))
 })
+
+test("deletion by quoted entry text: matched by primary name, absent ones counted as already removed", () => {
+  const html = `<html><body><p class="oj-doc-ti">COMMISSION IMPLEMENTING REGULATION (EU) 2026/7</p><p class="oj-doc-ti">amending Regulation (EC) No 881/2002</p><p>3.11.2026</p>
+<div id="anx_1"><p class="oj-doc-ti">ANNEX</p><p>In Annex I to Regulation (EC) No 881/2002, the following entries under the heading ‘Natural persons’ are deleted:</p>
+<p>(1)</p><p>‘Shafi Sultan Al-Ajmi (good quality alias: (a) Shafi al-Ajmi). Title: Doctor. Date of birth: 1.1.1973. Place of birth: Warah, Kuwait. Nationality: Kuwaiti.’</p>
+<p>(2)</p><p>‘Iyad Khalil. Date of birth: 2.2.1970. Place of birth: Gaza. Nationality: Palestinian. Other information: x’</p></div></body></html>`
+  const act = parseAct(html, { celex: "32026R0007" })
+  assert.deepEqual(act.unsupported, [])
+  assert.equal(act.ops[0].op, "deleteNamed")
+  assert.deepEqual(act.ops[0].names, ["Shafi Sultan Al-Ajmi", "Iyad Khalil"])
+  const state = stateFrom([{ regime: "2002R0881", annex: "I", section: "P", no: "n:iyad-khalil", names: ["Iyad Khalil"], table: 0 }])
+  const res = applyAct(state, { ...act, ops: act.ops.map((o) => ({ ...o, regime: "2002R0881" })) }, null)
+  assert.equal(res.deleted, 1)
+  assert.equal(res.already, 1)
+  assert.equal(entriesOf(state).length, 0)
+})
