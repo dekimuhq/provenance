@@ -270,3 +270,12 @@ test("given names and surname in two paragraphs join, also with a footnote marke
   assert.ok(!entries[2].names.includes("Given Names Mixed Case Surname")) // 3-word surname only when capitalised
   assert.ok(!entries[3].names.includes("Given Names نام خانوادگی طولانی")) // uncased script is not "capitalised"
 })
+
+test("a person annex printed as one paragraph (881/2002 Annex IA) is read, and an unparsed person annex is reported", () => {
+  const one = `<html><body><div id="anx_IA"><p class="title-annex-1">ANNEX IA</p><p class="title-gr-seq-level-1"><span>Natural person referred to in Article 2(3a)</span></p>
+<p class="norm">Usama Muhammed Awad <span>Bin Laden</span> (<span>alias</span> (a) Osama Bin Laden, (b) Ben Laden Usama). Title: Shaykh. Date of birth: 30.7.1957. Other information: deceased.</p></div></body></html>`
+  const r = parseRegime(one, { regime: "2002R0881" })
+  assert.deepEqual(r.entries.map((e) => e.names).flat(), ["Usama Muhammed Awad Bin Laden", "Osama Bin Laden", "Ben Laden Usama"])
+  const none = `<html><body><div id="anx_II"><p class="title-annex-1">ANNEX II</p><p class="title-gr-seq-level-1">List of natural and legal persons</p><p class="norm">Some text without entries.</p></div></body></html>`
+  assert.deepEqual(parseRegime(none, { regime: "2002R0881" }).known.failed.map((f) => f.id), ["II"])
+})

@@ -124,6 +124,7 @@ for (const [id, b] of Object.entries(base)) {
   const state = stateFrom(b.parsed.entries)
   const inScope = new Set(b.parsed.annexes.map((a) => a.id))
   const known = { other: new Set(b.parsed.known.other), emptyPerson: new Set(b.parsed.known.emptyMarked.filter((x) => !inScope.has(x))) }
+  for (const f of b.parsed.known.failed) warnings.push(`${id}: annex ${f.id} (${f.title || "untitled"}) looks like a person list but parsed to no entries and is not marked empty`)
   const stats = { added: 0, replaced: 0, deleted: 0, already: 0, acts: [] }
   const mine = acts
     .filter((a) => a.targets.includes(id) || a.ops.some((o) => o.regime === id))
