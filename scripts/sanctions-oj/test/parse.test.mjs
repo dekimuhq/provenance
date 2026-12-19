@@ -150,6 +150,19 @@ test("variants: script parentheticals, spellings and ranks (persons only)", () =
   assert.ok(expandNames(["PUBLIC JOINT STOCK COMPANY ‘ZAVOD TULA’"]).includes("ZAVOD TULA"))
   assert.ok(expandNames(["ПУБЛИЧНОЕ АКЦИОНЕРНОЕ ОБЩЕСТВО ‘ЗАВОД ТУЛА’"]).includes("ЗАВОД ТУЛА"))
   assert.ok(!expandNames(["Jean Pierre Dupont"], { person: true }).includes("Jean Dupont")) // a middle name that is not a patronymic stays
+  // an alias list printed as one string splits into the names the FSF lists separately
+  const hesa = expandNames(["HESA, HESA Trade Center, HTC, IAMCO"])
+  for (const n of ["HESA", "HESA Trade Center", "HTC", "IAMCO"]) assert.ok(hesa.includes(n), n)
+  assert.ok(expandNames(["Aerospace Industries Organisation, AIO"]).includes("AIO"))
+  assert.ok(expandNames(["Groupe Combattant Tunisien, (b), Groupe Islamiste Combattant Tunisien"]).includes("Groupe Islamiste Combattant Tunisien"))
+  assert.ok(expandNames(["Oleg TSARIOV, Oleh Anatoliyovych TSAROV"], { person: true }).includes("Oleh Anatoliyovych TSAROV"))
+  // negative controls: "SURNAME, Given" stays one name; one-word pieces, legal forms and address parts are not names
+  assert.ok(!expandNames(["DAGALO, Al-Goney Hamdan"], { person: true }).includes("DAGALO"))
+  assert.ok(!expandNames(["Ayyoub, Ayub, Ayoub, Ayob"], { person: true }).includes("Ayub"))
+  assert.ok(!expandNames(["Taha, Taher, Yasin, Aboud"], { person: true }).includes("Taha"))
+  assert.ok(!expandNames(["PAO SEVERSTAL Address: 30 Mira Street, Cherepovets, Russia"]).includes("Cherepovets"))
+  assert.ok(!expandNames(["Acme, LLC"]).includes("LLC"))
+  assert.ok(!expandNames(["Foo Bar, the latest of the acts"]).includes("the latest of the acts"))
   assert.ok(expandNames(["IRGC Brigadier-General Javad DARVISH-VAND"], { person: true }).includes("Javad DARVISH-VAND"))
   assert.ok(expandNames(["Lt. General Talal TLASS"], { person: true }).includes("Talal TLASS"))
   assert.deepEqual(expandNames(["General Electric Holding"], { person: false }), ["General Electric Holding"])
