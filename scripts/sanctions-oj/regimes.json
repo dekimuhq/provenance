@@ -3,376 +3,376 @@
  "note": "47 base regulations found via Cellar; consolidation = latest on survey date. status is a first-pass parse count, NOT verified against the FSF (baseline missing).",
  "regimes": [
   {
-   "base": "32001R2580-",
-   "title": "",
+   "base": "32001R2580",
+   "title": "Council Regulation (EC) No 2580/2001 of 27 December 2001 on specific restrictive measures directed against certain persons and entities with a view to combating terrorism",
    "consolidation": "02001R2580-20260227",
    "tableEntries": 0,
    "flowEntries": 36,
    "status": "parsed-unverified"
   },
   {
-   "base": "32002R0881-",
-   "title": "",
+   "base": "32002R0881",
+   "title": "Council Regulation (EC) No 881/2002 of 27 May 2002 imposing certain specific restrictive measures directed against certain persons and entities associated with Usama bin Laden, the Al-Qaida network and the Taliban, and repealing Council Regulation (EC) No 467/2001 prohibiting the export of certain goods and services to Afghanistan, strengthening the flight ban and extending the freeze of funds and other financial resources in respect of the Taliban of Afghanistan",
    "consolidation": "02002R0881-20261105",
    "tableEntries": 0,
    "flowEntries": 0,
    "status": "no-adapter-or-empty"
   },
   {
-   "base": "32003R0147-",
-   "title": "",
+   "base": "32003R0147",
+   "title": "Council Regulation (EC) No 147/2003 of 27 January 2003 concerning certain restrictive measures in respect of Somalia",
    "consolidation": "02003R0147-20240913",
    "tableEntries": 0,
    "flowEntries": 0,
    "status": "no-adapter-or-empty"
   },
   {
-   "base": "32003R1210-",
-   "title": "",
+   "base": "32003R1210",
+   "title": "Council Regulation (EC) No 1210/2003 of 7 July 2003 concerning certain specific restrictions on economic and financial relations with Iraq and repealing Regulation (EC) No 2465/96",
    "consolidation": "02003R1210-20261024",
    "tableEntries": 0,
    "flowEntries": 73,
    "status": "parsed-unverified"
   },
   {
-   "base": "32004R0314-",
-   "title": "",
+   "base": "32004R0314",
+   "title": "Council Regulation (EC) No 314/2004 of 19 February 2004 concerning certain restrictive measures in respect of Zimbabwe",
    "consolidation": "02004R0314-20260219",
    "tableEntries": 0,
    "flowEntries": 0,
    "status": "no-adapter-or-empty"
   },
   {
-   "base": "32005R1183-",
-   "title": "",
+   "base": "32005R1183",
+   "title": "Council Regulation (EC) No 1183/2005 of 18 July 2005 imposing certain specific restrictive measures directed against persons acting in violation of the arms embargo with regard to the Democratic Republic of the Congo",
    "consolidation": "02005R1183-20251210",
    "tableEntries": 33,
    "flowEntries": 0,
    "status": "parsed-unverified"
   },
   {
-   "base": "32006R0305-",
-   "title": "",
+   "base": "32006R0305",
+   "title": "Council Regulation (EC) No 305/2006 of 21 February 2006 imposing specific restrictive measures against certain persons suspected of involvement in the assassination of former Lebanese Prime Minister Rafiq Hariri",
    "consolidation": "02006R0305-20240913",
    "tableEntries": 0,
    "flowEntries": 0,
    "status": "no-adapter-or-empty"
   },
   {
-   "base": "32006R0765-",
-   "title": "",
+   "base": "32006R0765",
+   "title": "Council Regulation (EC) No 765/2006 of 18 May 2006 concerning restrictive measures against President Lukashenko and certain officials of Belarus",
    "consolidation": "02006R0765-20261015",
    "tableEntries": 0,
    "flowEntries": 0,
    "status": "no-adapter-or-empty"
   },
   {
-   "base": "32006R1412-",
-   "title": "",
+   "base": "32006R1412",
+   "title": "Council Regulation (EC) No 1412/2006 of 25 September 2006 concerning certain restrictive measures in respect of Lebanon",
    "consolidation": "02006R1412-20240913",
    "tableEntries": 0,
    "flowEntries": 0,
    "status": "no-adapter-or-empty"
   },
   {
-   "base": "32009R1284-",
-   "title": "",
+   "base": "32009R1284",
+   "title": "Council Regulation (EU) No 1284/2009 of 22 December 2009 imposing certain specific restrictive measures in respect of the Republic of Guinea",
    "consolidation": "02009R1284-20261015",
    "tableEntries": 3,
    "flowEntries": 0,
    "status": "parsed-unverified"
   },
   {
-   "base": "32010R0356-",
-   "title": "",
+   "base": "32010R0356",
+   "title": "Council Regulation (EU) No 356/2010 of 26 April 2010 imposing certain specific restrictive measures directed against certain natural or legal persons, entities or bodies, in view of the situation in Somalia",
    "consolidation": "02010R0356-20240913",
    "tableEntries": 0,
    "flowEntries": 0,
    "status": "no-adapter-or-empty"
   },
   {
-   "base": "32011R0101-",
-   "title": "",
+   "base": "32011R0101",
+   "title": "Council Regulation (EU) No 101/2011 of 4 February 2011 concerning restrictive measures directed against certain persons, entities and bodies in view of the situation in Tunisia",
    "consolidation": "02011R0101-20260131",
    "tableEntries": 27,
    "flowEntries": 0,
    "status": "parsed-unverified"
   },
   {
-   "base": "32011R0359-",
-   "title": "",
+   "base": "32011R0359",
+   "title": "Council Regulation (EU) No 359/2011 of 12 April 2011 concerning restrictive measures directed against certain persons, entities and bodies in view of the situation in Iran",
    "consolidation": "02011R0359-20260724",
    "tableEntries": 321,
    "flowEntries": 0,
    "status": "parsed-unverified"
   },
   {
-   "base": "32011R0753-",
-   "title": "",
+   "base": "32011R0753",
+   "title": "Council Regulation (EU) No 753/2011 of 1 August 2011 concerning restrictive measures directed against certain individuals, groups, undertakings and entities in view of the situation in Afghanistan",
    "consolidation": "02011R0753-20260924",
    "tableEntries": 0,
    "flowEntries": 0,
    "status": "no-adapter-or-empty"
   },
   {
-   "base": "32012R0036-",
-   "title": "",
+   "base": "32012R0036",
+   "title": "Council Regulation (EU) No 36/2012 of 18 January 2012 concerning restrictive measures in view of the situation in Syria and repealing Regulation (EU) No 442/2011",
    "consolidation": "02012R0036-20260520",
    "tableEntries": 373,
    "flowEntries": 0,
    "status": "parsed-unverified"
   },
   {
-   "base": "32012R0267-",
-   "title": "",
+   "base": "32012R0267",
+   "title": "Council Regulation (EU) No 267/2012 of 23 March 2012 concerning restrictive measures against Iran and repealing Regulation (EU) No 961/2010",
    "consolidation": "02012R0267-20260801",
    "tableEntries": 228,
    "flowEntries": 0,
    "status": "parsed-unverified"
   },
   {
-   "base": "32012R0377-",
-   "title": "",
+   "base": "32012R0377",
+   "title": "Council Regulation (EU) No 377/2012 of 3 May 2012 concerning restrictive measures directed against certain persons, entities and bodies threatening the peace, security or stability of the Republic of Guinea-Bissau",
    "consolidation": "02012R0377-20250924",
    "tableEntries": 0,
    "flowEntries": 0,
    "status": "no-adapter-or-empty"
   },
   {
-   "base": "32013R0401-",
-   "title": "",
+   "base": "32013R0401",
+   "title": "Council Regulation (EU) No 401/2013 of 2 May 2013 concerning restrictive measures in respect of Myanmar/Burma and repealing Regulation (EC) No 194/2008",
    "consolidation": "02013R0401-20260429",
    "tableEntries": 127,
    "flowEntries": 0,
    "status": "parsed-unverified"
   },
   {
-   "base": "32014R0208-",
-   "title": "",
+   "base": "32014R0208",
+   "title": "Council Regulation (EU) No 208/2014 of 5 March 2014 concerning restrictive measures directed against certain persons, entities and bodies in view of the situation in Ukraine",
    "consolidation": "02014R0208-20260303",
    "tableEntries": 3,
    "flowEntries": 0,
    "status": "parsed-unverified"
   },
   {
-   "base": "32014R0224-",
-   "title": "",
+   "base": "32014R0224",
+   "title": "Council Regulation (EU) No 224/2014 of 10 March 2014 concerning restrictive measures in view of the situation in the Central African Republic",
    "consolidation": "02014R0224-20250326",
    "tableEntries": 0,
    "flowEntries": 15,
    "status": "parsed-unverified"
   },
   {
-   "base": "32014R0269-",
-   "title": "",
+   "base": "32014R0269",
+   "title": "Council Regulation (EU) No 269/2014 of 17 March 2014 concerning restrictive measures in respect of actions undermining or threatening the territorial integrity, sovereignty and independence of Ukraine",
    "consolidation": "02014R0269-20261116",
    "tableEntries": 4807,
    "flowEntries": 0,
    "status": "parsed-unverified"
   },
   {
-   "base": "32014R0747-",
-   "title": "",
+   "base": "32014R0747",
+   "title": "Council Regulation (EU) No 747/2014 of 10 July 2014 concerning restrictive measures in view of the situation in Sudan and repealing Regulations (EC) No 131/2004 and (EC) No 1184/2005",
    "consolidation": "02014R0747-20260622",
    "tableEntries": 0,
    "flowEntries": 13,
    "status": "parsed-unverified"
   },
   {
-   "base": "32014R0833-",
-   "title": "",
+   "base": "32014R0833",
+   "title": "Council Regulation (EU) No 833/2014 of 31 July 2014 concerning restrictive measures in view of Russia's actions destabilising the situation in Ukraine",
    "consolidation": "02014R0833-20261127",
    "tableEntries": 1018,
    "flowEntries": 14,
    "status": "parsed-unverified"
   },
   {
-   "base": "32014R1352-",
-   "title": "",
+   "base": "32014R1352",
+   "title": "Council Regulation (EU) No 1352/2014 of 18 December 2014 concerning restrictive measures in view of the situation in Yemen",
    "consolidation": "02014R1352-20240913",
    "tableEntries": 0,
    "flowEntries": 0,
    "status": "no-adapter-or-empty"
   },
   {
-   "base": "32015R0735-",
-   "title": "",
+   "base": "32015R0735",
+   "title": "Council Regulation (EU) 2015/735 of 7 May 2015 concerning restrictive measures in respect of the situation in South Sudan, and repealing Regulation (EU) No 748/2014",
    "consolidation": "02015R0735-20260624",
    "tableEntries": 1,
    "flowEntries": 0,
    "status": "parsed-unverified"
   },
   {
-   "base": "32015R1755-",
-   "title": "",
+   "base": "32015R1755",
+   "title": "Council Regulation (EU) 2015/1755 of 1 October 2015 concerning restrictive measures in view of the situation in Burundi",
    "consolidation": "02015R1755-20250924",
    "tableEntries": 0,
    "flowEntries": 0,
    "status": "no-adapter-or-empty"
   },
   {
-   "base": "32016R0044-",
-   "title": "",
+   "base": "32016R0044",
+   "title": "Council Regulation (EU) 2016/44 of 18 January 2016 concerning restrictive measures in view of the situation in Libya and repealing Regulation (EU) No 204/2011",
    "consolidation": "02016R0044-20261013",
    "tableEntries": 18,
    "flowEntries": 0,
    "status": "parsed-unverified"
   },
   {
-   "base": "32016R1686-",
-   "title": "",
+   "base": "32016R1686",
+   "title": "Council Regulation (EU) 2016/1686 of 20 September 2016 imposing additional restrictive measures directed against ISIL (Da'esh) and Al-Qaeda and natural and legal persons, entities or bodies associated with them",
    "consolidation": "02016R1686-20251124",
    "tableEntries": 0,
    "flowEntries": 0,
    "status": "no-adapter-or-empty"
   },
   {
-   "base": "32017R1509-",
-   "title": "",
+   "base": "32017R1509",
+   "title": "Council Regulation (EU) 2017/1509 of 30 August 2017 concerning restrictive measures against the Democratic People's Republic of Korea and repealing Regulation (EC) No 329/2007",
    "consolidation": "02017R1509-20261012",
    "tableEntries": 158,
    "flowEntries": 0,
    "status": "parsed-unverified"
   },
   {
-   "base": "32017R1770-",
-   "title": "",
+   "base": "32017R1770",
+   "title": "Council Regulation (EU) 2017/1770 of 28 September 2017 concerning restrictive measures in view of the situation in Mali",
    "consolidation": "02017R1770-20251203",
    "tableEntries": 4,
    "flowEntries": 0,
    "status": "parsed-unverified"
   },
   {
-   "base": "32017R2063-",
-   "title": "",
+   "base": "32017R2063",
+   "title": "Council Regulation (EU) 2017/2063 of 13 November 2017 concerning restrictive measures in view of the situation in Venezuela",
    "consolidation": "02017R2063-20251217",
    "tableEntries": 69,
    "flowEntries": 0,
    "status": "parsed-unverified"
   },
   {
-   "base": "32018R1542-",
-   "title": "",
+   "base": "32018R1542",
+   "title": "Council Regulation (EU) 2018/1542 of 15 October 2018 concerning restrictive measures against the proliferation and use of chemical weapons",
    "consolidation": "02018R1542-20260703",
    "tableEntries": 0,
    "flowEntries": 0,
    "status": "no-adapter-or-empty"
   },
   {
-   "base": "32019R0796-",
-   "title": "",
+   "base": "32019R0796",
+   "title": "Council Regulation (EU) 2019/796 of 17 May 2019 concerning restrictive measures against cyber-attacks threatening the Union or its Member States",
    "consolidation": "02019R0796-20261116",
    "tableEntries": 39,
    "flowEntries": 0,
    "status": "parsed-unverified"
   },
   {
-   "base": "32019R1716-",
-   "title": "",
+   "base": "32019R1716",
+   "title": "Council Regulation (EU) 2019/1716 of 14 October 2019 concerning restrictive measures in view of the situation in Nicaragua",
    "consolidation": "02019R1716-20261013",
    "tableEntries": 24,
    "flowEntries": 0,
    "status": "parsed-unverified"
   },
   {
-   "base": "32019R1890-",
-   "title": "",
+   "base": "32019R1890",
+   "title": "Council Regulation (EU) 2019/1890 of 11 November 2019 concerning restrictive measures in view of Turkey’s unauthorised drilling activities in the Eastern Mediterranean",
    "consolidation": "02019R1890-20251126",
    "tableEntries": 0,
    "flowEntries": 0,
    "status": "no-adapter-or-empty"
   },
   {
-   "base": "32020R1998-",
-   "title": "",
+   "base": "32020R1998",
+   "title": "Council Regulation (EU) 2020/1998 of 7 December 2020 concerning restrictive measures against serious human rights violations and abuses",
    "consolidation": "02020R1998-20260730",
    "tableEntries": 45,
    "flowEntries": 0,
    "status": "parsed-unverified"
   },
   {
-   "base": "32021R1275-",
-   "title": "",
+   "base": "32021R1275",
+   "title": "Council Regulation (EU) 2021/1275 of 30 July 2021 concerning restrictive measures in view of the situation in Lebanon",
    "consolidation": "02021R1275-20240913",
    "tableEntries": 0,
    "flowEntries": 0,
    "status": "no-adapter-or-empty"
   },
   {
-   "base": "32022R0263-",
-   "title": "",
+   "base": "32022R0263",
+   "title": "Council Regulation (EU) 2022/263 of 23 February 2022 concerning restrictive measures in response to the recognition of the non-government controlled areas of the Donetsk and Luhansk oblasts of Ukraine and the ordering of Russian armed forces into those areas",
    "consolidation": "02022R0263-20250225",
    "tableEntries": 0,
    "flowEntries": 0,
    "status": "no-adapter-or-empty"
   },
   {
-   "base": "32022R2309-",
-   "title": "",
+   "base": "32022R2309",
+   "title": "Council Regulation (EU) 2022/2309 of 25 November 2022 concerning restrictive measures in view of the situation in Haiti",
    "consolidation": "02022R2309-20251215",
    "tableEntries": 10,
    "flowEntries": 11,
    "status": "parsed-unverified"
   },
   {
-   "base": "32023R0888-",
-   "title": "",
+   "base": "32023R0888",
+   "title": "Council Regulation (EU) 2023/888 of 28 April 2023 concerning restrictive measures in view of actions destabilising the Republic of Moldova",
    "consolidation": "02023R0888-20260615",
    "tableEntries": 34,
    "flowEntries": 0,
    "status": "parsed-unverified"
   },
   {
-   "base": "32023R1529-",
-   "title": "",
+   "base": "32023R1529",
+   "title": "Council Regulation (EU) 2023/1529 of 20 July 2023 concerning restrictive measures in view of Iran’s military support of Russia’s war of aggression against Ukraine",
    "consolidation": "02023R1529-20260801",
    "tableEntries": 2,
    "flowEntries": 0,
    "status": "parsed-unverified"
   },
   {
-   "base": "32023R2147-",
-   "title": "",
+   "base": "32023R2147",
+   "title": "Council Regulation (EU) 2023/2147 of 9 October 2023 concerning restrictive measures in view of activities undermining the stability and political transition of Sudan",
    "consolidation": "02023R2147-20261010",
    "tableEntries": 21,
    "flowEntries": 0,
    "status": "parsed-unverified"
   },
   {
-   "base": "32023R2406-",
-   "title": "",
+   "base": "32023R2406",
+   "title": "Council Regulation (EU) 2023/2406 of 23 October 2023 concerning restrictive measures in view of the situation in Niger",
    "consolidation": "02023R2406-20240913",
    "tableEntries": 0,
    "flowEntries": 0,
    "status": "no-adapter-or-empty"
   },
   {
-   "base": "32024R0287-",
-   "title": "",
+   "base": "32024R0287",
+   "title": "Council Regulation (EU) 2024/287 of 12 January 2024 concerning restrictive measures in view of the situation in Guatemala",
    "consolidation": "02024R0287-20260113",
    "tableEntries": 9,
    "flowEntries": 0,
    "status": "parsed-unverified"
   },
   {
-   "base": "32024R0386-",
-   "title": "",
+   "base": "32024R0386",
+   "title": "Council Regulation (EU) 2024/386 of 19 January 2024 establishing restrictive measures against those who support, facilitate or enable violent actions by Hamas and the Palestinian Islamic Jihad",
    "consolidation": "02024R0386-20261116",
    "tableEntries": 26,
    "flowEntries": 0,
    "status": "parsed-unverified"
   },
   {
-   "base": "32024R1485-",
-   "title": "",
+   "base": "32024R1485",
+   "title": "Council Regulation (EU) 2024/1485 of 27 May 2024 concerning restrictive measures in view of the situation in Russia",
    "consolidation": "02024R1485-20260928",
    "tableEntries": 113,
    "flowEntries": 0,
    "status": "parsed-unverified"
   },
   {
-   "base": "32024R2642-",
-   "title": "",
+   "base": "32024R2642",
+   "title": "Council Regulation (EU) 2024/2642 of 8 October 2024 concerning restrictive measures in view of Russia’s destabilizing activities",
    "consolidation": "02024R2642-20261116",
    "tableEntries": 131,
    "flowEntries": 0,
