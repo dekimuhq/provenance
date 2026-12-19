@@ -21,6 +21,13 @@ git -c user.name="provenance-runner" -c user.email="provenance-runner@users.nore
 rc=0
 node scripts/fetch.mjs --runner "$RUNNER" --fill || rc=$?   # a failed file must not drop the rows fetched before it
 
+# Route 2: the sanctions screening list built from the Official Journal. The bytes stay in out/ on this box;
+# only one hash row per run goes to git (manifest/sanctions-route2-runs.jsonl, green or red).
+b=0
+node scripts/sanctions-oj/build.mjs --refresh --prev out/sanctions-oj/keep/report.json || b=$?
+node scripts/sanctions-oj/record.mjs || b=$?
+[ "$rc" = 0 ] && rc=$b
+
 git add manifest
 if git diff --cached --quiet; then echo "manifest unchanged"; else
   git -c user.name="provenance-runner" -c user.email="provenance-runner@users.noreply.github.com" \

@@ -1,0 +1,256 @@
+import assert from "node:assert/strict"
+import test from "node:test"
+import { parseHtml, text } from "../html.mjs"
+import { explodeName, parseRegime, splitHead } from "../parse.mjs"
+import { parseAct } from "../act.mjs"
+import { expandNames } from "../variants.mjs"
+import { applyAct, entriesOf, stateFrom } from "../layer.mjs"
+
+const cell = (...ps) => `<td>${ps.map((p) => `<p class="tbl-norm">${p}</p>`).join("")}</td>`
+const row = (no, name, info = "DOB: 1.1.1970", date = "1.1.2026") => `<tr>${cell(no)}${cell(...[].concat(name))}${cell(info)}${cell("reason")}${cell(date)}</tr>`
+const head = `<tr>${cell("")}${cell("Name")}${cell("Identifying information")}${cell("Reasons")}${cell("Date of listing")}</tr>`
+const mark = (m, celex) => `<tr><td colspan="5"><p class="modref"><a href="http://publications.europa.eu/resource/celex/${celex}" title="x">${m}</a></p></td></tr>`
+const annex = (inner) => `<html><body><div id="anx_I"><p class="title-annex-1">ANNEX I</p><p class="title-annex-2">List of natural and legal persons, entities and bodies</p>
+<p class="title-gr-seq-level-1">A. Natural persons</p><table>${head}${inner.persons}</table>
+<p class="title-gr-seq-level-1">B. Legal persons, entities and bodies</p><table>${head}${inner.entities}</table></div></body></html>`
+
+test("tree parser survives void tags, entities and stray close tags", () => {
+  const t = parseHtml("<div><p>a&amp;b<br/>c</p></span><p>d</p></div>")
+  assert.equal(text(t), "a&b c d")
+})
+
+test("names: aliases, script tags and numbered parts become separate names", () => {
+  assert.deepEqual(explodeName("Ivan PETROV (a.k.a. Vanya PETROV; Ivan PETROFF)"), ["Ivan PETROV", "Vanya PETROV", "Ivan PETROFF"])
+  assert.deepEqual(explodeName("Aleksandr IVANOV (Russian: Александр ИВАНОВ)"), ["Aleksandr IVANOV", "Александр ИВАНОВ"])
+  assert.deepEqual(explodeName("1: ABU 2: ZAYD 3: UMAR"), ["ABU ZAYD UMAR"])
+  assert.equal(splitHead("Al Rashid Trust (alias (a) Al-Rasheed Trust, (b) Al Rasheed Trust). Address: Pakistan.").aliases.length, 2)
+})
+
+test("table layout: persons and entities restart numbering, sections kept apart, lineage from markers", () => {
+  const html = annex({
+    persons: mark("▼M1", "32024R0001") + row("1.", ["Ana PEREZ", "a.k.a. Anita PEREZ"]) + row("2.", "Bob ROE"),
+    entities: row("1.", "ACME LTD") + row("2.", "BETA GMBH"),
+  })
+  const { entries } = parseRegime(html, { regime: "2099R0001" })
+  assert.equal(entries.length, 4)
+  assert.deepEqual(entries.map((e) => e.section + e.no), ["P1", "P2", "E1", "E2"])
+  assert.deepEqual(entries[0].names, ["Ana PEREZ", "Anita PEREZ"])
+  assert.equal(entries[0].lineage.celex, "32024R0001")
+})
+
+test("goods tables in a persons-looking annex are not read as entries", () => {
+  const html = `<div id="anx_II"><p class="title-annex-1">ANNEX II</p><p class="title-annex-2">List of goods</p><table><tr><td><p>CN code</p></td><td><p>Name of the good</p></td></tr></table></div>`
+  assert.equal(parseRegime(html, { regime: "x" }).entries.length, 0)
+})
+
+const act = (instr, table) => `<html><body><p class="oj-doc-ti">COUNCIL IMPLEMENTING REGULATION (EU) 2099/9</p><p class="oj-doc-ti">of 1 January 2099</p><p class="oj-doc-ti">implementing Regulation (EU) No 1/2099 concerning restrictive measures</p>
+<p class="oj-doc-ti">ANNEX</p><p class="oj-normal">${instr}</p><p class="oj-ti-grseq-1">Persons</p><table>${table}</table></body></html>`
+
+test("act: add, replace and delete are recognised; unknown wording is unsupported, never silently skipped", () => {
+  const body = head + row("3.", "Cy NEW")
+  const add = parseAct(act("The following persons are added to the list set out in Annex I to Regulation (EU) No 1/2099:", body), { celex: "32099R0009" })
+  assert.equal(add.ops[0].op, "add")
+  assert.equal(add.ops[0].regime, "2099R0001")
+  const odd = parseAct(act("Annex I is hereby reshuffled in the following manner for reasons:", body), { celex: "32099R0009" })
+  assert.equal(odd.ops.length, 0)
+  assert.ok(odd.unsupported.length)
+})
+
+test("act: a short deletion sentence next to a recognised add is held back, never dropped", () => {
+  const pp = (t, c = "oj-normal") => `<p class="${c}">${t}</p>`
+  const html = (del) => `<html><body>${pp("COUNCIL IMPLEMENTING REGULATION (EU) 2099/9 of 2 January 2099 implementing Regulation (EU) No 1/2099", "oj-doc-ti")}<div>${pp("ANNEX", "oj-doc-ti")}${pp("Annex I to Regulation (EU) No 1/2099 is amended as follows:")}<table><tr><td>${pp("(1)")}</td><td>${pp("the following entries are added under the heading ‘A. Persons’:")}<table><tr><td>${pp("‘101.")}</td><td>${pp("Extra ADDED")}${pp("Designation: Colonel DOB: 1975.")}</td></tr></table></td></tr></table><table><tr><td>${pp("(2)")}</td><td>${pp(del)}</td></tr></table></div></body></html>`
+  assert.equal(parseAct(html("the entry for Mr Smith is deleted;"), { celex: "32099R0009" }).unsupported.length, 1)
+  assert.deepEqual(parseAct(html("entry 3 is deleted;"), { celex: "32099R0009" }).ops.find((o) => o.op === "delete").numbers, ["3"])
+  const two = parseAct(html("in the section ‘A. Persons’, entries 3 and 4 are deleted;"), { celex: "32099R0009" })
+  assert.deepEqual([two.unsupported.length, two.ops.find((o) => o.op === "delete").numbers], [0, ["3", "4"]])
+})
+
+test("layer: add, replace (accounted), delete, idempotent re-apply, conflicts leave state untouched", () => {
+  const base = parseRegime(annex({ persons: row("1.", "Ana PEREZ") + row("2.", "Bob ROE"), entities: row("1.", "ACME LTD") }), { regime: "2099R0001" }).entries
+  const state = stateFrom(base)
+  const mk = (op, entries, extra = {}) => ({ celex: "32099R0009", ojDate: "2099-01-01", ops: [{ op, regime: "2099R0001", annex: "I", section: "P", entries, ...extra }] })
+  const e = (no, ...names) => ({ regime: "2099R0001", annex: "I", section: "P", no, names, table: 1 })
+  assert.deepEqual(applyAct(state, mk("add", [e("3", "Cy NEW")])).added, 1)
+  assert.equal(applyAct(state, mk("add", [e("3", "Cy NEW")])).already, 1) // idempotent
+  assert.equal(applyAct(state, mk("replace", [e("2", "Bob ROE-SMITH")])).replaced, 1)
+  const before = entriesOf(state).length
+  const bad = applyAct(state, mk("replace", [e("9", "Nobody")]))
+  assert.ok(bad.conflicts.length && entriesOf(state).length === before) // all-or-nothing
+  assert.equal(applyAct(state, mk("add", [e("1", "Someone ELSE")])).conflicts.length, 1) // slot taken by a different entry
+  assert.equal(applyAct(state, { celex: "x", ops: [{ op: "delete", regime: "2099R0001", annex: "I", section: "P", numbers: ["1"] }] }).deleted, 1)
+})
+
+test("sub-entry numbers, marker noise and footnotes in the number cell", () => {
+  const html = annex({
+    persons:
+      row("5.", "Bank ONE") + row("5. (a)", "Branch A") + row("(b)", "Branch B") + row("7a. (1)", "Sub SEVEN") + row("26.a.", "Dot LETTER") +
+      row("►M27 3. ◄", "Marked THREE") + row("118 (*1) .", "Footnoted").replace("</tr>", "</tr>"),
+    entities: row("1.", "ACME LTD"),
+  })
+  const { entries } = parseRegime(html, { regime: "2099R0001" })
+  assert.deepEqual(entries.filter((e) => e.section === "P").map((e) => e.no), ["5", "5.a", "5.b", "7a.1", "26.a", "3", "118"])
+})
+
+test("bare list rows (no grid) are entries; a list wrapping paragraphs is descended into", () => {
+  const html = `<html><body><div id="anx_I"><p class="title-annex-1">ANNEX I</p><p class="title-gr-seq-level-1">List of persons, groups and entities</p>
+<p class="title-gr-seq-level-2">Natural persons</p>
+<p class="modref"><a href="http://publications.europa.eu/resource/celex/32016R0013" title="x">▼M242</a></p>
+<div class="list">Nashwan ABD (alias (a) Abu One, (b) Abu Two). Date of birth: 1961.</div>
+<div class="grid-container grid-list"><div class="list grid-list-column-1"><span>— </span></div><div class="grid-list-column-2"><div class="list">Second PERSON. Nationality: X.</div></div></div>
+<div class="list"><p class="norm">(1) Third PERSON. Date of birth: 1970.</p></div></div></body></html>`
+  const { entries } = parseRegime(html, { regime: "2099R0002" })
+  assert.deepEqual(entries.map((e) => e.names[0]), ["Nashwan ABD", "Second PERSON", "Third PERSON"])
+  assert.deepEqual(entries[0].names, ["Nashwan ABD", "Abu One", "Abu Two"])
+  // Unnumbered entries are keyed by their primary name, not by position: re-numbering between consolidations must not move them.
+  assert.deepEqual(entries.map((e) => e.no), ["n:nashwan-abd", "n:second-person", "1"])
+  const reordered = html.replace(/<div class="list">Nashwan[^]*?<\/div>\n/, "")
+  assert.equal(parseRegime(reordered, { regime: "2099R0002" }).entries[0].no, "n:second-person")
+})
+
+test("name ids: repeat in one annex gets #2, diacritics and case fold, non-Latin kept", async () => {
+  const { nameId } = await import("../parse.mjs")
+  const seen = new Map()
+  assert.deepEqual(["José  O'Neil", "JOSE O NEIL", "عصام"].map((n) => nameId(n, seen)), ["n:jose-o-neil", "n:jose-o-neil#2", "n:عصام"])
+})
+
+test("unnumbered entity entry: '(a.k.a. a) X, b) Y)' is an alias list, not an infix alias", () => {
+  const out = explodeName("Al-Shabaab (a.k.a. a) Al-Shabab, b) Shabaab, c) The Youth)")
+  assert.deepEqual(out, ["Al-Shabaab", "Al-Shabab", "Shabaab", "The Youth"])
+  const html = `<html><body><div id="anx_I"><p class="title-annex-1">ANNEX I</p><p class="title-gr-seq-level-1">List of persons and entities</p>
+<p class="title-gr-seq-level-2">II. Entities</p><p class="modref"><a href="http://publications.europa.eu/resource/celex/32012R0001" title="x">▼M9</a></p>
+<p class="norm">Al-Shabaab (a.k.a. a) Al-Shabab, b) Shabaab)</p><p class="norm">Location: Somalia. Date of UN designation: 12 April 2010.</p><p class="norm">Other information: web link.</p></div></body></html>`
+  const { entries } = parseRegime(html, { regime: "2099R0003" })
+  assert.deepEqual([entries.length, entries[0].no, entries[0].names, entries[0].section], [1, "n:al-shabaab", ["Al-Shabaab", "Al-Shabab", "Shabaab"], "E"])
+})
+
+test("alias list after a.k.a.: full names split at commas, a surname-first pair does not", () => {
+  assert.deepEqual(explodeName("NAZZARO Rinaldo (a.k.a. Norman Spear, Roman Wolf)"), ["NAZZARO Rinaldo", "Norman Spear", "Roman Wolf"])
+  assert.deepEqual(explodeName("Yacub (a.k.a. Smith, John)"), ["Yacub", "Smith, John"])
+})
+
+test("good-quality aliases and formerly-known-as split off the name", () => {
+  assert.deepEqual(explodeName("Peter Cherif (good quality alias: (a) Abu Hamza, (b) Peter Cherif Jr)"), ["Peter Cherif", "Abu Hamza", "Peter Cherif Jr"])
+  assert.deepEqual(explodeName("Yeganeh Energy (formerly known as Yasa Part)"), ["Yeganeh Energy", "Yasa Part"])
+})
+
+test("variants: script parentheticals, spellings and ranks (persons only)", () => {
+  assert.deepEqual(expandNames(["Issam (عصام) ANBOUBA (أنبوبا)"]), ["Issam (عصام) ANBOUBA (أنبوبا)", "Issam ANBOUBA", "عصام", "أنبوبا"])
+  assert.ok(expandNames(["Alexander (Alexandr) BASTRYKIN"]).includes("Alexandr BASTRYKIN"))
+  assert.ok(expandNames(["Alexander (Alexandr) BASTRYKIN"]).includes("Alexander BASTRYKIN"))
+  assert.ok(expandNames(["Brigadier General Husam SUKKAR"], { person: true }).includes("Husam SUKKAR"))
+  // slash alternates: split when scripts differ or both sides are 2+ words; "Myanmar/Burma" stays whole
+  assert.ok(expandNames(["Stroytransgaz/Стройтрансгаз"]).includes("Стройтрансгаз"))
+  const sac = expandNames(["State Administration Council (SAC)/State Security and Peace Commission (SSPC)"])
+  assert.ok(sac.includes("State Administration Council (SAC)") && sac.includes("State Security and Peace Commission"))
+  assert.deepEqual(expandNames(["Myanmar/Burma"]), ["Myanmar/Burma"])
+  // patronymic dropped for persons; leading legal form dropped for entities
+  assert.ok(expandNames(["Leanid Viachaslavavich ZHURAUSKI", "Леонид Вячеславович ЖУРАВСКИЙ"], { person: true }).includes("Leanid ZHURAUSKI"))
+  assert.ok(expandNames(["Леонид Вячеславович ЖУРАВСКИЙ"], { person: true }).includes("Леонид ЖУРАВСКИЙ"))
+  assert.ok(expandNames(["Maxim Yakovlevich MIKHOVICH"], { person: true }).includes("Maxim MIKHOVICH"))
+  assert.ok(expandNames(["PUBLIC JOINT STOCK COMPANY ‘ZAVOD TULA’"]).includes("ZAVOD TULA"))
+  assert.ok(expandNames(["ПУБЛИЧНОЕ АКЦИОНЕРНОЕ ОБЩЕСТВО ‘ЗАВОД ТУЛА’"]).includes("ЗАВОД ТУЛА"))
+  assert.ok(!expandNames(["Jean Pierre Dupont"], { person: true }).includes("Jean Dupont")) // a middle name that is not a patronymic stays
+  assert.ok(expandNames(["IRGC Brigadier-General Javad DARVISH-VAND"], { person: true }).includes("Javad DARVISH-VAND"))
+  assert.ok(expandNames(["Lt. General Talal TLASS"], { person: true }).includes("Talal TLASS"))
+  assert.deepEqual(expandNames(["General Electric Holding"], { person: false }), ["General Electric Holding"])
+})
+
+test("act: narrative numbered entries, numbered deletions, two-column entry tables, refs like 2024/386", () => {
+  const p = (t, c = "oj-normal") => `<p class="${c}">${t}</p>`
+  const html = `<html><body>${p("COUNCIL IMPLEMENTING REGULATION (EU) 2026/9 of 1 January 2026 implementing Regulation (EU) 2024/386", "oj-doc-ti")}
+<div>${p("ANNEX", "oj-doc-ti")}${p("Annex I to Regulation (EU) 2024/386 is amended as follows:")}
+<table><tr><td>${p("(1)")}</td><td>${p("the following entries are added under the heading ‘a) List of persons’:")}
+<table><tr><td>${p("‘47.")}</td><td>${p("Charles SEMATAMA")}${p("(alias: Sebanyana)")}${p("Designation: Colonel DOB: 1975.")}</td></tr></table></td></tr></table>
+<table><tr><td>${p("(2)")}</td><td>${p("in the section ‘A. Persons’, entries 1, 3 and 43 are deleted;")}</td></tr></table></div></body></html>`
+  const a = parseAct(html, { celex: "32026R0009" })
+  assert.deepEqual(a.targets, ["2024R0386"])
+  assert.deepEqual(a.unsupported, [])
+  const add = a.ops.find((o) => o.op === "add")
+  assert.deepEqual(add.entries[0].names, ["Charles SEMATAMA", "Sebanyana"])
+  assert.equal(add.section, "P")
+  assert.deepEqual(a.ops.find((o) => o.op === "delete").numbers, ["1", "3", "43"])
+})
+
+test("quoted entity names: every quoted span is a name, apostrophes stay", () => {
+  const { name, aliases } = splitHead("‘Gama’a al-Islamiyya’ (a.k.a. ‘Al-Gama’a al-Islamiyya’) (‘Islamic Group’ – ‘IG’).")
+  assert.deepEqual([name, ...aliases], ["Gama’a al-Islamiyya", "Al-Gama’a al-Islamiyya", "Islamic Group", "IG"])
+  assert.equal(splitHead("Sepanir: Sepanir is owned or controlled by KAA.").name, "Sepanir")
+})
+
+const fullListAct = (n) => `<html><body><p class="oj-doc-ti">COUNCIL IMPLEMENTING REGULATION (EU) 2026/9</p><p class="oj-doc-ti">implementing Article 7 of Regulation (EC) No 2580/2001</p>
+<p>The list of persons in Annex II to Regulation (EC) No 2580/2001 is set out in the Annex to this Regulation.</p><p>30.7.2026</p>
+<div id="anx_1"><p class="oj-doc-ti">ANNEX</p><p class="oj-ti-grseq-1">A. Natural persons</p>
+${n.map((x, i) => `<table><tbody><tr><td></td><td><p class="oj-normal">${i + 1}.</p></td><td><span>${x}</span></td></tr></tbody></table>`).join("")}</div></body></html>`
+
+test("full-list act re-adopts an annex: old entries not printed again are removed", () => {
+  const act = parseAct(fullListAct(["ALPHA Anna (a.k.a. Ann Alpha), born 1.1.1970", "BETA Boris, born 2.2.1980"]), { celex: "32026R0009" })
+  assert.equal(act.ops[0].op, "replaceAll")
+  assert.equal(act.ops[0].entries.length, 2)
+  const old = (no, n) => ({ regime: "2001R2580", annex: "II", section: "P", no, names: [n], table: 0 })
+  const state = stateFrom([old("1", "ALPHA Anna"), old("2", "GAMMA Gus")])
+  const res = applyAct(state, act, null)
+  assert.deepEqual(res.conflicts, [])
+  assert.deepEqual(res.removed.map((r) => r.names[0]), ["GAMMA Gus"])
+  assert.deepEqual(entriesOf(state).map((e) => e.names[0]).sort(), ["ALPHA Anna", "BETA Boris"])
+})
+
+test("full-list replacement that would drop more than half the annex is refused", () => {
+  const act = parseAct(fullListAct(["ALPHA Anna"]), { celex: "32026R0009" })
+  const old = (no, n) => ({ regime: "2001R2580", annex: "II", section: "P", no, names: [n], table: 0 })
+  const state = stateFrom([old("1", "ALPHA Anna"), old("2", "B B"), old("3", "C C")])
+  assert.equal(applyAct(state, act, null).conflicts.length, 1)
+})
+
+test("names printed twice, and an a.k.a. label behind the cut description", () => {
+  assert.equal(splitHead("Tiz Pars. Tiz Pars is a cover name for SHIG.").name, "Tiz Pars")
+  assert.equal(splitHead("First East Export Bank, P.L.C. First East Export Bank, PLC is owned or controlled by Bank Mellat.").name, "First East Export Bank, P.L.C")
+  const r = splitHead("Shahid Satarri Industries. Shahid Sattari Industries is owned or controlled by SBIG. Location: Tehran A.K.A.: Shahid Sattari Group Equipment Industries. Date of UN designation: 9.6.2010.")
+  assert.ok(r.aliases.includes("Shahid Sattari Group Equipment Industries"))
+  // "(original script: …)" before "A.k.a.:" must not end the name
+  const k = splitHead("KHATIBA JAMA’AT AL-TAWHID WAL-JIHAD (KTJ) (original script: Катиба Джамаат) A.k.a.: a) JANNAT OSHIKLARI; b) Jama'at al-Tawhid wal-Jihad. Other information: x")
+  assert.ok(k.aliases.includes("JANNAT OSHIKLARI"))
+})
+
+test("deletion by quoted entry text: matched by primary name, absent ones counted as already removed", () => {
+  const html = `<html><body><p class="oj-doc-ti">COMMISSION IMPLEMENTING REGULATION (EU) 2026/7</p><p class="oj-doc-ti">amending Regulation (EC) No 881/2002</p><p>3.11.2026</p>
+<div id="anx_1"><p class="oj-doc-ti">ANNEX</p><p>In Annex I to Regulation (EC) No 881/2002, the following entries under the heading ‘Natural persons’ are deleted:</p>
+<p>(1)</p><p>‘Shafi Sultan Al-Ajmi (good quality alias: (a) Shafi al-Ajmi). Title: Doctor. Date of birth: 1.1.1973. Place of birth: Warah, Kuwait. Nationality: Kuwaiti.’</p>
+<p>(2)</p><p>‘Iyad Khalil. Date of birth: 2.2.1970. Place of birth: Gaza. Nationality: Palestinian. Other information: x’</p></div></body></html>`
+  const act = parseAct(html, { celex: "32026R0007" })
+  assert.deepEqual(act.unsupported, [])
+  assert.equal(act.ops[0].op, "deleteNamed")
+  assert.deepEqual(act.ops[0].names, ["Shafi Sultan Al-Ajmi", "Iyad Khalil"])
+  const state = stateFrom([{ regime: "2002R0881", annex: "I", section: "P", no: "n:iyad-khalil", names: ["Iyad Khalil"], table: 0 }])
+  const res = applyAct(state, { ...act, ops: act.ops.map((o) => ({ ...o, regime: "2002R0881" })) }, null)
+  assert.equal(res.deleted, 1)
+  assert.equal(res.already, 1)
+  assert.equal(entriesOf(state).length, 0)
+})
+
+test("quoted entity names: a plural possessive apostrophe does not close the quote", () => {
+  assert.equal(splitHead("‘Al-Aqsa Martyrs’ Brigade’.").name, "Al-Aqsa Martyrs’ Brigade")
+  const k = splitHead("‘Kurdistan Workers’ Party’ – ‘PKK’.")
+  assert.deepEqual([k.name, ...k.aliases], ["Kurdistan Workers’ Party", "PKK"])
+})
+
+test("doubled-name rule never cuts at an alias label or an initial", () => {
+  assert.deepEqual(splitHead("Abdullah Hassan (a.k.a. Abdullah Hasan). Date of birth: 1.1.1970").aliases, ["Abdullah Hasan"])
+  assert.deepEqual(splitHead("Bank Melli Iran (f.k.a. Bank Melli). Address: x").aliases, ["Bank Melli"])
+  assert.equal(splitHead("Mohammad J. Mohammadi. Date of birth: 1.1.1970").name, "Mohammad J. Mohammadi")
+})
+
+test("deleteNamed: primary name only, ambiguity and a missing entry in a newer act are conflicts", () => {
+  const e = (no, names) => ({ regime: "R", annex: "I", section: "P", no, names, table: 0 })
+  const op = (name) => ({ op: "deleteNamed", regime: "R", annex: "I", section: "P", names: [name] })
+  // another person carries "Ali Hassan" only as an alias: must not be deleted
+  const s1 = stateFrom([e("1", ["Ali HASSAN"]), e("2", ["Omar FARUK", "Ali HASSAN"])])
+  const r1 = applyAct(s1, { celex: "C", ops: [op("Ali HASSAN")] }, null)
+  assert.deepEqual(r1.conflicts, [])
+  assert.deepEqual(entriesOf(s1).map((x) => x.names[0]), ["Omar FARUK"])
+  // two entries with the same primary name: refuse
+  const s2 = stateFrom([e("1", ["Ali HASSAN"]), e("2", ["Ali HASSAN"])])
+  assert.equal(applyAct(s2, { celex: "C", ops: [op("Ali HASSAN")] }, null).conflicts.length, 1)
+  // newer than the consolidation and not found: refuse; older: already removed
+  assert.equal(applyAct(stateFrom([]), { celex: "C", newer: true, ops: [op("Nobody")] }, null).conflicts.length, 1)
+  assert.equal(applyAct(stateFrom([]), { celex: "C", newer: false, ops: [op("Nobody")] }, null).already, 1)
+})
