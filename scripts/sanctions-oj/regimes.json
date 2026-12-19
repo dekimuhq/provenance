@@ -1,6 +1,28 @@
 {
  "surveyedOn": "2026-12-19",
  "note": "47 base regulations found via Cellar; consolidation = latest on survey date. status is a first-pass parse count, NOT verified against the FSF (baseline missing).",
+ "supplements": [
+  {
+   "fsfEntity": "EU.2022.28",
+   "name": "Makin Institute",
+   "target": "2012R0267|VIII|E|8#0",
+   "reason": "FSF prints 'Makin Institute'; the OJ prints 'Makin' (267/2012 Annex VIII). The apps' matcher returns clear for 'Makin Institute' without it.",
+   "fsfFile": "fsf-20261216-FULL-1_1.csv",
+   "fsfFileSha256": "cfe604b9f657756672a38daad9cdcb70ab7e57482eaef5e723faf481ee7de5a7",
+   "addedOn": "2026-12-19",
+   "approvedBy": "founder, 'Everything approved with recommendations, proceed' (19-12-2026) — to be confirmed by the founder against the supplement wording in 2026-12-19-sanctions-route2-holes-rereview.md"
+  },
+  {
+   "fsfEntity": "EU.792.87",
+   "name": "Mohammed Omar",
+   "target": "2011R0753|I|P|83",
+   "reason": "FSF 1239/2007 prints only 'Mohammed Omar' for UN 1988 entry TAi.004 (OJ 753/2011: 'Mohammed Omar Ghulam Nabi'). Without it the bare name hits an unrelated entry (356/2010 #25, 0.92).",
+   "fsfFile": "fsf-20261216-FULL-1_1.csv",
+   "fsfFileSha256": "cfe604b9f657756672a38daad9cdcb70ab7e57482eaef5e723faf481ee7de5a7",
+   "addedOn": "2026-12-19",
+   "approvedBy": "founder, 'Everything approved with recommendations, proceed' (19-12-2026) — to be confirmed by the founder against the supplement wording in 2026-12-19-sanctions-route2-holes-rereview.md"
+  }
+ ],
  "knownUnparsedAnnexes": {
   "2006R0305|I": "19-12-2026: every FSF entity of this regulation has a name hit in route 2 (compare-fsf, FSF copy 16-12-2026); the annex prints no list the reader can parse",
   "2006R0765|XXXIII": "19-12-2026: every FSF entity of this regulation has a name hit in route 2 (compare-fsf, FSF copy 16-12-2026); the annex prints no list the reader can parse",

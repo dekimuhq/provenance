@@ -99,3 +99,20 @@ test("guard: a person-list annex that parsed to nothing refuses the build unless
   assert.equal(ok.status, 0, ok.stderr)
   assert.match(readFileSync(join(dir, "build", "report.json"), "utf8"), /known: checked/)
 })
+
+test("supplement: adds a name to an existing entry, is reported, and a target that is not in the list refuses the build", () => {
+  const dir = setup()
+  const sp = { fsfEntity: "EU.1.1", fsfFileSha256: "x", name: "Extra Alias", target: "2099R0001|I|P|1", reason: "r", approvedBy: "f", addedOn: "2099-01-01" }
+  const reg = (supplements) => writeFileSync(join(dir, "regimes.json"), JSON.stringify({ supplements, regimes: [{ base: "32099R0001", title: "t", consolidation: "02099R0001-20990101" }] }))
+  reg([sp])
+  assert.equal(run(dir).status, 0)
+  const snap = JSON.parse(readFileSync(join(dir, "build", "snapshot.json"), "utf8"))
+  assert.ok(snap.entries.some((e) => e.id === "2099R0001|I|P|1" && e.name === "Extra Alias"))
+  assert.equal(JSON.parse(readFileSync(join(dir, "build", "report.json"), "utf8")).supplements[0].flag, "fsf-attested")
+  reg([{ ...sp, target: "2099R0001|I|P|999" }])
+  const r = run(dir)
+  assert.equal(r.status, 1)
+  assert.match(r.stderr, /target 2099R0001\|I\|P\|999 is not in the list/)
+  reg([{ ...sp, approvedBy: "" }])
+  assert.match(run(dir).stderr, /approvedBy missing/)
+})
