@@ -254,3 +254,32 @@ test("deleteNamed: primary name only, ambiguity and a missing entry in a newer a
   assert.equal(applyAct(stateFrom([]), { celex: "C", newer: true, ops: [op("Nobody")] }, null).conflicts.length, 1)
   assert.equal(applyAct(stateFrom([]), { celex: "C", newer: false, ops: [op("Nobody")] }, null).already, 1)
 })
+
+test("given names and surname in two paragraphs join, also with a footnote marker or a three-word capitalised surname", () => {
+  const html = annex({
+    persons:
+      row("1.", ["Alexander Alexandrovich", "SAMOFAL ►M17 (*1) ◄"]) +
+      row("2.", ["Socorro Elizabeth", "HERNÁNDEZ DE HERNÁNDEZ"]) +
+      row("3.", ["Given Names", "Mixed Case Surname"]) +
+      row("4.", ["Given Names", "نام خانوادگی طولانی"]) +
+      row("5.", ["Ivan Ivanovich", "PETROV ►C1 (*)"]) +
+      row("6.", ["Ivan Ivanovich", "SIDOROV ►A1 (* 2) ◄"]),
+    entities: row("1.", "ACME LTD"),
+  })
+  const { entries } = parseRegime(html, { regime: "2099R0001" })
+  assert.ok(entries[0].names.includes("Alexander Alexandrovich SAMOFAL"))
+  assert.ok(entries[1].names.includes("Socorro Elizabeth HERNÁNDEZ DE HERNÁNDEZ"))
+  assert.ok(!entries[2].names.includes("Given Names Mixed Case Surname")) // 3-word surname only when capitalised
+  assert.ok(!entries[3].names.includes("Given Names نام خانوادگی طولانی")) // uncased script is not "capitalised"
+  assert.ok(entries[4].names.includes("Ivan Ivanovich PETROV")) // corrigendum marker + bare footnote
+  assert.ok(entries[5].names.includes("Ivan Ivanovich SIDOROV")) // accession marker + "(* 2)"
+})
+
+test("a person annex printed as one paragraph (881/2002 Annex IA) is read, and an unparsed person annex is reported", () => {
+  const one = `<html><body><div id="anx_IA"><p class="title-annex-1">ANNEX IA</p><p class="title-gr-seq-level-1"><span>Natural person referred to in Article 2(3a)</span></p>
+<p class="norm">Usama Muhammed Awad <span>Bin Laden</span> (<span>alias</span> (a) Osama Bin Laden, (b) Ben Laden Usama). Title: Shaykh. Date of birth: 30.7.1957. Other information: deceased.</p></div></body></html>`
+  const r = parseRegime(one, { regime: "2002R0881" })
+  assert.deepEqual(r.entries.map((e) => e.names).flat(), ["Usama Muhammed Awad Bin Laden", "Osama Bin Laden", "Ben Laden Usama"])
+  const none = `<html><body><div id="anx_II"><p class="title-annex-1">ANNEX II</p><p class="title-gr-seq-level-1">List of natural and legal persons</p><p class="norm">Some text without entries.</p></div></body></html>`
+  assert.deepEqual(parseRegime(none, { regime: "2002R0881" }).known.failed.map((f) => f.id), ["II"])
+})

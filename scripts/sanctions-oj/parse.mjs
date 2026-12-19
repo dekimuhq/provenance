@@ -200,8 +200,12 @@ export function tableEntries(it, ctx, out, heading = "") {
     const paras = nameCols.flatMap((i) => (r[i]?.paras ?? []).map((p) => p.replace(/^\(([a-z])\)\s+(?=\S)/i, "")))
     // A name broken over two paragraphs ("Alba Luz RAMOS" / "VANEGAS", "Xavier Antonio" / "MORENO REYES"): the joined form is a name too.
     const joined = nameCols.flatMap((i) => {
-      const ps = (r[i]?.paras ?? []).map((p) => p.replace(/^\(([a-z])\)\s+(?=\S)/i, ""))
-      return ps.length === 2 && ps[1].split(/\s+/).length <= 2 && !/[(:;,]|a\.k\.a|alias/i.test(ps.join(" ")) ? [ps.join(" ")] : []
+      // Amendment markers and a footnote marker "(*1)" after the surname (2020/1998) are not part of the name and must not block the join.
+      const ps = (r[i]?.paras ?? []).map((p) => p.replace(/^\(([a-z])\)\s+(?=\S)/i, "").replace(MARKS, " ").replace(/\s*\(\*\s*\d*\)\s*$/, "").replace(/\s+/g, " ").trim())
+      // Surname of up to 3 words only when it is printed in Latin capitals ("HERNÁNDEZ DE HERNÁNDEZ"); otherwise 2.
+      const surname = ps[1]?.split(/\s+/).length ?? 0
+      const fits = surname <= 2 || (surname === 3 && ps[1] === ps[1].toUpperCase() && /^[\p{Script=Latin}\s'’-]+$/u.test(ps[1]))
+      return ps.length === 2 && fits && !/[(:;,]|a\.k\.a|alias/i.test(ps.join(" ")) ? [ps.join(" ")] : []
     })
     const names = [...new Set([...(lead ? [lead[2]] : []), ...paras, ...joined].flatMap(explodeName))]
     if (!names.length) continue
@@ -244,13 +248,15 @@ export function flowEntries(items, ctx, out) {
   }
   let fresh = false // the previous item was a heading or an amendment marker: an unnumbered entry may start here
   const LABEL = /^(?:Location|Address|Date of (?:UN )?designation|Other information)\s*:/i
+  // An unnumbered entry printed as one paragraph (881/2002 Annex IA, Usama bin Laden): its own text carries the data labels.
+  const WHOLE = /\b(?:Date of birth|Date of designation[^:]*|Other information)\s*:/i
   for (const [at, it] of items.entries()) {
     const wasFresh = fresh
     fresh = it.k === "mark" || (it.k === "p" && /title-gr-seq-level-\d|oj-ti-grseq/.test(it.cls))
     if (it.k === "mark") {
       flush()
       ctx.lineage = it.lineage
-    } else if (it.k === "p" && wasFresh && !/^ANNEX\b/i.test(it.text) && /a\.k\.a\.?|alias/i.test(it.text) && LABEL.test(items[at + 1]?.text ?? "") && !/^\(?\d{1,4}[.)]/.test(it.text)) {
+    } else if (it.k === "p" && wasFresh && !/^ANNEX\b/i.test(it.text) && /a\.k\.a\.?|alias/i.test(it.text) && (LABEL.test(items[at + 1]?.text ?? "") || (/^natural person\b/i.test(ctx.heading ?? "") && /\bnorm\b/.test(it.cls) && !/^[A-Za-z ]{1,20}\s*:/.test(it.text) && WHOLE.test(it.text))) && !/^\(?\d{1,4}[.)]/.test(it.text)) {
       // 356/2010 "II. Entities": "Al-Shabaab (a.k.a. …) / Location: … / Other information: …" carries no number.
       flush()
       cur = { no: null, head: it.text, body: [], lineage: ctx.lineage, heading: ctx.heading }
@@ -284,7 +290,7 @@ export function parseRegime(html, { regime }) {
   const root = parseHtml(html)
   const entries = []
   const annexes = []
-  const known = { person: [], other: [], emptyMarked: [] } // every annex id in the document: a person-list annex that parsed empty must not hide an act's listing
+  const known = { person: [], other: [], emptyMarked: [], failed: [] } // every annex id in the document: a person-list annex that parsed empty must not hide an act's listing
   for (const a of findAll(root, (n) => /^anx_/.test(n.attrs.id ?? ""))) {
     const id = a.attrs.id.slice(4)
     const items = flatten(a)
@@ -309,6 +315,7 @@ export function parseRegime(html, { regime }) {
     if (entries.length > before) annexes.push({ id, title, count: entries.length - before, layout })
     // An annex that really prints nothing ("[…]" or a bare dash) is empty; one that merely parsed to nothing is a parse failure.
     else if (items.some((x) => (x.k === "p" || x.k === "list") && /^(?:\[\s*(?:…|\.{3})\s*\]|[—–-]+)$/.test((x.text ?? "").trim()))) known.emptyMarked.push(id)
+    else known.failed.push({ id, title })
   }
   return { entries, annexes, known }
 }
