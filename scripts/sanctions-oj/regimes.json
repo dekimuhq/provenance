@@ -62,9 +62,9 @@
    "status": "no-adapter-or-empty",
    "expectEmpty": {
     "reason": "annexes are competent-authority websites and goods lists only; no person list",
-    "unverified": true,
-    "checkedOn": "2026-12-19",
-    "note": "read from the consolidated text only; confirm against the FSF programme list (condition 2/3)"
+    "unverified": false,
+    "checkedOn": "2026-12-20",
+    "note": "read from the consolidated text, then compared with the full FSF file of 2026-12-16 (51,979 rows, 34 programmes): no entity cites this act (Somalia persons sit under other regulations; programme SOM is covered by them)"
    }
   },
   {
@@ -84,9 +84,9 @@
    "status": "no-adapter-or-empty",
    "expectEmpty": {
     "reason": "annexes are equipment and competent-authority lists only; no person list",
-    "unverified": true,
-    "checkedOn": "2026-12-19",
-    "note": "read from the consolidated text only; confirm against the FSF programme list (condition 2/3)"
+    "unverified": false,
+    "checkedOn": "2026-12-20",
+    "note": "read from the consolidated text, then compared with the full FSF file of 2026-12-16 (51,979 rows, 34 programmes): programme ZWE absent from the file"
    }
   },
   {
@@ -106,9 +106,9 @@
    "status": "no-adapter-or-empty",
    "expectEmpty": {
     "reason": "Annex I reads 'to be completed after the persons and entities have been registered'; no entries",
-    "unverified": true,
-    "checkedOn": "2026-12-19",
-    "note": "read from the consolidated text only; confirm against the FSF programme list (condition 2/3)"
+    "unverified": false,
+    "checkedOn": "2026-12-20",
+    "note": "read from the consolidated text, then compared with the full FSF file of 2026-12-16 (51,979 rows, 34 programmes): programme LBN absent from the file"
    }
   },
   {
@@ -128,9 +128,9 @@
    "status": "no-adapter-or-empty",
    "expectEmpty": {
     "reason": "only a competent-authority annex",
-    "unverified": true,
-    "checkedOn": "2026-12-19",
-    "note": "read from the consolidated text only; confirm against the FSF programme list (condition 2/3)"
+    "unverified": false,
+    "checkedOn": "2026-12-20",
+    "note": "read from the consolidated text, then compared with the full FSF file of 2026-12-16 (51,979 rows, 34 programmes): programme LBN absent from the file"
    }
   },
   {
@@ -198,9 +198,9 @@
    "status": "no-adapter-or-empty",
    "expectEmpty": {
     "reason": "Annex I persons table present but empty in the consolidated text",
-    "unverified": true,
-    "checkedOn": "2026-12-19",
-    "note": "read from the consolidated text only; confirm against the FSF programme list (condition 2/3)"
+    "unverified": false,
+    "checkedOn": "2026-12-20",
+    "note": "read from the consolidated text, then compared with the full FSF file of 2026-12-16 (51,979 rows, 34 programmes): programme GNB absent from the file"
    }
   },
   {
@@ -276,9 +276,9 @@
    "status": "no-adapter-or-empty",
    "expectEmpty": {
     "reason": "Annex I table present but empty in the consolidated text",
-    "unverified": true,
-    "checkedOn": "2026-12-19",
-    "note": "read from the consolidated text only; confirm against the FSF programme list (condition 2/3)"
+    "unverified": false,
+    "checkedOn": "2026-12-20",
+    "note": "read from the consolidated text, then compared with the full FSF file of 2026-12-16 (51,979 rows, 34 programmes): programme BDI absent from the file"
    }
   },
   {
@@ -354,9 +354,9 @@
    "status": "no-adapter-or-empty",
    "expectEmpty": {
     "reason": "Annex I contains only a dash; no entries",
-    "unverified": true,
-    "checkedOn": "2026-12-19",
-    "note": "read from the consolidated text only; confirm against the FSF programme list (condition 2/3)"
+    "unverified": false,
+    "checkedOn": "2026-12-20",
+    "note": "read from the consolidated text, then compared with the full FSF file of 2026-12-16 (51,979 rows, 34 programmes): programme TUR absent from the file"
    }
   },
   {
@@ -376,9 +376,9 @@
    "status": "no-adapter-or-empty",
    "expectEmpty": {
     "reason": "Annex I reads '[…]' (no entries in this consolidation)",
-    "unverified": true,
-    "checkedOn": "2026-12-19",
-    "note": "read from the consolidated text only; confirm against the FSF programme list (condition 2/3)"
+    "unverified": false,
+    "checkedOn": "2026-12-20",
+    "note": "read from the consolidated text, then compared with the full FSF file of 2026-12-16 (51,979 rows, 34 programmes): programme LBN absent from the file"
    }
   },
   {
@@ -390,9 +390,9 @@
    "status": "no-adapter-or-empty",
    "expectEmpty": {
     "reason": "annexes are goods, software and country lists; no person annex",
-    "unverified": true,
-    "checkedOn": "2026-12-19",
-    "note": "read from the consolidated text only; confirm against the FSF programme list (condition 2/3)"
+    "unverified": false,
+    "checkedOn": "2026-12-20",
+    "note": "read from the consolidated text, then compared with the full FSF file of 2026-12-16 (51,979 rows, 34 programmes): no entity cites this act (UKR persons sit under other regulations)"
    }
   },
   {
@@ -436,9 +436,9 @@
    "status": "no-adapter-or-empty",
    "expectEmpty": {
     "reason": "Annex I reads '[…]' (no entries in this consolidation)",
-    "unverified": true,
-    "checkedOn": "2026-12-19",
-    "note": "read from the consolidated text only; confirm against the FSF programme list (condition 2/3)"
+    "unverified": false,
+    "checkedOn": "2026-12-20",
+    "note": "read from the consolidated text, then compared with the full FSF file of 2026-12-16 (51,979 rows, 34 programmes): programme NER absent from the file"
    }
   },
   {

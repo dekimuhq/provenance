@@ -33,6 +33,8 @@ test("a clean build emits snapshot in the matcher's {id,name} shape plus lineage
   const lin = readFileSync(join(dir, "build", "lineage.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l))
   assert.equal(lin.length, 100)
   assert.ok(lin.every((l) => l.sourceAct && l.ojDate && l.cellar))
+  assert.equal(readFileSync(join(dir, "build", "derived.jsonl"), "utf8"), "", "no alias list in the fixture, nothing derived")
+  assert.equal(JSON.parse(readFileSync(join(dir, "build", "report.json"), "utf8")).derivedSplit, 0)
 })
 
 test("guard: lineage missing a field refuses the build", () => {

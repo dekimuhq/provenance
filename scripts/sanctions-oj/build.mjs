@@ -4,7 +4,7 @@
 // --refresh: ask Cellar for the act list again (a daily run); consolidations and acts already in the cache never change and are kept.
 // base consolidation per regime (parse.mjs) + amending acts newer than it (act.mjs, layer.mjs)
 // → snapshot.json {fetchedAt, source, entries:[{id,name}]} (the shape the apps' matcher reads),
-//   lineage.jsonl (one row per entry), report.json (counts, unparsed acts, guards).
+//   lineage.jsonl (one row per entry), derived.jsonl (names split out of an alias list, tagged derived-split with parent name + act + entry), report.json (counts, unparsed acts, guards).
 // Exit 1 when a guard refuses the build; a refused build never counts as a refresh.
 import { createHash } from "node:crypto"
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises"
@@ -205,6 +205,7 @@ await ensureMeta([...need])
 
 const rows = []
 const lineageRows = []
+const derivedRows = [] // names split out of an alias list the OJ prints as one string (tag derived-split)
 let ambiguous = 0
 for (const [id, { entries, base: b }] of Object.entries(result)) {
   const seen = new Map()
@@ -235,7 +236,9 @@ for (const [id, { entries, base: b }] of Object.entries(result)) {
     const absent = ["sourceAct", "ojDate", "cellar"].filter((f) => !lin[f])
     if (absent.length) problems.push(`${eid}: lineage missing ${absent.join(",")}`)
     lineageRows.push(lin)
-    for (const name of expandNames(e.names, { person: e.section === "P" })) rows.push({ id: eid, name })
+    const derived = new Map()
+    for (const name of expandNames(e.names, { person: e.section === "P", derived })) rows.push({ id: eid, name })
+    for (const [name, parent] of derived) derivedRows.push({ id: eid, name, tag: "derived-split", parent, regime: id, annex: e.annex, entry: e.no, sourceAct: lin.sourceAct })
   }
 }
 // Supplements (legal re-review 19-12-2026): a name the FSF prints for an entry the OJ lists under another form. It only adds a
@@ -268,6 +271,7 @@ const report = {
   builtAt: new Date().toISOString(),
   snapshotSha256: createHash("sha256").update(snapJson).digest("hex"),
   rows: entries.length,
+  derivedSplit: derivedRows.length,
   entryCount: lineageRows.length,
   counts,
   stats: Object.fromEntries(Object.entries(result).map(([id, v]) => [id, v.stats])),
@@ -290,5 +294,6 @@ if (problems.length) {
 }
 await writeFile(join(OUT, "snapshot.json"), snapJson)
 await writeFile(join(OUT, "deletions.jsonl"), deletions.map((r) => JSON.stringify(r)).join("\n") + "\n")
+await writeFile(join(OUT, "derived.jsonl"), derivedRows.map((r) => JSON.stringify(r)).join("\n") + (derivedRows.length ? "\n" : ""))
 await writeFile(join(OUT, "lineage.jsonl"), lineageRows.map((r) => JSON.stringify(r)).join("\n") + "\n")
 console.log(`ok: ${report.entryCount} entries, ${report.rows} rows, fetchedAt ${snapshot.fetchedAt}, unparsed acts ${unparsed.length}`)
