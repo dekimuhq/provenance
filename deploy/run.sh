@@ -14,9 +14,9 @@ cd "$REPO"
 mark() { mkdir -p "$(dirname "$STATE")"; printf '{"at":"%s","ok":%s,"detail":"%s"}\n' "$(date -u +%FT%TZ)" "$1" "$2" > "$STATE"; }
 trap 'mark false "run failed (see journalctl --user -u dekimu-provenance)"' ERR
 
-git fetch -q origin main
 git checkout -q main
-git merge -q --ff-only origin/main   # the clone never diverges: only this script commits here, and it pushes
+# A run whose push failed leaves a local manifest commit; rebase it onto whatever the GitHub run pushed meanwhile.
+git -c user.name="provenance-runner" -c user.email="provenance-runner@users.noreply.github.com" pull -q --rebase origin main
 
 rc=0
 node scripts/fetch.mjs --runner "$RUNNER" --fill || rc=$?   # a failed file must not drop the rows fetched before it
