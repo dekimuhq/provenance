@@ -5,7 +5,6 @@
 // The consolidated text is documentation only (EUR-Lex); build.mjs layers the amending acts on top.
 import { findAll, parseHtml, cls, text } from "./html.mjs"
 import { flatten } from "./items.mjs"
-import { namesFrom } from "./annex.mjs"
 
 // Annex headings: persons/entities are in, goods/equipment/authorities/etc. are out.
 const PERSON = /person|entit|individual|bod(?:y|ies)|undertaking|group|organisation|natural|legal/i
@@ -17,16 +16,48 @@ const DATE_COL = /date of (?:listing|designation|application)|^date/i
 const NUM = /^\(?\s*(\d{1,4}[a-z]?)\s*[.)]?\s*$/i
 
 const ALIAS_LEAD = /\s*\(?\s*(?:alias(?:es)?|a\.k\.a\.?|f\.k\.a\.?|n\.k\.a\.?|aka|also known as)\b\s*:?/i
-const STOP = /\s+(?:Name \(original script\)|Name in original script|Title:|Date of birth|Date of designation|Date of UN designation|Designation:|Address|Other information|Place of birth|Nationality|National identification|Passport|DOB:|POB:|Born\b|Grounds|Position|Reasons|Registration|Place of registration)/i
+const STOP = /\s+(?:Name \(original script\)|Name in original script|Title:|Date of birth|Date of designation|Date of UN designation|Designation:|Address|Other information|Place of birth|Nationality|National identification|Passport|DOB:|POB:|Born\b|Grounds|Position|Reasons|Registration|Place of registration|Function:|Original script:|Designation\b|Registered company|Listed pursuant|Passport|Gender|Sex)/i
 const DOB = /(?:DOB|Date of birth(?:\/place of birth)?)\s*(?:\([^)]*\))?\s*:?\s*([^;]+)/i
 const LABELLED = /^(alias(?:es)?|a\.k\.a\.?|f\.k\.a\.?|also known as|name \(original script\)|original script|name in original script)\s*:\s*(.+)$/i
 
-const clean = (x) => x.replace(/\((?:born|b\.|d\.o\.b|dob)[^)]*\)/gi, "").replace(/^[\s:,;(‘'"“]+|[\s.,;)’'"”]+$/g, "").replace(/\s+/g, " ").trim()
+const MARKS = /[▼►◄][A-Z]?\d*/g
+const clean = (x) =>
+  x
+    .replace(MARKS, " ")
+    .replace(/\((?:born|b\.|d\.o\.b|dob)[^)]*\)/gi, "")
+    .replace(/\(\s*\)/g, "")
+    .replace(/^[\s:,;.(‘'"“\-–—]+|[\s.,;)’'"”]+$/g, "")
+    .replace(/\s+/g, " ")
+    .trim()
+
+const ALIAS_SEP = /\s*[,;(]?\s*\b(?:alias(?:es)?|a\.k\.a\.?|f\.k\.a\.?|n\.k\.a\.?|aka|also known as)\b\s*:?\s*/gi
+const LANG_TAG = /\(\s*(?:Russian|Cyrillic|Belarusian|Arabic|Farsi|Persian|Korean|Chinese|Hebrew|Greek|Georgian|Armenian|Ukrainian|Hindi|Urdu|Pashto|[A-Z][a-z]+ (?:script|spelling)|original script|name in original script|in original script)\s*:?\s*([^()]*)\)/gi
+const PREFIX = /^(?:russian|ukrainian|belarusian|arabic|farsi|persian|korean|chinese|cyrillic|married name|maiden name|original script|name in original script|name \(original script\)|name|names?)\s*:\s*/i
+
+const explodeAll = (xs) => [...new Set(xs.flatMap((x) => explodeName(x)))]
+
+/** One name-ish string → the distinct names it carries (aliases, script variants). */
+export function explodeName(s) {
+  const out = []
+  let t = s.replace(MARKS, " ").replace(/^\s*\(?\d{1,4}[.)]\s+(?=\S)/, "")
+  t = t.replace(/\b(\d):\s*([^\d:]+?)(?=\s+\d:|$)/g, (_, _n, w) => w + " ").trim() // "1: ABU 2: ZAYD" → "ABU ZAYD"
+  t = t.replace(LANG_TAG, (m, g) => {
+    if (g.trim()) out.push(g.trim())
+    return " "
+  })
+  if (!ALIAS_SEP.test(t) && (/(?:^|\s)\(?[a-z]\)\s+\S/i.test(t) || /;/.test(t))) return explodeAll(splitList(t))
+  ALIAS_SEP.lastIndex = 0
+  const parts = t.split(ALIAS_SEP)
+  for (const [i, part] of parts.entries()) {
+    const pieces = i === 0 ? [part] : splitList(part)
+    for (const pc of pieces) out.push(pc.replace(PREFIX, ""))
+  }
+  return [...new Set(out.map(clean).filter((x) => x.length > 1 && !/^(?:russian|cyrillic|n\/a|na)$/i.test(x)))]
+}
 
 /** "a) X b) Y" / "(a) X, (b) Y" / "X; Y" → ["X","Y"] */
 export function splitList(s) {
-  const parts = s.split(/(?:^|[\s,;])\(?[a-z]\)\s+|;\s*/i).map(clean).filter((x) => x.length > 1)
-  return parts
+  return s.split(/(?:^|[\s,;]+)\(?[a-z]\)\s+|;\s*/i).map(clean).filter((x) => x.length > 1)
 }
 
 /** "Name (alias a) X b) Y). Address: ..." → { name, aliases } */
@@ -34,13 +65,9 @@ export function splitHead(head) {
   let h = head.replace(/^NAME:\s*/i, "").trim()
   const s = h.match(STOP)
   if (s) h = h.slice(0, s.index)
-  let aliases = []
-  const a = h.match(ALIAS_LEAD)
-  if (a) {
-    aliases = splitList(h.slice(a.index + a[0].length))
-    h = h.slice(0, a.index)
-  }
-  return { name: clean(h), aliases }
+  h = h.replace(/\s+(?:has|is|was|are|who|which|Listed pursuant)\s.*$/i, (m) => (h.length - m.length > 3 ? "" : m))
+  const [name, ...aliases] = explodeName(h)
+  return { name: name ?? "", aliases }
 }
 
 function annexTitle(items) {
@@ -67,7 +94,7 @@ function tableEntries(it, ctx, out) {
     if (r.length === 1 && !NAME_COL.test(hdr[0] ?? "")) continue
     const noCell = numCol === 0 ? r[0]?.text ?? "" : ""
     if (numCol === 0 && !NUM.test(noCell)) continue
-    const names = [...new Set(nameCols.flatMap((i) => namesFrom(r[i]?.paras ?? [])))]
+    const names = [...new Set(nameCols.flatMap((i) => (r[i]?.paras ?? []).flatMap(explodeName)))]
     if (!names.length) continue
     ord++
     const info = iInfo >= 0 ? r[iInfo]?.paras ?? [] : []
@@ -95,7 +122,8 @@ function flowEntries(items, ctx, out) {
     const dob = []
     for (const b of cur.body) {
       const l = b.match(LABELLED)
-      if (l) names.push(...splitList(l[2]))
+      if (l) names.push(...explodeName(l[2]))
+      for (const q of b.matchAll(/(?:good|low) quality a\.k\.a\.:\s*(.+?)(?=\s+(?:good|low) quality|\s+nationality|\s+passport|$)/gi)) names.push(...explodeName(q[1]))
       const d = b.match(DOB)
       if (d) dob.push(d[1].trim())
     }

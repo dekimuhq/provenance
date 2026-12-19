@@ -56,7 +56,7 @@ export function flatten(annex) {
         else out.push({ k: "p", cls: cl.join(" "), text: text(c) })
       } else if (cl.includes("grid-container")) {
         const [c1, c2] = [c.children.find((k) => cls(k).some((x) => /grid-list-column-1/.test(x))), c.children.find((k) => cls(k).some((x) => /grid-list-column-2/.test(x)))]
-        if (c1 && c2 && (function hasTable(x) { return x.tag === "table" || (x.children ?? []).some((k) => isEl(k) && hasTable(k)) })(c2)) go(c2)
+        if (c1 && c2 && (/[▼►]/.test(text(c2)) || (function hasTable(x) { return x.tag === "table" || (x.children ?? []).some((k) => isEl(k) && hasTable(k)) })(c2))) go(c2)
         else if (c1 && c2) out.push({ k: "list", no: text(c1), text: text(c2), paras: paras(c2) })
         else go(c)
       } else go(c)

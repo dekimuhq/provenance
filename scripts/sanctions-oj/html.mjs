@@ -1,7 +1,18 @@
 // Tolerant XHTML/HTML tree builder for Cellar documents. No dependencies.
 // Not a browser parser: it handles what EUR-Lex emits (well-formed XHTML, a few void tags,
 // entities, comments) and never throws on odd input; unmatched close tags are ignored.
-import { decode } from "./annex.mjs"
+const decode = (s) =>
+  s
+    .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+    .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(Number(d)))
+    .replace(/&nbsp;/g, " ")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&amp;/g, "&")
+
+export { decode }
 
 const VOID = new Set(["br", "hr", "img", "col", "meta", "link", "input", "area", "base", "wbr"])
 const RAW = new Set(["script", "style"])
