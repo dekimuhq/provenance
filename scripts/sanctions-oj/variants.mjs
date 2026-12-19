@@ -55,8 +55,12 @@ function aliasList(base, person) {
   return pieces.filter((x) => !NOTE.test(x) && !GENERIC_PHRASE.test(x) && !open(x) && !LOWER_START.test(x) && !/\d{4}/.test(x) && (words(x) >= 2 || (!person && ACRONYM.test(x) && !GENERIC.test(x))))
 }
 
-/** @param {string[]} names @param {{person?: boolean}} opts @returns {string[]} originals first, then variants */
-export function expandNames(names, { person = false } = {}) {
+/**
+ * @param {string[]} names @param {{person?: boolean, derived?: Map<string,string>}} opts @returns {string[]} originals first, then variants
+ * `derived` (out-param): name → the listed name whose alias list it was split out of. Only pieces of an alias list printed as one
+ * string are tagged (the FSF prints each as its own name; the OJ does not), so the sale record can say the match is a split piece.
+ */
+export function expandNames(names, { person = false, derived = null } = {}) {
   const out = new Set(names)
   for (const n of names) {
     let base = n
@@ -99,7 +103,10 @@ export function expandNames(names, { person = false } = {}) {
           if (bare.length > 1) out.add(bare)
         }
     }
-    for (const a of aliasList(base, person)) out.add(a)
+    for (const a of aliasList(base, person)) {
+      if (derived && !out.has(a)) derived.set(a, n)
+      out.add(a)
+    }
     if (person) {
       const t3 = base.split(/\s+/)
       if (t3.length >= 3) {
