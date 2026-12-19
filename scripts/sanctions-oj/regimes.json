@@ -1,6 +1,19 @@
 {
  "surveyedOn": "2026-12-19",
  "note": "47 base regulations found via Cellar; consolidation = latest on survey date. status is a first-pass parse count, NOT verified against the FSF (baseline missing).",
+ "knownUnparsedAnnexes": {
+  "2006R0305|I": "19-12-2026: every FSF entity of this regulation has a name hit in route 2 (compare-fsf, FSF copy 16-12-2026); the annex prints no list the reader can parse",
+  "2006R0765|XXXIII": "19-12-2026: every FSF entity of this regulation has a name hit in route 2 (compare-fsf, FSF copy 16-12-2026); the annex prints no list the reader can parse",
+  "2012R0377|I": "19-12-2026: every FSF entity of this regulation has a name hit in route 2 (compare-fsf, FSF copy 16-12-2026); the annex prints no list the reader can parse",
+  "2014R0833|L": "19-12-2026: every FSF entity of this regulation has a name hit in route 2 (compare-fsf, FSF copy 16-12-2026); the annex prints no list the reader can parse",
+  "2014R0833|LIV": "19-12-2026: every FSF entity of this regulation has a name hit in route 2 (compare-fsf, FSF copy 16-12-2026); the annex prints no list the reader can parse",
+  "2014R0833|LV": "19-12-2026: every FSF entity of this regulation has a name hit in route 2 (compare-fsf, FSF copy 16-12-2026); the annex prints no list the reader can parse",
+  "2014R0833|LVI": "19-12-2026: every FSF entity of this regulation has a name hit in route 2 (compare-fsf, FSF copy 16-12-2026); the annex prints no list the reader can parse",
+  "2015R1755|I": "19-12-2026: every FSF entity of this regulation has a name hit in route 2 (compare-fsf, FSF copy 16-12-2026); the annex prints no list the reader can parse",
+  "2017R1509|XIc": "19-12-2026: every FSF entity of this regulation has a name hit in route 2 (compare-fsf, FSF copy 16-12-2026); the annex prints no list the reader can parse",
+  "2017R1509|XVII": "19-12-2026: every FSF entity of this regulation has a name hit in route 2 (compare-fsf, FSF copy 16-12-2026); the annex prints no list the reader can parse",
+  "2017R2063|V": "19-12-2026: every FSF entity of this regulation has a name hit in route 2 (compare-fsf, FSF copy 16-12-2026); the annex prints no list the reader can parse"
+ },
  "regimes": [
   {
    "base": "32001R2580",
