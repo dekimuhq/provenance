@@ -13,8 +13,17 @@ const NOT_PERSON = /good|equipment|software|countr|vessel|port\b|ports\b|airport
 const NAME_COL = /^names?\b|original script|spelling|transliteration/i
 const INFO_COL = /identifying|^information/i
 const DATE_COL = /date of (?:listing|designation|application)|^date/i
-const NUM = /^[‘'’]?\(?\s*(\d{1,4}[a-z]?)\s*[.)]?\s*$/i
 
+// Entry-number cell: "12", "(12)", "‘12.", "►C20 174a. ◄", "118 (*1) .", and sub-entries "5. (a)", "7a. (1)", "26.a.", "(a)".
+const SUBNO = /^\(?(\d{1,4}[a-z]?)\s*[.)]?\s*(?:\(([a-z0-9]{1,2})\)|\.?([a-z])\.?)?\s*\.?$/i
+const numberOf = (cell, parent) => {
+  const t = cell.replace(MARKS, " ").replace(/\(\*\s*\d*\)/g, " ").replace(/[‘'’]/g, "").replace(/\s+/g, " ").trim()
+  const m = t.match(SUBNO)
+  if (m) return { no: m[2] || m[3] ? `${m[1]}.${m[2] || m[3]}` : m[1], parent: m[2] || m[3] ? parent : m[1] }
+  const l = t.match(/^\(([a-z])\)\.?$/i) // bare "(a)": a sub-entry of the entry above
+  if (l && parent) return { no: `${parent}.${l[1]}`, parent }
+  return null
+}
 const ALIAS_LEAD = /\s*\(?\s*(?:alias(?:es)?|a\.k\.a\.?|f\.k\.a\.?|n\.k\.a\.?|aka|also known as)\b\s*:?/i
 const STOP = /\s+(?:Name \(original script\)|Name in original script|Title:|Date of birth|Date of designation|Date of UN designation|Designation:|Address|Other information|Place of birth|Nationality|National identification|Passport|DOB:|POB:|Born\b|Grounds|Position|Reasons|Registration|Place of registration|Function:|Original script:|Designation\b|Registered company|Listed pursuant|Passport|Gender|Sex)/i
 const DOB = /(?:DOB|Date of birth(?:\/place of birth)?)\s*(?:\([^)]*\))?\s*:?\s*([^;]+)/i
@@ -106,14 +115,16 @@ export function tableEntries(it, ctx, out, heading = "") {
   ctx.table++
   const section = sectionOf(heading) || (ctx.table === 1 ? "P" : ctx.table === 2 ? "E" : "")
   let ord = 0
+  let parent = ""
   for (const r of it.rows.slice(hdrAt + 1)) {
     if (r.mark) {
       ctx.lineage = r.mark
       continue
     }
     if (r.length === 1 && !NAME_COL.test(hdr[0] ?? "")) continue
-    const noCell = numCol === 0 ? r[0]?.text ?? "" : ""
-    if (numCol === 0 && !NUM.test(noCell)) continue
+    const num = numCol === 0 ? numberOf(r[0]?.text ?? "", parent) : null
+    if (numCol === 0 && !num) continue
+    if (num) parent = num.parent
     const names = [...new Set(nameCols.flatMap((i) => (r[i]?.paras ?? []).flatMap(explodeName)))]
     if (!names.length) continue
     ord++
@@ -123,7 +134,7 @@ export function tableEntries(it, ctx, out, heading = "") {
       annex: ctx.annex,
       table: ctx.table,
       section,
-      no: numCol === 0 ? noCell.replace(/[.)(\s‘'’]/g, "") : `r${ord}`,
+      no: num ? num.no : `r${ord}`,
       names,
       dob: info.flatMap((p) => (p.match(DOB) ? [p.match(DOB)[1].trim()] : [])),
       listedOn: iDate >= 0 ? r[iDate]?.text ?? "" : "",
