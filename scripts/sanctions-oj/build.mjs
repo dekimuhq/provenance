@@ -13,6 +13,7 @@ import { actMeta, actsSince, fetchXhtml, sparql } from "./cellar.mjs"
 import { parseAct } from "./act.mjs"
 import { applyAct, entriesOf, keyOf, stateFrom } from "./layer.mjs"
 import { parseRegime } from "./parse.mjs"
+import { expandNames } from "./variants.mjs"
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const arg = (n, d) => (process.argv.includes(n) ? process.argv[process.argv.indexOf(n) + 1] : d)
@@ -168,7 +169,7 @@ for (const [id, { entries, base: b }] of Object.entries(result)) {
     const absent = ["sourceAct", "ojDate", "cellar"].filter((f) => !lin[f])
     if (absent.length) problems.push(`${eid}: lineage missing ${absent.join(",")}`)
     lineageRows.push(lin)
-    for (const name of e.names) rows.push({ id: eid, name })
+    for (const name of expandNames(e.names, { person: e.section === "P" })) rows.push({ id: eid, name })
   }
 }
 const seenRow = new Set()
@@ -177,7 +178,8 @@ const entries = rows.filter((r) => (seenRow.has(r.id + "\0" + r.name) ? false : 
 // 5. Count guard vs the previous build.
 const prev = PREV ? JSON.parse((await read(PREV)) ?? "null") : null
 const counts = Object.fromEntries(Object.entries(result).map(([id, v]) => [id, v.entries.length]))
-if (prev) for (const [id, n] of Object.entries(prev.counts ?? {})) if (n > 0 && (counts[id] ?? 0) < n * 0.98) problems.push(`${id}: ${counts[id] ?? 0} entries vs ${n} in the previous build (more than 2% down)`)
+// More than 2% down AND more than 5 entries gone: a small regime can lose 4 of 88 to one real deletion act.
+if (prev) for (const [id, n] of Object.entries(prev.counts ?? {})) if (n > 0 && (counts[id] ?? 0) < n * 0.98 && n - (counts[id] ?? 0) > 5) problems.push(`${id}: ${counts[id] ?? 0} entries vs ${n} in the previous build (more than 2% and 5 entries down)`)
 if (ambiguous) warnings.push(`${ambiguous} entries share a key across tables; acts cannot target them`)
 
 const snapshot = {

@@ -1,0 +1,42 @@
+// Name variants route 2 adds to every listed name, so the apps' matcher (dice on tokens / bigrams, plus
+// "listed name wholly inside the buyer's name") screens the way it does against the FSF, which prints
+// bare names and separate script names:
+//   - parenthetical in a non-Latin script  "Issam ANBOUBA (أنبوبا)"      → "Issam ANBOUBA" + "أنبوبا"
+//   - parenthetical spelling               "Alexander (Alexandr) BASTRYKIN" → "Alexander BASTRYKIN", "Alexandr BASTRYKIN"
+//   - rank / honorific (persons only)      "Brigadier General Husam SUKKAR" → "Husam SUKKAR"
+// Every variant is spelled out in the OJ text it comes from; nothing is invented. The originals stay.
+const LATIN = /\p{Script=Latin}/u
+const TITLE =
+  /^(?:(?:IRGC|Iranian|Syrian|Retired|Ret\.?|Former)\s+)*(?:(?:Lt\.?|Lieutenant|Maj\.?|Major|Brig\.?|Brigadier|Colonel|Col\.?|Captain|Capt\.?|Commander|Rear|Vice|Admiral|Air|Marshal|Sheikh|Shaykh|Sheik|Sayyid|Seyyed|Engineer|Eng\.?|Dr\.?|Prof\.?|Professor|Mr\.?|Mrs\.?|Ms\.?|Hajj|Haji|General|Gen\.?)(?=[\s.-])[\s.-]*)+/i
+const PAREN = /\(([^()]*)\)/g
+
+/** @param {string[]} names @param {{person?: boolean}} opts @returns {string[]} originals first, then variants */
+export function expandNames(names, { person = false } = {}) {
+  const out = new Set(names)
+  for (const n of names) {
+    let base = n
+    const scripts = []
+    const spellings = []
+    base = base.replace(PAREN, (m, inner) => {
+      const t = inner.trim()
+      if (!t) return " "
+      if (!LATIN.test(t)) scripts.push(t)
+      else if (!/\s/.test(t) && t.length > 1) spellings.push([m, t])
+      return " "
+    })
+    base = base.replace(/\s+/g, " ").trim()
+    if (base !== n && base.length > 1) out.add(base)
+    for (const s of scripts) out.add(s)
+    for (const [m, t] of spellings) {
+      const swapped = n.replace(m, t).replace(PAREN, " ").replace(/\s+/g, " ").trim() // this spelling in place of the bare name
+      if (swapped.length > 1) out.add(swapped)
+    }
+    if (person) {
+      for (const v of [n, base]) {
+        const stripped = v.replace(TITLE, "").trim()
+        if (stripped && stripped !== v && /\p{L}{2}/u.test(stripped)) out.add(stripped)
+      }
+    }
+  }
+  return [...out]
+}

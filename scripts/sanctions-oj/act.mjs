@@ -5,19 +5,24 @@
 // build.mjs treats an unsupported act as an unparsed act (condition 5: page the founder, list ages).
 import { cls, findAll, isEl, parseHtml, text } from "./html.mjs"
 import { paras, tableRows } from "./items.mjs"
-import { sectionOf, tableEntries } from "./parse.mjs"
+import { sectionOf, tableEntries, textEntry } from "./parse.mjs"
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 
 /** "Regulation (EU) No 269/2014" / "Regulation (EU) 2024/2642" / "Regulation (EC) No 765/2006" → "2014R0269" style ids. */
 export function regimeIdFromRef(ref) {
-  const m = ref.match(/(\d{1,4})\/(\d{4})/)
+  const m = ref.match(/(\d{1,4})\/(\d{1,4})/)
   if (!m) return null
   const [a, b] = [m[1], m[2]]
-  const [n, y] = +a >= 1900 ? [b, a] : [a, b] // 2024/2642 vs 269/2014
+  const [n, y] = +a >= 1900 ? [b, a] : [a, b] // 2024/2642 and 2024/386 vs 269/2014
   return `${y}R${String(n).padStart(4, "0")}`
 }
 
+/** A two-column table of "‘47." | entry text rows (no "Names" header): entries printed in an instruction. */
+const numbered = (t) => {
+  const rows = tableRows(t).filter((r) => !r.mark)
+  return rows.length > 0 && rows.every((r) => r.length === 2 && /^[‘'’]?\s*\d{1,4}\.?\s*$/.test(r[0].text) && r[1].paras.length)
+}
 const isDataTable = (t) => tableRows(t).slice(0, 3).some((r) => !r.mark && r.some((c) => /^names?$/i.test(c.text)))
 
 export function parseAct(html, { celex }) {
@@ -29,6 +34,7 @@ export function parseAct(html, { celex }) {
     for (const c of n.children) {
       if (!isEl(c)) continue
       if (c.tag === "table" && isDataTable(c)) stream.push({ k: "data", table: c })
+      else if (c.tag === "table" && numbered(c)) for (const r of tableRows(c)) stream.push({ k: "text", cls: "numbered-entry", text: `‘${r[0].text.replace(/^[‘'’\s]+/, "").replace(/\.$/, "")}. ${r[1].paras.join(" ")}’` })
       else if (c.tag === "p") {
         const t = text(c)
         if (t) stream.push({ k: "text", cls: cls(c).join(" "), text: t })
@@ -43,7 +49,7 @@ export function parseAct(html, { celex }) {
   const force = stream.find((x) => x.k === "text" && /shall enter into force/i.test(x.text))?.text ?? ""
   // The act's own number comes first in the heading; the regulation it implements/amends comes after "implementing"/"amending".
   const targets = [...heading.replace(/^.*?\d{4}\/\d+\s/, "").matchAll(/Regulation \((?:EU|EC)\)(?: No)? \d+\/\d+/gi)].map((m) => regimeIdFromRef(m[0]))
-  const at = stream.findIndex((x) => x.k === "text" && /^ANNEX$/i.test(x.text.trim()))
+  const at = stream.findIndex((x) => x.k === "text" && /^ANNEX(?:\s+[IVXLC]+)?$/i.test(x.text.trim()))
   const ops = []
   const unsupported = []
   if (at < 0) return { celex, heading, ojDate, force, targets, ops, unsupported: [{ reason: "no ANNEX section (regulation text amended, not an annex list)" }] }
@@ -55,9 +61,30 @@ export function parseAct(html, { celex }) {
   const deleteBlocks = []
   const lastAnnex = () => annex
   let unconsumed = false // an instruction verb was seen that no operation has taken over
+  let narr = [] // numbered entries quoted in the instruction text itself ("‘45. NAME (alias: ...) DOB: ...’"), no table
+  const headingOf = (t) => t.match(/(?:under (?:the )?heading|in (?:the )?section|under section|to section)[^‘’]{0,12}‘([^’]+)’/i)?.[1]
+  const addNarr = (t) => {
+    for (const chunk of t.split(/[‘']\s*(?=\d{1,4}\.\s+\p{Lu})/u).slice(1)) {
+      const m = chunk.replace(/[’'][^’']*$/, "").match(/^(\d{1,4})\.\s+(.+)$/s)
+      if (m) narr.push({ no: m[1], text: m[2], annex, regimeRef })
+    }
+  }
+  const flushNarr = () => {
+    const kind = /replaced/i.test(main) ? "replace" : /added|inserted/i.test(main) ? "add" : null
+    // The annex and regulation in force when each entry was read (a later "Annex Ia ..." line must not take them over).
+    const { annex: nAnnex, regimeRef: nRef } = narr[0] ?? {}
+    const regime = nRef ? regimeIdFromRef(nRef) : targets[0]
+    if (narr.length && kind && regime && nAnnex) {
+      const section = sectionOf(headingOf(main) ?? "")
+      const entries = narr.map((n) => textEntry({ regime, annex: nAnnex, no: n.no, text: n.text, section }))
+      ops.push({ op: kind, regime, annex: nAnnex, section, entries })
+      unconsumed = false
+    }
+    narr = []
+  }
   const flushDelete = () => {
     if (!/deleted|removed/i.test(main) || !deleteBlocks.length) return
-    const numbers = deleteBlocks.flatMap((t) => [...t.matchAll(/(?:^|[;\s])[‘']?(\d{1,4})\.\s/g)].map((m) => m[1]))
+    const numbers = [...new Set(deleteBlocks.flatMap((t) => [...deletedNumbers(t), ...[...t.matchAll(/(?:^|[;\s])[‘']?(\d{1,4})\.\s/g)].map((m) => m[1])]))]
     const regime = regimeRef ? regimeIdFromRef(regimeRef) : targets[0]
     if (numbers.length && regime && annex) unconsumed = false
     if (numbers.length && regime && annex) ops.push({ op: "delete", regime, annex, section: sectionOf(main.match(/‘([^’]+)’/)?.[1] ?? ""), numbers })
@@ -73,19 +100,23 @@ export function parseAct(html, { celex }) {
       if (r) regimeRef = r[0]
       const a = x.text.match(/\bAnnex(?:es)? ([IVXLC]+[a-z]?)\b/)
       if (a) annex = a[1]
-      if (x.text.length >= 60 && /added|inserted|replaced|deleted|removed|amended/i.test(x.text)) {
+      if ((x.text.length >= 60 || (x.text.length >= 30 && /^(?:\(\d+\)\s)?the (?:following|entr)/i.test(x.text))) && /added|inserted|replaced|deleted|removed|amended/i.test(x.text)) {
         flushDelete()
+        flushNarr()
         main = /amended as follows/i.test(x.text) && main ? main : x.text
         heads = []
+        if (/[‘']\s*\d{1,4}\.\s+\p{Lu}/u.test(x.text)) addNarr(x.text)
         if (/entries? (?:number )?[\d, and]+ (?:is|are) (?:deleted|replaced)/i.test(x.text) && /deleted/.test(x.text)) deleteBlocks.push(x.text)
       } else if (/deleted|removed/i.test(main) && /^[‘']?\d{1,4}\.\s/.test(x.text)) deleteBlocks.push(x.text)
+      else if (/^[‘']\s*\d{1,4}\.\s+\p{Lu}/u.test(x.text) && /added|inserted|replaced/i.test(main)) addNarr(x.text)
       else heads.push(x.text)
       continue
     }
     flushDelete()
+    flushNarr()
     const regime = regimeRef ? regimeIdFromRef(regimeRef) : targets[0]
     const kind = /replaced/i.test(main) ? "replace" : /deleted|removed/i.test(main) ? "delete" : /added|inserted/i.test(main) ? "add" : null
-    const quoted = main.match(/under the heading ‘([^’]+)’/)?.[1]
+    const quoted = headingOf(main)
     const headText = heads.at(-1) ?? quoted ?? ""
     const section = sectionOf(heads.length ? headText : quoted ?? "")
     if (!kind || !regime || !annex) {
@@ -102,6 +133,7 @@ export function parseAct(html, { celex }) {
     heads = []
   }
   flushDelete()
+  flushNarr()
   if (unconsumed) unsupported.push({ reason: "instruction text without a data table or readable deletion", annex, text: main.slice(0, 300) })
   // Text-only deletions: "entries 4 and 5 are deleted" / quoted "‘125. NAME’" blocks.
   if (!ops.some((o) => o.op === "delete") && !unsupported.length) {

@@ -46,7 +46,7 @@ const clean = (x) =>
     .replace(/\s+/g, " ")
     .trim()
 
-const ALIAS_SEP = /\s*[,;(]?\s*\b(?:alias(?:es)?|a\.k\.a\.?|f\.k\.a\.?|n\.k\.a\.?|aka|also known as)\b\s*:?\s*/gi
+const ALIAS_SEP = /\s*[,;(]?\s*\b(?:(?:good|low) quality\s+)?(?:alias(?:es)?|a\.k\.a\.?|f\.k\.a\.?|n\.k\.a\.?|aka|also known as|formerly known as)\b\s*:?\s*/gi
 const LANG_TAG = /\(\s*(?:Russian|Cyrillic|Belarusian|Arabic|Farsi|Persian|Korean|Chinese|Hebrew|Greek|Georgian|Armenian|Ukrainian|Hindi|Urdu|Pashto|[A-Z][a-z]+ (?:script|spelling)|original script|name in original script|in original script)\s*:?\s*([^()]*)\)/gi
 const PREFIX = /^(?:russian|ukrainian|belarusian|arabic|farsi|persian|korean|chinese|cyrillic|married name|maiden name|original script|name in original script|name \(original script\)|name|names?)\s*:\s*/i
 
@@ -102,6 +102,13 @@ function annexTitle(items) {
   const i = items.findIndex((x) => x.k === "p" && /^ANNEX\b/i.test(x.text))
   for (const x of items.slice(i + 1, i + 5)) if (x.k === "p" && x.text) return x.text
   return ""
+}
+
+/** One numbered entry quoted in an act's text: "NAME (alias: a) X b) Y) Designation: ... DOB: ..." → the entry shape. */
+export function textEntry({ regime, annex, no, text, section }) {
+  const { name, aliases } = splitHead(text)
+  const dob = text.match(DOB) ? [text.match(DOB)[1].trim()] : []
+  return { regime, annex, table: 0, section, no, names: [...new Set([name, ...aliases].map(clean).filter(Boolean))], dob, listedOn: "", lineage: null }
 }
 
 export function tableEntries(it, ctx, out, heading = "") {

@@ -58,7 +58,7 @@ export function applyAct(state, act, meta) {
         if (!cur) {
           staged.set(k, [next])
           stats.added++
-        } else if (cur.length === 1 && same(cur[0].names, e.names)) stats.already++
+        } else if (cur.length === 1 && (same(cur[0].names, e.names) || cur[0].lineage?.celex === act.celex)) stats.already++ // the consolidation already carries this act's entry (its ▼ marker names the act)
         else conflicts.push(`add ${k}: slot already holds a different entry (${cur[0].names[0]} vs ${e.names[0]})`)
       } else if (op.op === "replace") {
         if (!cur) conflicts.push(`replace ${k}: no entry to replace (${e.names[0]})`)
