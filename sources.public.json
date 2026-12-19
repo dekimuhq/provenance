@@ -107,7 +107,7 @@
         { "name": "vercel-dpa.html", "url": "https://vercel.com/legal/dpa" },
         { "name": "upstash-dpa.pdf", "url": "https://upstash.com/trust/dpa.pdf" },
         { "name": "resend-dpa.html", "url": "https://resend.com/legal/dpa" },
-        { "name": "anthropic-dpa.html", "url": "https://www.anthropic.com/legal/data-processing-addendum" },
+        { "name": "anthropic-dpa.html", "url": "https://www.anthropic.com/legal/data-processing-addendum", "normalise": "html-text" },
         { "name": "scaleway-dpa.pdf", "url": "https://www-uploads.scaleway.com/DPA_2024_ENG_b0abb5cc26.pdf" },
         { "name": "github-dpa.pdf", "url": "https://github.com/customer-terms/github-data-protection-agreement", "allowStatus": 500 }
       ]
