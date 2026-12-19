@@ -73,6 +73,7 @@ function validate() {
       if (names.has(f.name)) errors.push(`${s.id}: duplicate file name ${f.name}`)
       names.add(f.name)
       if (!/^https:\/\//.test(f.url ?? "")) errors.push(`${s.id}/${f.name}: url must be https`)
+      if (f.normalise !== undefined && f.normalise !== "html-text") errors.push(`${s.id}/${f.name}: normalise must be "html-text"`)
       if (f.method && !["GET", "POST"].includes(f.method)) errors.push(`${s.id}/${f.name}: method must be GET or POST`)
     }
     for (const c of s.celex ?? []) if (!/^3\d{4}[A-Z]\d{4}$/.test(c)) errors.push(`${s.id}: bad CELEX ${c}`)
@@ -104,6 +105,20 @@ async function lastRows(id) {
   } catch {
     return new Map()
   }
+}
+
+// For a page whose raw bytes flap on content that is not the text (Next.js RSC chunk order),
+// `"normalise": "html-text"` compares the visible text instead: scripts, styles and tags dropped,
+// whitespace collapsed. The raw bytes are still stored and hashed; the row gains `sha256Text`.
+const textHash = (bytes) => {
+  const text = bytes
+    .toString("utf8")
+    .replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+  return createHash("sha256").update(text).digest("hex")
 }
 
 // Try each Accept value in order (a 4xx moves to the next); one retry on a 5xx or a network error.
@@ -169,8 +184,9 @@ for (const s of sources) {
       if (f.celex) have.add(f.celex)
       const sha256 = createHash("sha256").update(bytes).digest("hex")
       const before = prev.get(f.name)
+      const sha256Text = f.normalise === "html-text" ? textHash(bytes) : null
       const dest = join(ROOT, "out", s.id, f.name)
-      if (before?.sha256 === sha256) {
+      if (sha256Text ? before?.sha256Text === sha256Text : before?.sha256 === sha256) {
         if (fill && !(await stat(dest).catch(() => null))) {
           await mkdir(join(ROOT, "out", s.id), { recursive: true })
           await writeFile(dest, bytes)
@@ -188,6 +204,7 @@ for (const s of sources) {
         finalUrl: res.url,
         fetchedAt: new Date().toISOString(),
         sha256,
+        ...(sha256Text ? { sha256Text, normalised: "html-text" } : {}),
         size: bytes.length,
         contentType: res.headers.get("content-type"),
         lastModified: res.headers.get("last-modified"),
