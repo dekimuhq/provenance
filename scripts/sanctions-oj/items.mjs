@@ -18,7 +18,7 @@ export function lineageOf(n) {
   return { celex: a.attrs.href.match(/celex\/([^"?#]+)/)[1], note: a.attrs.title ?? "", marker }
 }
 
-const paras = (cell) => {
+export const paras = (cell) => {
   const ps = []
   const go = (n) => {
     if (n.tag === "p") {
@@ -30,6 +30,24 @@ const paras = (cell) => {
   return ps.length ? ps : text(cell) ? [text(cell)] : []
 }
 
+export function tableRows(table) {
+  const rows = []
+  const trs = (function rowsOf(x, acc = []) {
+    for (const k of x.children ?? []) {
+      if (k.tag === "tr") acc.push(k)
+      else if (isEl(k) && k.tag !== "table") rowsOf(k, acc)
+    }
+    return acc
+  })(table)
+  for (const tr of trs) {
+    const cells = tr.children.filter((k) => k.tag === "td" || k.tag === "th").map((k) => ({ text: text(k), paras: paras(k) }))
+    if (!cells.length) continue
+    if (cells.length === 1 && /[▼►][A-Z]\d+/.test(cells[0].text)) rows.push({ mark: lineageOf(tr) })
+    else rows.push(cells)
+  }
+  return rows
+}
+
 export function flatten(annex) {
   const out = []
   const go = (n) => {
@@ -37,20 +55,7 @@ export function flatten(annex) {
       if (!isEl(c)) continue
       const cl = cls(c)
       if (c.tag === "table") {
-        const rows = []
-        for (const tr of (function rowsOf(x, acc = []) {
-          for (const k of x.children ?? []) {
-            if (k.tag === "tr") acc.push(k)
-            else if (isEl(k)) rowsOf(k, acc)
-          }
-          return acc
-        })(c)) {
-          const cells = tr.children.filter((k) => k.tag === "td" || k.tag === "th").map((k) => ({ text: text(k), paras: paras(k) }))
-          if (!cells.length) continue
-          if (cells.length === 1 && /[▼►][A-Z]\d+/.test(cells[0].text) ) rows.push({ mark: lineageOf(tr) })
-          else rows.push(cells)
-        }
-        out.push({ k: "table", rows })
+        out.push({ k: "table", rows: tableRows(c) })
       } else if (c.tag === "p") {
         if (cl.includes("modref")) out.push({ k: "mark", lineage: lineageOf(c) })
         else out.push({ k: "p", cls: cl.join(" "), text: text(c) })

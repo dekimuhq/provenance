@@ -13,7 +13,7 @@ const NOT_PERSON = /good|equipment|software|countr|vessel|port\b|ports\b|airport
 const NAME_COL = /^names?\b|original script|spelling|transliteration/i
 const INFO_COL = /identifying|^information/i
 const DATE_COL = /date of (?:listing|designation|application)|^date/i
-const NUM = /^\(?\s*(\d{1,4}[a-z]?)\s*[.)]?\s*$/i
+const NUM = /^[‘'’]?\(?\s*(\d{1,4}[a-z]?)\s*[.)]?\s*$/i
 
 const ALIAS_LEAD = /\s*\(?\s*(?:alias(?:es)?|a\.k\.a\.?|f\.k\.a\.?|n\.k\.a\.?|aka|also known as)\b\s*:?/i
 const STOP = /\s+(?:Name \(original script\)|Name in original script|Title:|Date of birth|Date of designation|Date of UN designation|Designation:|Address|Other information|Place of birth|Nationality|National identification|Passport|DOB:|POB:|Born\b|Grounds|Position|Reasons|Registration|Place of registration|Function:|Original script:|Designation\b|Registered company|Listed pursuant|Passport|Gender|Sex)/i
@@ -21,12 +21,13 @@ const DOB = /(?:DOB|Date of birth(?:\/place of birth)?)\s*(?:\([^)]*\))?\s*:?\s*
 const LABELLED = /^(alias(?:es)?|a\.k\.a\.?|f\.k\.a\.?|also known as|name \(original script\)|original script|name in original script)\s*:\s*(.+)$/i
 
 const MARKS = /[▼►◄][A-Z]?\d*/g
+const unbalancedTail = (s) => s.replace(/[\s.,;]+$/, "").replace(/\)+$/, (m) => ")".repeat(Math.max(0, (s.match(/\)/g) ?? []).length - (s.match(/\(/g) ?? []).length > 0 ? Math.min(m.length, (s.match(/\)/g) ?? []).length - (s.match(/\(/g) ?? []).length) : 0)))
 const clean = (x) =>
-  x
+  unbalancedTail(x)
     .replace(MARKS, " ")
     .replace(/\((?:born|b\.|d\.o\.b|dob)[^)]*\)/gi, "")
     .replace(/\(\s*\)/g, "")
-    .replace(/^[\s:,;.(‘'"“\-–—]+|[\s.,;)’'"”]+$/g, "")
+    .replace(/^[\s:,;.(‘'"“\-–—]+|[\s.,;’'"”]+$/g, "")
     .replace(/\s+/g, " ")
     .trim()
 
@@ -70,13 +71,23 @@ export function splitHead(head) {
   return { name: name ?? "", aliases }
 }
 
+/** "A. Natural persons" / "Legal persons, entities and bodies" → "P" | "E" | "" (unknown). */
+export function sectionOf(heading) {
+  const h = (heading ?? "").toLowerCase()
+  if (/natural and legal|legal and natural/.test(h)) return ""
+  if (/natural|individual/.test(h)) return "P"
+  if (/legal|entit|bod(?:y|ies)|group|undertaking|organi[sz]ation|compan/.test(h)) return "E"
+  if (/person/.test(h)) return "P"
+  return ""
+}
+
 function annexTitle(items) {
   const i = items.findIndex((x) => x.k === "p" && /^ANNEX\b/i.test(x.text))
   for (const x of items.slice(i + 1, i + 5)) if (x.k === "p" && x.text) return x.text
   return ""
 }
 
-function tableEntries(it, ctx, out) {
+export function tableEntries(it, ctx, out, heading = "") {
   const hdrAt = it.rows.findIndex((r) => !r.mark && r.some((c) => NAME_COL.test(c.text)) && !r.some((c) => /^cn\b|combined nomenclature|\bgood\b|description/i.test(c.text)))
   if (hdrAt < 0 || hdrAt > 3) return false
   const hdr = it.rows[hdrAt].map((c) => c.text)
@@ -85,6 +96,7 @@ function tableEntries(it, ctx, out) {
   const iDate = hdr.findIndex((h) => DATE_COL.test(h))
   const numCol = nameCols[0] > 0 && !hdr[0].trim() ? 0 : -1
   ctx.table++
+  const section = sectionOf(heading) || (ctx.table === 1 ? "P" : ctx.table === 2 ? "E" : "")
   let ord = 0
   for (const r of it.rows.slice(hdrAt + 1)) {
     if (r.mark) {
@@ -102,7 +114,8 @@ function tableEntries(it, ctx, out) {
       regime: ctx.regime,
       annex: ctx.annex,
       table: ctx.table,
-      no: numCol === 0 ? noCell.replace(/[.)(\s]/g, "") : `r${ord}`,
+      section,
+      no: numCol === 0 ? noCell.replace(/[.)(\s‘'’]/g, "") : `r${ord}`,
       names,
       dob: info.flatMap((p) => (p.match(DOB) ? [p.match(DOB)[1].trim()] : [])),
       listedOn: iDate >= 0 ? r[iDate]?.text ?? "" : "",
@@ -130,7 +143,7 @@ function flowEntries(items, ctx, out) {
     const d0 = cur.head.match(DOB)
     if (d0) dob.push(d0[1].trim())
     const uniq = [...new Set(names.map(clean).filter((x) => x && !/^\(?deleted\)?$/i.test(x)))]
-    if (name && uniq.length) out.push({ regime: ctx.regime, annex: ctx.annex, table: 0, no: cur.no, names: uniq, dob, listedOn: "", lineage: cur.lineage })
+    if (name && uniq.length) out.push({ regime: ctx.regime, annex: ctx.annex, table: 0, section: sectionOf(cur.heading), no: cur.no, names: uniq, dob, listedOn: "", lineage: cur.lineage })
     cur = null
   }
   for (const it of items) {
@@ -141,16 +154,22 @@ function flowEntries(items, ctx, out) {
       const n = it.no.match(/\(?(\d{1,4})[.)]/)
       flush()
       if (it.text && !/^\(?deleted\)?$/i.test(it.text)) {
-        cur = { no: n ? n[1] : `d${++ord}`, head: it.text, body: [], lineage: ctx.lineage }
+        cur = { no: n ? n[1] : `d${++ord}`, head: it.text, body: [], lineage: ctx.lineage, heading: ctx.heading }
         flush()
       }
     } else if (it.k === "p") {
       const n = it.text.match(/^\(?(\d{1,4})[.)]\s*(\S.*)$/)
       if (n && /title-gr-seq-level|norm|tbl/.test(it.cls)) {
         flush()
-        cur = { no: n[1], head: n[2], body: [], lineage: ctx.lineage }
-      } else if (/title-gr-seq-level-1/.test(it.cls) || /^ANNEX\b/i.test(it.text)) flush()
-      else if (cur && it.text) cur.body.push(it.text)
+        cur = { no: n[1], head: n[2], body: [], lineage: ctx.lineage, heading: ctx.heading }
+      } else if (/title-gr-seq-level-\d|oj-ti-grseq/.test(it.cls) || /^ANNEX\b/i.test(it.text)) {
+        flush()
+        if (!/^ANNEX\b/i.test(it.text)) ctx.heading = it.text
+      }
+      else if (/^(?:list of|natural|legal|persons?\b|entities|individuals|[A-Z]\.\s)/i.test(it.text) && it.text.length < 160 && !/:/.test(it.text.slice(0, 40))) {
+        flush()
+        ctx.heading = it.text
+      } else if (cur && it.text) cur.body.push(it.text)
     } else if (it.k === "table") flush()
   }
   flush()
@@ -171,7 +190,11 @@ export function parseRegime(html, { regime }) {
     let layout = "flow"
     const tables = items.filter((x) => x.k === "table")
     let usedTable = false
-    for (const t of tables) usedTable = tableEntries(t, ctx, entries) || usedTable
+    let heading = ""
+    for (const x of items) {
+      if (x.k === "p" && x.text && x.text.length < 140 && !/^ANNEX\b/i.test(x.text)) heading = x.text
+      else if (x.k === "table") usedTable = tableEntries(x, ctx, entries, heading) || usedTable
+    }
     if (usedTable) layout = "table"
     else flowEntries(items, ctx, entries)
     if (entries.length > before) annexes.push({ id, title, count: entries.length - before, layout })
