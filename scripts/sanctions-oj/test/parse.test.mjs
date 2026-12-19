@@ -22,7 +22,7 @@ test("names: aliases, script tags and numbered parts become separate names", () 
   assert.deepEqual(explodeName("Ivan PETROV (a.k.a. Vanya PETROV; Ivan PETROFF)"), ["Ivan PETROV", "Vanya PETROV", "Ivan PETROFF"])
   assert.deepEqual(explodeName("Aleksandr IVANOV (Russian: Александр ИВАНОВ)"), ["Aleksandr IVANOV", "Александр ИВАНОВ"])
   assert.deepEqual(explodeName("1: ABU 2: ZAYD 3: UMAR"), ["ABU ZAYD UMAR"])
-  assert.equal(splitHead("Al Rashid Trust (alias (a) Al-Rasheed Trust, (b) Al Rashid Trust). Address: Pakistan.").aliases.length, 2)
+  assert.equal(splitHead("Al Rashid Trust (alias (a) Al-Rasheed Trust, (b) Al Rasheed Trust). Address: Pakistan.").aliases.length, 2)
 })
 
 test("table layout: persons and entities restart numbering, sections kept apart, lineage from markers", () => {
