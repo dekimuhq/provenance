@@ -8,7 +8,7 @@
 //   precedes every block of entries it touched; entry rows start with a number cell ("1.").
 // The first paragraph of the name cell is the primary name, the others are aliases.
 
-const decode = (s) =>
+export const decode = (s) =>
   s
     .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
     .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(Number(d)))
