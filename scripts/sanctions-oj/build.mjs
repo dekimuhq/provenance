@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Build the route-2 screening list from the Official Journal.
-//   node scripts/sanctions-oj/build.mjs [--cache DIR] [--out DIR] [--offline] [--prev report.json]
+//   node scripts/sanctions-oj/build.mjs [--cache DIR] [--out DIR] [--offline] [--refresh] [--prev report.json]
+// --refresh: ask Cellar for the act list again (a daily run); consolidations and acts already in the cache never change and are kept.
 // base consolidation per regime (parse.mjs) + amending acts newer than it (act.mjs, layer.mjs)
 // → snapshot.json {fetchedAt, source, entries:[{id,name}]} (the shape the apps' matcher reads),
 //   lineage.jsonl (one row per entry), report.json (counts, unparsed acts, guards).
@@ -20,6 +21,7 @@ const arg = (n, d) => (process.argv.includes(n) ? process.argv[process.argv.inde
 const CACHE = arg("--cache", join(HERE, "../../out/sanctions-oj"))
 const OUT = arg("--out", join(CACHE, "build"))
 const OFFLINE = process.argv.includes("--offline")
+const REFRESH = process.argv.includes("--refresh") && !OFFLINE
 const PREV = arg("--prev", null)
 const DAY = 86_400_000
 
@@ -60,7 +62,7 @@ for (const r of table) {
 // 2. Amending acts newer than each consolidation (31 days of overlap; applying twice is idempotent).
 const since = table.map(consDate).sort()[0]
 const sinceDate = new Date(new Date(since).getTime() - 31 * DAY).toISOString().slice(0, 10)
-let actList = JSON.parse((await read(join(CACHE, "acts.json"))) ?? "null")
+let actList = REFRESH ? null : JSON.parse((await read(join(CACHE, "acts.json"))) ?? "null")
 if (!actList && !OFFLINE) {
   actList = await actsSince(sinceDate, table.map((r) => refOf(regimeId(r))))
   await mkdir(CACHE, { recursive: true })
@@ -73,6 +75,34 @@ for (const a of actList) {
   if (!html) continue
   acts.push({ ...parseAct(html, { celex: a.celex }), listedDate: a.date })
 }
+
+// OJ date, entry-into-force date and ELI per CELEX, cached in act-meta.json (immutable once published).
+const meta = {}
+const metaPath = join(CACHE, "act-meta.json")
+Object.assign(meta, JSON.parse((await read(metaPath)) ?? "{}"))
+async function ensureMeta(celexes) {
+  const missing = celexes.filter((c) => !meta[c])
+  if (!missing.length || OFFLINE) return
+  // Small batches: an 80-CELEX IN() query timed out at 90 s on Cellar. Saved after each batch so a retry resumes.
+  for (let i = 0; i < missing.length; i += 20) {
+    const part = missing.slice(i, i + 20)
+    for (let attempt = 1; ; attempt++) {
+      try {
+        Object.assign(meta, await actMeta(part))
+        break
+      } catch (e) {
+        if (attempt === 3) throw e
+      }
+    }
+    await writeFile(metaPath, JSON.stringify(meta))
+  }
+}
+
+// An act that deletes an entry takes effect on entry into force, not on publication: until then the entry is still listed.
+// Additions and replacements are applied from publication (listing early is the safe side). --today fixes the date for tests.
+const TODAY = arg("--today", new Date().toISOString().slice(0, 10))
+await ensureMeta(acts.map((a) => a.celex))
+const pendingDeletes = []
 
 // 3. Layer per regime, in publication order.
 const result = {}
@@ -99,7 +129,12 @@ for (const [id, b] of Object.entries(base)) {
       ;(textual ? textOnly : unparsed).push({ celex: a.celex, regime: id, ojDate: a.ojDate, reasons: a.unsupported.map((u) => `${u.reason}${u.annex ? ` (annex ${u.annex})` : ""}`) })
       continue
     }
-    const ops = a.ops.filter((o) => o.regime === id && inScope.has(o.annex))
+    let ops = a.ops.filter((o) => o.regime === id && inScope.has(o.annex))
+    const eif = meta[a.celex]?.effective
+    if (eif && eif > TODAY && ops.some((o) => o.op === "delete")) {
+      pendingDeletes.push({ celex: a.celex, regime: id, effective: eif })
+      ops = ops.filter((o) => o.op !== "delete")
+    }
     if (!ops.length) continue // touches an annex that is not a parsed person list (goods, vessels, ...)
     const res = applyAct(state, { ...a, ops }, null)
     if (res.conflicts.length) unparsed.push({ celex: a.celex, regime: id, ojDate: a.ojDate, reasons: res.conflicts.slice(0, 5) })
@@ -119,25 +154,7 @@ const celexOf = (e) => {
 }
 const need = new Set(Object.keys(result).map((id) => `3${id}`))
 for (const { entries } of Object.values(result)) for (const e of entries) if (celexOf(e)) need.add(celexOf(e))
-const meta = {}
-const metaPath = join(CACHE, "act-meta.json")
-Object.assign(meta, JSON.parse((await read(metaPath)) ?? "{}"))
-const missing = [...need].filter((c) => !meta[c])
-if (missing.length && !OFFLINE) {
-  // Small batches: an 80-CELEX IN() query timed out at 90 s on Cellar. Saved after each batch so a retry resumes.
-  for (let i = 0; i < missing.length; i += 20) {
-    const part = missing.slice(i, i + 20)
-    for (let attempt = 1; ; attempt++) {
-      try {
-        Object.assign(meta, await actMeta(part))
-        break
-      } catch (e) {
-        if (attempt === 3) throw e
-      }
-    }
-    await writeFile(metaPath, JSON.stringify(meta))
-  }
-}
+await ensureMeta([...need])
 
 const rows = []
 const lineageRows = []
@@ -201,6 +218,7 @@ const report = {
   unparsedActs: unparsed,
   textOnlyActs: textOnly,
   unverifiedEmpty: Object.entries(base).filter(([, v]) => !v.parsed.entries.length).map(([id, v]) => ({ regime: id, ...v.r.expectEmpty })),
+  pendingDeletes, // deletions published but not yet in force on the build date: still screened
   warnings,
   problems,
 }

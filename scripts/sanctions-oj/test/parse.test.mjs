@@ -56,6 +56,15 @@ test("act: add, replace and delete are recognised; unknown wording is unsupporte
   assert.ok(odd.unsupported.length)
 })
 
+test("act: a short deletion sentence next to a recognised add is held back, never dropped", () => {
+  const pp = (t, c = "oj-normal") => `<p class="${c}">${t}</p>`
+  const html = (del) => `<html><body>${pp("COUNCIL IMPLEMENTING REGULATION (EU) 2099/9 of 2 January 2099 implementing Regulation (EU) No 1/2099", "oj-doc-ti")}<div>${pp("ANNEX", "oj-doc-ti")}${pp("Annex I to Regulation (EU) No 1/2099 is amended as follows:")}<table><tr><td>${pp("(1)")}</td><td>${pp("the following entries are added under the heading ‘A. Persons’:")}<table><tr><td>${pp("‘101.")}</td><td>${pp("Extra ADDED")}${pp("Designation: Colonel DOB: 1975.")}</td></tr></table></td></tr></table><table><tr><td>${pp("(2)")}</td><td>${pp(del)}</td></tr></table></div></body></html>`
+  assert.equal(parseAct(html("the entry for Mr Smith is deleted;"), { celex: "32099R0009" }).unsupported.length, 1)
+  assert.deepEqual(parseAct(html("entry 3 is deleted;"), { celex: "32099R0009" }).ops.find((o) => o.op === "delete").numbers, ["3"])
+  const two = parseAct(html("in the section ‘A. Persons’, entries 3 and 4 are deleted;"), { celex: "32099R0009" })
+  assert.deepEqual([two.unsupported.length, two.ops.find((o) => o.op === "delete").numbers], [0, ["3", "4"]])
+})
+
 test("layer: add, replace (accounted), delete, idempotent re-apply, conflicts leave state untouched", () => {
   const base = parseRegime(annex({ persons: row("1.", "Ana PEREZ") + row("2.", "Bob ROE"), entities: row("1.", "ACME LTD") }), { regime: "2099R0001" }).entries
   const state = stateFrom(base)
@@ -129,6 +138,13 @@ test("variants: script parentheticals, spellings and ranks (persons only)", () =
   const sac = expandNames(["State Administration Council (SAC)/State Security and Peace Commission (SSPC)"])
   assert.ok(sac.includes("State Administration Council (SAC)") && sac.includes("State Security and Peace Commission"))
   assert.deepEqual(expandNames(["Myanmar/Burma"]), ["Myanmar/Burma"])
+  // patronymic dropped for persons; leading legal form dropped for entities
+  assert.ok(expandNames(["Leanid Viachaslavavich ZHURAUSKI", "Леонид Вячеславович ЖУРАВСКИЙ"], { person: true }).includes("Leanid ZHURAUSKI"))
+  assert.ok(expandNames(["Леонид Вячеславович ЖУРАВСКИЙ"], { person: true }).includes("Леонид ЖУРАВСКИЙ"))
+  assert.ok(expandNames(["Maxim Yakovlevich MIKHOVICH"], { person: true }).includes("Maxim MIKHOVICH"))
+  assert.ok(expandNames(["PUBLIC JOINT STOCK COMPANY ‘ZAVOD TULA’"]).includes("ZAVOD TULA"))
+  assert.ok(expandNames(["ПУБЛИЧНОЕ АКЦИОНЕРНОЕ ОБЩЕСТВО ‘ЗАВОД ТУЛА’"]).includes("ЗАВОД ТУЛА"))
+  assert.ok(!expandNames(["Jean Pierre Dupont"], { person: true }).includes("Jean Dupont")) // a middle name that is not a patronymic stays
   assert.ok(expandNames(["IRGC Brigadier-General Javad DARVISH-VAND"], { person: true }).includes("Javad DARVISH-VAND"))
   assert.ok(expandNames(["Lt. General Talal TLASS"], { person: true }).includes("Talal TLASS"))
   assert.deepEqual(expandNames(["General Electric Holding"], { person: false }), ["General Electric Holding"])

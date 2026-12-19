@@ -67,6 +67,11 @@ export function parseAct(html, { celex }) {
   let regimeRef = null
   let annex = null
   const deleteBlocks = []
+  let pendingDel = null // a sentence that says something is deleted, until numbers, quoted entries or a table take it over
+  const settleDel = () => {
+    if (pendingDel) unsupported.push({ reason: "deletion sentence not recognised", annex, text: pendingDel.slice(0, 300) })
+    pendingDel = null
+  }
   const lastAnnex = () => annex
   let unconsumed = false // an instruction verb was seen that no operation has taken over
   let narr = [] // numbered entries quoted in the instruction text itself ("‘45. NAME (alias: ...) DOB: ...’"), no table
@@ -111,16 +116,22 @@ export function parseAct(html, { celex }) {
       if (r) regimeRef = r[0]
       const a = x.text.match(/\bAnnex(?:es)? ([IVXLC]+[a-z]?)\b/)
       if (a) annex = a[1]
-      if ((x.text.length >= 60 || (x.text.length >= 30 && /^(?:\(\d+\)\s)?the (?:following|entr)/i.test(x.text))) && /added|inserted|replaced|deleted|removed|amended/i.test(x.text)) {
+      if ((x.text.length >= 60 || (x.text.length >= 30 && /^(?:\(\d+\)\s)?the (?:following|entr)/i.test(x.text)) || /entr(?:y|ies)\s+[\d, and]+\s+(?:is|are)\s+deleted/i.test(x.text)) && /added|inserted|replaced|deleted|removed|amended/i.test(x.text)) {
         flushDelete()
         flushNarr()
+        settleDel()
+        if (/\b(?:is|are|be)\s+(?:deleted|removed)\b/i.test(x.text)) pendingDel = x.text
         main = /amended as follows/i.test(x.text) && main ? main : x.text
         heads = []
         if (/[‘']\s*\d{1,4}\.\s+\p{Lu}/u.test(x.text)) addNarr(x.text)
-        if (/entries? (?:number )?[\d, and]+ (?:is|are) (?:deleted|replaced)/i.test(x.text) && /deleted/.test(x.text)) deleteBlocks.push(x.text)
-      } else if (/deleted|removed/i.test(main) && /^[‘']?\d{1,4}\.\s/.test(x.text)) deleteBlocks.push(x.text)
+        if (/entr(?:y|ies) (?:number )?[\d, and]+ (?:is|are) (?:deleted|replaced)/i.test(x.text) && /deleted/.test(x.text)) (deleteBlocks.push(x.text), (pendingDel = null))
+      } else if (/deleted|removed/i.test(main) && /^[‘']?\d{1,4}\.\s/.test(x.text)) (deleteBlocks.push(x.text), (pendingDel = null))
       else if (/^[‘']\s*\d{1,4}\.\s+\p{Lu}/u.test(x.text) && /added|inserted|replaced/i.test(main)) addNarr(x.text)
-      else heads.push(x.text)
+      else {
+        // A short sentence that deletes something but was not taken as an instruction must never vanish: the act is held back.
+        if (/\b(?:is|are|be)\s+(?:deleted|removed)\b/i.test(x.text)) unsupported.push({ reason: "deletion sentence not recognised", annex, text: x.text.slice(0, 300) })
+        heads.push(x.text)
+      }
       continue
     }
     flushDelete()
@@ -139,12 +150,14 @@ export function parseAct(html, { celex }) {
     if (!entries.length) unsupported.push({ reason: "data table without parsable entries", annex, text: main.slice(0, 300) })
     else {
       ops.push({ op: kind, regime, annex, section, entries: entries.map((e) => ({ ...e, section })) })
+      if (kind === "delete") pendingDel = null
       unconsumed = false
     }
     heads = []
   }
   flushDelete()
   flushNarr()
+  settleDel()
   if (unconsumed) unsupported.push({ reason: "instruction text without a data table or readable deletion", annex, text: main.slice(0, 300) })
   // Text-only deletions: "entries 4 and 5 are deleted" / quoted "‘125. NAME’" blocks.
   if (!ops.some((o) => o.op === "delete") && !unsupported.length) {

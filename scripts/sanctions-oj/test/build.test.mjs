@@ -57,3 +57,28 @@ test("guard: more than 2% fewer entries than the previous build refuses the buil
   assert.equal(r.status, 1)
   assert.match(r.stderr, /more than 2% and 5 entries down/)
 })
+
+test("a deletion takes effect on entry into force: still screened before, gone after", () => {
+  const mk = () => {
+    const dir = setup({ entries: 100 })
+    const pp = (t, c = "oj-normal") => `<p class="${c}">${t}</p>`
+    const act = `<html><body>${pp("COUNCIL IMPLEMENTING REGULATION (EU) 2099/9 of 2 January 2099 implementing Regulation (EU) No 1/2099", "oj-doc-ti")}
+<div>${pp("ANNEX", "oj-doc-ti")}${pp("Annex I to Regulation (EU) No 1/2099 is amended as follows:")}
+<table><tr><td>${pp("(1)")}</td><td>${pp("the following entries are added under the heading ‘A. Persons’:")}
+<table><tr><td>${pp("‘101.")}</td><td>${pp("Extra ADDED")}${pp("Designation: Colonel DOB: 1975.")}</td></tr></table></td></tr></table>
+<table><tr><td>${pp("(2)")}</td><td>${pp("in the section ‘A. Persons’, entries 3 and 4 are deleted;")}</td></tr></table></div></body></html>`
+    mkdirSync(join(dir, "acts"), { recursive: true })
+    writeFileSync(join(dir, "acts", "32099R0009.xhtml"), act)
+    writeFileSync(join(dir, "acts.json"), JSON.stringify([{ celex: "32099R0009", date: "2099-01-02", title: "x" }]))
+    writeFileSync(join(dir, "act-meta.json"), JSON.stringify({ "32099R0001": { ojDate: "2099-01-01", effective: "2099-01-01", eli: null }, "32099R0009": { ojDate: "2099-01-02", effective: "2099-01-10", eli: null } }))
+    return dir
+  }
+  const names = (dir) => JSON.parse(readFileSync(join(dir, "build", "snapshot.json"), "utf8")).entries.map((e) => e.name)
+  const before = mk()
+  assert.equal(run(before, ["--today", "2099-01-05"]).status, 0)
+  assert.ok(names(before).includes("Person Number3"), "still listed before entry into force")
+  assert.equal(JSON.parse(readFileSync(join(before, "build", "report.json"), "utf8")).pendingDeletes[0].effective, "2099-01-10")
+  const after = mk()
+  assert.equal(run(after, ["--today", "2099-01-10"]).status, 0)
+  assert.ok(!names(after).includes("Person Number3"), "gone once in force")
+})

@@ -4,12 +4,18 @@
 //   - parenthetical in a non-Latin script  "Issam ANBOUBA (أنبوبا)"      → "Issam ANBOUBA" + "أنبوبا"
 //   - parenthetical spelling               "Alexander (Alexandr) BASTRYKIN" → "Alexander BASTRYKIN", "Alexandr BASTRYKIN"
 //   - slash alternates                     "Stroytransgaz/Стройтрансгаз"   → each side (scripts differ, or both sides 2+ words)
+//   - patronymic (persons only)            "Leanid Viachaslavavich ZHURAUSKI" → "Leanid ZHURAUSKI" (the FSF often prints it without)
+//   - leading legal form (entities)        "PUBLIC JOINT STOCK COMPANY ‘ZAVOD TULA’" → "ZAVOD TULA"
 //   - rank / honorific (persons only)      "Brigadier General Husam SUKKAR" → "Husam SUKKAR"
 // Every variant is spelled out in the OJ text it comes from; nothing is invented. The originals stay.
 const LATIN = /\p{Script=Latin}/u
 const TITLE =
   /^(?:(?:IRGC|Iranian|Syrian|Retired|Ret\.?|Former)\s+)*(?:(?:Lt\.?|Lieutenant|Maj\.?|Major|Brig\.?|Brigadier|Colonel|Col\.?|Captain|Capt\.?|Commander|Rear|Vice|Admiral|Air|Marshal|Sheikh|Shaykh|Sheik|Sayyid|Seyyed|Engineer|Eng\.?|Dr\.?|Prof\.?|Professor|Mr\.?|Mrs\.?|Ms\.?|Hajj|Haji|General|Gen\.?)(?=[\s.-])[\s.-]*)+/i
 const PAREN = /\(([^()]*)\)/g
+// Slavic patronymics: Latin (-ovich, -evich, -avich, -ovna, -evna, -ivna …) and Cyrillic (-ович, -евич, -ьич, -овна, -евна, -ична …).
+const PATRONYMIC = /^(?:\p{L}{2,}(?:[aoeiy]?vich|ovych|evych|[aoeiy]?vna|ych)|\p{L}{2,}(?:ович|евич|ьич|овна|евна|ична|ьевна|ьевич|ывна))$/iu
+const LEGAL_FORM = /^(?:(?:public|open|closed|private)\s+)?(?:joint[- ]stock company|limited liability company|company)\s+|^(?:pjsc|ojsc|cjsc|jsc|llc|ooo|oao|zao|pao)\s+|^(?:(?:публичное|открытое|закрытое)\s+)?(?:акционерное общество|общество с ограниченной ответственностью)\s+|^(?:пао|оао|зао|ооо|ао)\s+/iu
+const QUOTES = /^[\s‘’'"“”«»]+|[\s‘’'"“”«»]+$/g
 
 /** @param {string[]} names @param {{person?: boolean}} opts @returns {string[]} originals first, then variants */
 export function expandNames(names, { person = false } = {}) {
@@ -57,6 +63,16 @@ export function expandNames(names, { person = false } = {}) {
     }
     const alts = base.split(/,\s+/)
     if (alts.length > 2 && alts.every((a) => a.trim().split(/\s+/).length >= 2)) for (const a of alts) out.add(a.trim())
+    if (person) {
+      const t3 = base.split(/\s+/)
+      if (t3.length >= 3) {
+        const mid = t3.slice(1, -1).findIndex((x) => PATRONYMIC.test(x))
+        if (mid >= 0) out.add([...t3.slice(0, mid + 1), ...t3.slice(mid + 2)].join(" "))
+      }
+    } else {
+      const bare = base.replace(LEGAL_FORM, "").replace(QUOTES, "").trim()
+      if (bare !== base && bare.length > 1) out.add(bare)
+    }
     if (person) {
       for (const v of [n, base]) {
         const stripped = v.replace(TITLE, "").trim()
