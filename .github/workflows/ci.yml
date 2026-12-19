@@ -1,0 +1,29 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  sources:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/fetch.mjs --check
+      - name: manifest rows are valid JSON with a 64-hex sha256
+        run: |
+          node -e '
+            const fs = require("fs");
+            for (const f of fs.readdirSync("manifest")) {
+              for (const line of fs.readFileSync("manifest/" + f, "utf8").trim().split("\n")) {
+                const r = JSON.parse(line);
+                if (!/^[0-9a-f]{64}$/.test(r.sha256)) throw new Error(f + ": bad sha256");
+              }
+            }
+          '

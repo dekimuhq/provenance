@@ -1,0 +1,96 @@
+{
+  "$comment": "Public tier only: open-reuse sources whose bytes may be republished. Vendor pages (copyrighted) are NOT listed here: their hashes live in a private config and only the hash is published. licenceChecked=false means: do not republish the bytes yet.",
+  "sources": [
+    {
+      "id": "ecb-fx",
+      "title": "ECB euro foreign exchange reference rates (daily + full history)",
+      "cadence": "daily",
+      "licence": "ECB reuse policy (attribution)",
+      "licenceChecked": false,
+      "files": [
+        { "name": "eurofxref-daily.xml", "url": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml" },
+        { "name": "eurofxref-hist.xml", "url": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist.xml" }
+      ]
+    },
+    {
+      "id": "aeat-verifactu",
+      "title": "AEAT Verifactu technical information, WSDL, schema and web-services description",
+      "cadence": "weekly",
+      "licence": "to confirm (Spanish public-sector reuse)",
+      "licenceChecked": false,
+      "files": [
+        { "name": "informacion-tecnica.html", "url": "https://sede.agenciatributaria.gob.es/Sede/iva/sistemas-informaticos-facturacion-verifactu/informacion-tecnica.html" },
+        { "name": "SistemaFacturacion.wsdl", "url": "https://www2.agenciatributaria.gob.es/static_files/common/internet/dep/aplicaciones/es/aeat/tikeV1.0/cont/ws/SistemaFacturacion.wsdl" },
+        { "name": "SuministroLR.xsd", "url": "https://www2.agenciatributaria.gob.es/static_files/common/internet/dep/aplicaciones/es/aeat/tike/cont/ws/SuministroLR.xsd" },
+        { "name": "Veri-Factu_Descripcion_SWeb.pdf", "url": "https://sede.agenciatributaria.gob.es/static_files/AEAT_Desarrolladores/EEDD/IVA/VERI-FACTU/Veri-Factu_Descripcion_SWeb.pdf" }
+      ]
+    },
+    {
+      "id": "eu-lotl",
+      "title": "EU List of Trusted Lists (eIDAS), the pointer file to the member-state trusted lists",
+      "cadence": "daily",
+      "licence": "Commission reuse (Decision 2011/833/EU), to confirm",
+      "licenceChecked": false,
+      "files": [
+        { "name": "eu-lotl.xml", "url": "https://ec.europa.eu/tools/lotl/eu-lotl.xml" }
+      ]
+    },
+    {
+      "id": "ca-data-brokers",
+      "title": "California data broker registry (CPPA), complete CSV",
+      "cadence": "weekly",
+      "licence": "California public record, terms to confirm",
+      "licenceChecked": false,
+      "files": [
+        { "name": "complete-reg-data-brokers.csv", "url": "https://cppa.ca.gov/data_broker_registry/complete-reg-data-brokers.csv" }
+      ]
+    },
+    {
+      "id": "commission-ai-content-cop",
+      "title": "Commission Code of Practice on Transparency of AI-generated Content (page, still changing)",
+      "cadence": "daily",
+      "licence": "Commission reuse (Decision 2011/833/EU), to confirm",
+      "licenceChecked": false,
+      "files": [
+        { "name": "code-practice-ai-generated-content.html", "url": "https://digital-strategy.ec.europa.eu/en/policies/code-practice-ai-generated-content" }
+      ]
+    },
+    {
+      "id": "boe-laws",
+      "title": "Spanish consolidated laws cited by the Dekimu ecosystem (BOE open-data API)",
+      "cadence": "weekly",
+      "licence": "BOE open data (CC BY 4.0 per BOE legal notice), to confirm",
+      "licenceChecked": false,
+      "files": [
+        { "name": "BOE-A-2007-20555.xml", "url": "https://www.boe.es/datosabiertos/api/legislacion-consolidada/id/BOE-A-2007-20555/texto", "accept": "application/xml" },
+        { "name": "BOE-A-2012-14696.xml", "url": "https://www.boe.es/datosabiertos/api/legislacion-consolidada/id/BOE-A-2012-14696/texto", "accept": "application/xml" },
+        { "name": "BOE-A-1889-4763.xml", "url": "https://www.boe.es/datosabiertos/api/legislacion-consolidada/id/BOE-A-1889-4763/texto", "accept": "application/xml" },
+        { "name": "BOE-A-2018-16673.xml", "url": "https://www.boe.es/datosabiertos/api/legislacion-consolidada/id/BOE-A-2018-16673/texto", "accept": "application/xml" },
+        { "name": "BOE-A-2003-23186.xml", "url": "https://www.boe.es/datosabiertos/api/legislacion-consolidada/id/BOE-A-2003-23186/texto", "accept": "application/xml" },
+        { "name": "BOE-A-2024-22138.xml", "url": "https://www.boe.es/datosabiertos/api/legislacion-consolidada/id/BOE-A-2024-22138/texto", "accept": "application/xml" },
+        { "name": "BOE-A-2023-24840.xml", "url": "https://www.boe.es/datosabiertos/api/legislacion-consolidada/id/BOE-A-2023-24840/texto", "accept": "application/xml" },
+        { "name": "BOE-A-2026-7295.xml", "url": "https://www.boe.es/datosabiertos/api/legislacion-consolidada/id/BOE-A-2026-7295/texto", "accept": "application/xml" },
+        { "name": "BOE-A-1992-28740.xml", "url": "https://www.boe.es/datosabiertos/api/legislacion-consolidada/id/BOE-A-1992-28740/texto", "accept": "application/xml" },
+        { "name": "BOE-A-2026-20587.xml", "url": "https://www.boe.es/datosabiertos/api/legislacion-consolidada/id/BOE-A-2026-20587/texto", "accept": "application/xml" },
+        { "name": "BOE-A-2002-13758.xml", "url": "https://www.boe.es/datosabiertos/api/legislacion-consolidada/id/BOE-A-2002-13758/texto", "accept": "application/xml" },
+        { "name": "BOE-A-1994-26003.xml", "url": "https://www.boe.es/datosabiertos/api/legislacion-consolidada/id/BOE-A-1994-26003/texto", "accept": "application/xml" },
+        { "name": "BOE-A-1885-6627.xml", "url": "https://www.boe.es/datosabiertos/api/legislacion-consolidada/id/BOE-A-1885-6627/texto", "accept": "application/xml" },
+        { "name": "BOE-A-2025-24446.xml", "url": "https://www.boe.es/diario_boe/xml.php?id=BOE-A-2025-24446", "accept": "application/xml" },
+        { "name": "BOE-A-2026-24701.xml", "url": "https://www.boe.es/diario_boe/xml.php?id=BOE-A-2026-24701", "accept": "application/xml" }
+      ]
+    },
+    {
+      "id": "eurlex-cellar",
+      "title": "EU acts via the Publications Office (Cellar) by CELEX number: starter set, full list is derived from our repo citations",
+      "cadence": "weekly",
+      "licence": "Commission reuse (Decision 2011/833/EU), to confirm",
+      "licenceChecked": false,
+      "files": [
+        { "name": "32024R1689.pdf", "url": "https://publications.europa.eu/resource/celex/32024R1689", "accept": "application/pdf", "acceptLanguage": "eng" },
+        { "name": "32024R1689.xhtml", "url": "https://publications.europa.eu/resource/celex/32024R1689", "accept": "application/xhtml+xml", "acceptLanguage": "eng" },
+        { "name": "32016R0679.pdf", "url": "https://publications.europa.eu/resource/celex/32016R0679", "accept": "application/pdf;type=pdfa1a", "acceptLanguage": "eng" },
+        { "name": "32016R0679.xhtml", "url": "https://publications.europa.eu/resource/celex/32016R0679", "accept": "application/xhtml+xml", "acceptLanguage": "eng" }
+      ]
+    }
+  ]
+}
