@@ -28,7 +28,11 @@ export function expandNames(names, { person = false } = {}) {
     if (base !== n && base.length > 1) out.add(base)
     for (const s of scripts) out.add(s)
     for (const [m, t] of spellings) {
-      const swapped = n.replace(m, t).replace(PAREN, " ").replace(/\s+/g, " ").trim() // this spelling in place of the bare name
+      // The spelling stands in for the word before it: "Alexander (Alexandr) BASTRYKIN" → "Alexandr BASTRYKIN".
+      const at = n.indexOf(m)
+      const before = n.slice(0, at).trimEnd()
+      if (!before) continue
+      const swapped = (before.slice(0, before.lastIndexOf(" ") + 1) + t + n.slice(at + m.length)).replace(PAREN, " ").replace(/\s+/g, " ").trim()
       if (swapped.length > 1) out.add(swapped)
     }
     if (person) {
