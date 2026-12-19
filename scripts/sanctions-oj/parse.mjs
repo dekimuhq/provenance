@@ -107,6 +107,8 @@ export function splitHead(head) {
     const quoted = [...h.matchAll(/‘((?:[^‘’]|’(?=\p{L}))+)’/gu)].map((m) => m[1].trim()).filter(Boolean)
     if (quoted.length) return { name: quoted[0], aliases: [...new Set(quoted.slice(1).flatMap(explodeName))] }
   }
+  // 267/2012 annex VIII: "Shahid Satarri Industries. Shahid Sattari Industries is owned … A.K.A.: Shahid Sattari Group Equipment Industries." — the label sits behind the description that is cut below.
+  const labelled = [...h.matchAll(/\b[afn]\.k\.a\.?\s*:\s*(.+?)(?=\.\s+[A-Z]|$)/gi)].flatMap((m) => explodeName(m[1]))
   h = h.replace(/\s+(?:has|is|was|are|who|which|Listed pursuant|and the following)\s.*$/i, (m) => (h.length - m.length > 3 ? "" : m))
   // "Name. Description ..." / "Name: Description ..." (267/2012 annex VIII): keep the name only. Abbreviations ("Co.", "S.A.") do not end a name.
   if (h.length > 60) {
@@ -117,13 +119,23 @@ export function splitHead(head) {
       else if (c === ")") depth = Math.max(0, depth - 1)
       else if (depth === 0 && i >= 6 && ((c === "." && /^\.\s+[A-Z]/.test(h.slice(i, i + 3))) || (c === ":" && h[i + 1] === " "))) {
         const before = h.slice(0, i)
-        if (!/(?:^|\s)(?:Co|Ltd|Inc|Corp|Dr|St|Mr|Ms|Prof|Eng|S\.?A|N\.?V|B\.?V|Gen|Col)$/i.test(before)) h = before
+        if (/(?:^|\s)(?:Co|Ltd|Inc|Corp|Dr|St|Mr|Ms|Prof|Eng|S\.?A|N\.?V|B\.?V|Gen|Col|[afn]\.k\.a\.?|alias(?:es)?)$/i.test(before)) continue // an abbreviation or an alias label, not the end of the name
+        h = before
         break
       }
     }
   }
-  h = h.replace(/^(.{2,80}?):\s+\1$/, "$1") // 267/2012 annex VIII "Sepanir: Sepanir is owned or controlled by …"
-  const [name, ...aliases] = explodeName(h)
+  // 267/2012 annex VIII print the name twice: "Sepanir: Sepanir is owned …", "Tiz Pars. Tiz Pars is a cover name …", "Rahab Engineering Institute: Rahab is …".
+  const alnum = (x) => x.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "")
+  for (const m of h.matchAll(/[.:]\s+/g)) {
+    const [before, after] = [h.slice(0, m.index), h.slice(m.index + m[0].length)]
+    const [a, b] = [alnum(before), alnum(after)]
+    if (a.length >= 3 && (b.startsWith(a.slice(0, 6)) || (b.length >= 4 && a.startsWith(b)))) {
+      h = before
+      break
+    }
+  }
+  const [name, ...aliases] = [...new Set([...explodeName(h), ...labelled])]
   return { name: name ?? "", aliases }
 }
 

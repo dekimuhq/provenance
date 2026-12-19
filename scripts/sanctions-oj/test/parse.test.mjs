@@ -200,3 +200,13 @@ test("full-list replacement that would drop more than half the annex is refused"
   const state = stateFrom([old("1", "ALPHA Anna"), old("2", "B B"), old("3", "C C")])
   assert.equal(applyAct(state, act, null).conflicts.length, 1)
 })
+
+test("names printed twice, and an a.k.a. label behind the cut description", () => {
+  assert.equal(splitHead("Tiz Pars. Tiz Pars is a cover name for SHIG.").name, "Tiz Pars")
+  assert.equal(splitHead("First East Export Bank, P.L.C. First East Export Bank, PLC is owned or controlled by Bank Mellat.").name, "First East Export Bank, P.L.C")
+  const r = splitHead("Shahid Satarri Industries. Shahid Sattari Industries is owned or controlled by SBIG. Location: Tehran A.K.A.: Shahid Sattari Group Equipment Industries. Date of UN designation: 9.6.2010.")
+  assert.ok(r.aliases.includes("Shahid Sattari Group Equipment Industries"))
+  // "(original script: …)" before "A.k.a.:" must not end the name
+  const k = splitHead("KHATIBA JAMA’AT AL-TAWHID WAL-JIHAD (KTJ) (original script: Катиба Джамаат) A.k.a.: a) JANNAT OSHIKLARI; b) Jama'at al-Tawhid wal-Jihad. Other information: x")
+  assert.ok(k.aliases.includes("JANNAT OSHIKLARI"))
+})
