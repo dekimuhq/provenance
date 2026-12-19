@@ -38,7 +38,7 @@ const unbalancedTail = (s) => {
   return t
 }
 const clean = (x) =>
-  unbalancedTail(x)
+  unbalancedTail(x.replace(/\)?\s+and the following\b.*$/i, "").replace(/\s*:\s*(?:Location|Address|Other information)\b.*$/i, ""))
     .replace(MARKS, " ")
     .replace(/\((?:born|b\.|d\.o\.b|dob)[^)]*\)/gi, "")
     .replace(/\(\s*\)/g, "")
@@ -150,10 +150,21 @@ export function tableEntries(it, ctx, out, heading = "") {
       continue
     }
     if (r.length === 1 && !NAME_COL.test(hdr[0] ?? "")) continue
-    const num = numCol === 0 ? numberOf(r[0]?.text ?? "", parent) : null
+    const noText = r[0]?.text ?? ""
+    let num = numCol === 0 ? numberOf(noText, parent) : null
+    // Sub-entries whose letter sits next to the name: "(a) Isfahan Optics" in the number cell, or an empty number cell and "(a) Arfa Paint" in the name cell.
+    let lead = null
+    if (numCol === 0 && !num && parent) {
+      lead = noText.match(/^\(([a-z])\)\s+(\S.*)$/is)
+      const firstPara = nameCols.map((i) => r[i]?.paras?.[0] ?? "").find(Boolean) ?? ""
+      const inName = !noText.trim() && firstPara.match(/^\(([a-z])\)\s+\S/i)
+      if (lead) num = { no: `${parent}.${lead[1]}`, parent }
+      else if (inName) num = { no: `${parent}.${inName[1]}`, parent }
+    }
     if (numCol === 0 && !num) continue
     if (num) parent = num.parent
-    const names = [...new Set(nameCols.flatMap((i) => (r[i]?.paras ?? []).flatMap(explodeName)))]
+    const paras = nameCols.flatMap((i) => (r[i]?.paras ?? []).map((p) => p.replace(/^\(([a-z])\)\s+(?=\S)/i, "")))
+    const names = [...new Set([...(lead ? [lead[2]] : []), ...paras].flatMap(explodeName))]
     if (!names.length) continue
     ord++
     const info = iInfo >= 0 ? r[iInfo]?.paras ?? [] : []
