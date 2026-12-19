@@ -7,7 +7,7 @@
 //   lineage.jsonl (one row per entry), report.json (counts, unparsed acts, guards).
 // Exit 1 when a guard refuses the build; a refused build never counts as a refresh.
 import { createHash } from "node:crypto"
-import { mkdir, readFile, writeFile } from "node:fs/promises"
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { actMeta, actsSince, fetchXhtml, sparql } from "./cellar.mjs"
@@ -43,6 +43,9 @@ const regimeId = (r) => r.base.slice(1) // "32014R0269" → "2014R0269"
 const consDate = (r) => r.consolidation.slice(-8).replace(/(\d{4})(\d\d)(\d\d)/, "$1-$2-$3")
 const refOf = (id) => (id.slice(0, 4) >= "2015" ? `${id.slice(0, 4)}/${+id.slice(5)}` : `${+id.slice(5)}/${id.slice(0, 4)}`)
 
+// A crash before the end must not leave the previous run's report and snapshot to be read as this run's.
+await Promise.all(["report.json", "snapshot.json", "lineage.jsonl", "deletions.jsonl"].map((f) => rm(join(OUT, f), { force: true })))
+
 const problems = [] // guard failures (build refused)
 const warnings = []
 
@@ -64,15 +67,22 @@ const since = table.map(consDate).sort()[0]
 const sinceDate = new Date(new Date(since).getTime() - 31 * DAY).toISOString().slice(0, 10)
 let actList = REFRESH ? null : JSON.parse((await read(join(CACHE, "acts.json"))) ?? "null")
 if (!actList && !OFFLINE) {
-  actList = await actsSince(sinceDate, table.map((r) => refOf(regimeId(r))))
+  const known = JSON.parse((await read(join(CACHE, "acts.json"))) ?? "[]")
+  const fresh = await actsSince(sinceDate, table.map((r) => refOf(regimeId(r))))
+  // An act Cellar listed once stays listed: a partial or empty answer must not make an act vanish from the build.
+  actList = [...fresh, ...known.filter((k) => !fresh.some((f) => f.celex === k.celex))]
   await mkdir(CACHE, { recursive: true })
   await writeFile(join(CACHE, "acts.json"), JSON.stringify(actList))
 }
 actList ??= []
 const acts = []
+const missingActs = [] // listed by Cellar but no English XHTML: not read, so not applied
 for (const a of actList) {
   const html = await cached(join(CACHE, "acts", `${a.celex}.xhtml`), () => fetchXhtml(a.celex))
-  if (!html) continue
+  if (!html) {
+    missingActs.push(a.celex)
+    continue
+  }
   acts.push({ ...parseAct(html, { celex: a.celex }), listedDate: a.date })
 }
 
@@ -81,14 +91,15 @@ const meta = {}
 const metaPath = join(CACHE, "act-meta.json")
 Object.assign(meta, JSON.parse((await read(metaPath)) ?? "{}"))
 async function ensureMeta(celexes) {
-  const missing = celexes.filter((c) => !meta[c])
+  const missing = celexes.filter((c) => !meta[c] || (!meta[c].effective && !meta[c].asked))
   if (!missing.length || OFFLINE) return
   // Small batches: an 80-CELEX IN() query timed out at 90 s on Cellar. Saved after each batch so a retry resumes.
   for (let i = 0; i < missing.length; i += 20) {
     const part = missing.slice(i, i + 20)
     for (let attempt = 1; ; attempt++) {
       try {
-        Object.assign(meta, await actMeta(part))
+        const got = await actMeta(part)
+        for (const c of part) meta[c] = { ...(got[c] ?? meta[c] ?? {}), asked: true } // asked once: a date Cellar does not have is not asked for again
         break
       } catch (e) {
         if (attempt === 3) throw e
@@ -112,25 +123,33 @@ const deletions = [] // every entry an applied act removed (explains an FSF enti
 for (const [id, b] of Object.entries(base)) {
   const state = stateFrom(b.parsed.entries)
   const inScope = new Set(b.parsed.annexes.map((a) => a.id))
+  const known = { other: new Set(b.parsed.known.other), emptyPerson: new Set(b.parsed.known.person.filter((x) => !inScope.has(x))) }
   const stats = { added: 0, replaced: 0, deleted: 0, already: 0, acts: [] }
   const mine = acts
     .filter((a) => a.targets.includes(id) || a.ops.some((o) => o.regime === id))
     .filter((a) => (a.ojDate ?? a.listedDate) > new Date(new Date(consDate(b.r)).getTime() - 31 * DAY).toISOString().slice(0, 10))
     .sort((x, y) => (x.ojDate ?? "").localeCompare(y.ojDate ?? "") || x.celex.localeCompare(y.celex))
   for (const a of mine) {
-    if (a.unsupported.length) {
-      const textual = a.unsupported.every((u) => /no ANNEX section/.test(u.reason))
-      // An instruction that names an annex which is not a parsed person list (goods, vessels, ...) is out of scope.
-      const outside = a.unsupported.every((u) => u.annex && !inScope.has(u.annex))
-      if (outside) {
-        stats.outOfScope = (stats.outOfScope ?? 0) + 1
-        continue
-      }
-      ;(textual ? textOnly : unparsed).push({ celex: a.celex, regime: id, ojDate: a.ojDate, reasons: a.unsupported.map((u) => `${u.reason}${u.annex ? ` (annex ${u.annex})` : ""}`) })
+    // An unsupported instruction that names an annex which is not a person list (goods, vessels, ...) is out of scope;
+    // it must not hold back the in-scope operations of the same act.
+    const unsupported = a.unsupported.filter((u) => !(u.annex && known.other.has(u.annex) && !inScope.has(u.annex)))
+    if (unsupported.length) {
+      const textual = unsupported.every((u) => /no ANNEX section \(/.test(u.reason))
+      ;(textual ? textOnly : unparsed).push({ celex: a.celex, regime: id, ojDate: a.ojDate, reasons: unsupported.map((u) => `${u.reason}${u.annex ? ` (annex ${u.annex})` : ""}`) })
       continue
     }
-    let ops = a.ops.filter((o) => o.regime === id && inScope.has(o.annex))
-    const eif = meta[a.celex]?.effective
+    if (unsupported.length !== a.unsupported.length) stats.outOfScope = (stats.outOfScope ?? 0) + 1
+    // An operation on a person-list annex that parsed empty, or on an annex the consolidation does not have, is a listing
+    // we cannot place: hold the act back instead of dropping it.
+    // Only additions may go into a person annex the consolidation prints empty ("[…]"); anything else on it cannot be checked.
+    const unplaced = a.ops.filter((o) => o.regime === id && !inScope.has(o.annex) && !known.other.has(o.annex) && !(o.op === "add" && known.emptyPerson.has(o.annex)))
+    if (unplaced.length) {
+      unparsed.push({ celex: a.celex, regime: id, ojDate: a.ojDate, reasons: unplaced.map((o) => `${o.op} on annex ${o.annex}: not a parsed person list in the consolidation`) })
+      continue
+    }
+    let ops = a.ops.filter((o) => o.regime === id && (inScope.has(o.annex) || (o.op === "add" && known.emptyPerson.has(o.annex))))
+    const dayAfter = (d) => (d ? new Date(new Date(d).getTime() + DAY).toISOString().slice(0, 10) : null)
+    const eif = meta[a.celex]?.effective ?? dayAfter(meta[a.celex]?.ojDate ?? a.ojDate ?? a.listedDate)
     if (eif && eif > TODAY && ops.some((o) => o.op === "delete")) {
       pendingDeletes.push({ celex: a.celex, regime: id, effective: eif })
       ops = ops.filter((o) => o.op !== "delete")
@@ -146,6 +165,16 @@ for (const [id, b] of Object.entries(base)) {
   }
   result[id] = { entries: entriesOf(state), stats, base: b }
 }
+
+// Acts Cellar lists for us that no regime of ours claims, and acts we could not read at all: nothing may vanish.
+const claimed = new Set()
+for (const a of acts) if (Object.keys(base).some((id) => a.targets.includes(id) || a.ops.some((o) => o.regime === id))) claimed.add(a.celex)
+const baseActs = new Set(table.map((r) => r.base)) // a regime's own founding regulation is listed by Cellar too; it is not an amendment
+const unmatchedActs = acts.filter((a) => !claimed.has(a.celex) && !baseActs.has(a.celex)).map((a) => ({ celex: a.celex, targets: a.targets, ojDate: a.ojDate }))
+// A held-back act newer than its regime's consolidation is a change the list does not carry: the build is red until it is read.
+for (const u of unparsed) if (u.ojDate && u.ojDate > consDate(base[u.regime].r)) problems.push(`${u.celex} (${u.regime}, OJ ${u.ojDate}) is newer than the consolidation and could not be applied: ${u.reasons[0]}`)
+for (const c of missingActs) problems.push(`${c}: listed by Cellar but no English text could be read`)
+for (const a of unmatchedActs) problems.push(`${a.celex}: names no regime in regimes.json (targets ${a.targets.join(",") || "none"})`)
 
 // 4. Lineage completeness (condition 1): every source act needs OJ date + Cellar URI.
 const celexOf = (e) => {
@@ -201,8 +230,10 @@ const counts = Object.fromEntries(Object.entries(result).map(([id, v]) => [id, v
 if (prev) for (const [id, n] of Object.entries(prev.counts ?? {})) if (n > 0 && (counts[id] ?? 0) < n * 0.98 && n - (counts[id] ?? 0) > 5) problems.push(`${id}: ${counts[id] ?? 0} entries vs ${n} in the previous build (more than 2% and 5 entries down)`)
 if (ambiguous) warnings.push(`${ambiguous} entries share a key across tables; acts cannot target them`)
 
+const heldBack = new Set(unparsed.filter((u) => u.ojDate && u.ojDate > consDate(base[u.regime].r)).map((u) => u.celex))
 const snapshot = {
-  fetchedAt: [...acts.map((a) => a.ojDate), ...Object.values(meta).map((m) => m.ojDate)].filter(Boolean).sort().at(-1) ?? null,
+  // The newest OJ date we actually handled: an act held back (newer than its consolidation) must not make the list look fresher.
+  fetchedAt: [...acts.filter((a) => !heldBack.has(a.celex)).map((a) => a.ojDate), ...Object.entries(meta).filter(([c]) => !heldBack.has(c)).map(([, m]) => m.ojDate)].filter(Boolean).sort().at(-1) ?? null,
   source: "route2",
   entries,
 }
@@ -218,6 +249,8 @@ const report = {
   unparsedActs: unparsed,
   textOnlyActs: textOnly,
   unverifiedEmpty: Object.entries(base).filter(([, v]) => !v.parsed.entries.length).map(([id, v]) => ({ regime: id, ...v.r.expectEmpty })),
+  unmatchedActs,
+  missingActs,
   pendingDeletes, // deletions published but not yet in force on the build date: still screened
   warnings,
   problems,

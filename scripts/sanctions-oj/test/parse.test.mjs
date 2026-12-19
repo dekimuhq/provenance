@@ -123,6 +123,11 @@ test("unnumbered entity entry: '(a.k.a. a) X, b) Y)' is an alias list, not an in
   assert.deepEqual([entries.length, entries[0].no, entries[0].names, entries[0].section], [1, "n:al-shabaab", ["Al-Shabaab", "Al-Shabab", "Shabaab"], "E"])
 })
 
+test("alias list after a.k.a.: full names split at commas, a surname-first pair does not", () => {
+  assert.deepEqual(explodeName("NAZZARO Rinaldo (a.k.a. Norman Spear, Roman Wolf)"), ["NAZZARO Rinaldo", "Norman Spear", "Roman Wolf"])
+  assert.deepEqual(explodeName("Yacub (a.k.a. Smith, John)"), ["Yacub", "Smith, John"])
+})
+
 test("good-quality aliases and formerly-known-as split off the name", () => {
   assert.deepEqual(explodeName("Peter Cherif (good quality alias: (a) Abu Hamza, (b) Peter Cherif Jr)"), ["Peter Cherif", "Abu Hamza", "Peter Cherif Jr"])
   assert.deepEqual(explodeName("Yeganeh Energy (formerly known as Yasa Part)"), ["Yeganeh Energy", "Yasa Part"])
@@ -164,4 +169,34 @@ test("act: narrative numbered entries, numbered deletions, two-column entry tabl
   assert.deepEqual(add.entries[0].names, ["Charles SEMATAMA", "Sebanyana"])
   assert.equal(add.section, "P")
   assert.deepEqual(a.ops.find((o) => o.op === "delete").numbers, ["1", "3", "43"])
+})
+
+test("quoted entity names: every quoted span is a name, apostrophes stay", () => {
+  const { name, aliases } = splitHead("‘Gama’a al-Islamiyya’ (a.k.a. ‘Al-Gama’a al-Islamiyya’) (‘Islamic Group’ – ‘IG’).")
+  assert.deepEqual([name, ...aliases], ["Gama’a al-Islamiyya", "Al-Gama’a al-Islamiyya", "Islamic Group", "IG"])
+  assert.equal(splitHead("Sepanir: Sepanir is owned or controlled by KAA.").name, "Sepanir")
+})
+
+const fullListAct = (n) => `<html><body><p class="oj-doc-ti">COUNCIL IMPLEMENTING REGULATION (EU) 2026/9</p><p class="oj-doc-ti">implementing Article 7 of Regulation (EC) No 2580/2001</p>
+<p>The list of persons in Annex II to Regulation (EC) No 2580/2001 is set out in the Annex to this Regulation.</p><p>30.7.2026</p>
+<div id="anx_1"><p class="oj-doc-ti">ANNEX</p><p class="oj-ti-grseq-1">A. Natural persons</p>
+${n.map((x, i) => `<table><tbody><tr><td></td><td><p class="oj-normal">${i + 1}.</p></td><td><span>${x}</span></td></tr></tbody></table>`).join("")}</div></body></html>`
+
+test("full-list act re-adopts an annex: old entries not printed again are removed", () => {
+  const act = parseAct(fullListAct(["ALPHA Anna (a.k.a. Ann Alpha), born 1.1.1970", "BETA Boris, born 2.2.1980"]), { celex: "32026R0009" })
+  assert.equal(act.ops[0].op, "replaceAll")
+  assert.equal(act.ops[0].entries.length, 2)
+  const old = (no, n) => ({ regime: "2001R2580", annex: "II", section: "P", no, names: [n], table: 0 })
+  const state = stateFrom([old("1", "ALPHA Anna"), old("2", "GAMMA Gus")])
+  const res = applyAct(state, act, null)
+  assert.deepEqual(res.conflicts, [])
+  assert.deepEqual(res.removed.map((r) => r.names[0]), ["GAMMA Gus"])
+  assert.deepEqual(entriesOf(state).map((e) => e.names[0]).sort(), ["ALPHA Anna", "BETA Boris"])
+})
+
+test("full-list replacement that would drop more than half the annex is refused", () => {
+  const act = parseAct(fullListAct(["ALPHA Anna"]), { celex: "32026R0009" })
+  const old = (no, n) => ({ regime: "2001R2580", annex: "II", section: "P", no, names: [n], table: 0 })
+  const state = stateFrom([old("1", "ALPHA Anna"), old("2", "B B"), old("3", "C C")])
+  assert.equal(applyAct(state, act, null).conflicts.length, 1)
 })

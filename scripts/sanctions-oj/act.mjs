@@ -4,8 +4,8 @@
 // Anything the parser cannot read with certainty goes to `unsupported` with the instruction text:
 // build.mjs treats an unsupported act as an unparsed act (condition 5: page the founder, list ages).
 import { cls, findAll, isEl, parseHtml, text } from "./html.mjs"
-import { paras, tableRows } from "./items.mjs"
-import { sectionOf, tableEntries, textEntry } from "./parse.mjs"
+import { flatten, paras, tableRows } from "./items.mjs"
+import { flowEntries, sectionOf, tableEntries, textEntry } from "./parse.mjs"
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 
@@ -14,7 +14,8 @@ export function regimeIdFromRef(ref) {
   const m = ref.match(/(\d{1,4})\/(\d{1,4})/)
   if (!m) return null
   const [a, b] = [m[1], m[2]]
-  const [n, y] = +a >= 1900 ? [b, a] : [a, b] // 2024/2642 and 2024/386 vs 269/2014
+  // 2024/2642 and 2024/386 are year/number; 269/2014 and 2580/2001 are number/year. A first part above next year cannot be a year.
+  const [n, y] = +a >= 1900 && +a <= new Date().getFullYear() + 1 ? [b, a] : [a, b]
   return `${y}R${String(n).padStart(4, "0")}`
 }
 
@@ -31,6 +32,16 @@ function headAndRest(ps) {
   const rest = ps.slice(i).join(" ")
   return ps.slice(0, i).join(" ") + (rest ? `. Other information: ${rest}` : "")
 }
+/** Tables that print one entry per table as "| | 1. | text |" become list items, so the flow reader takes them. */
+const listified = (items) =>
+  items.flatMap((it) => {
+    if (it.k !== "table") return [it]
+    return it.rows.flatMap((r) => {
+      if (r.mark) return []
+      const i = r.findIndex((c) => /^\(?\d{1,4}[.)]$/.test(c.text.trim()))
+      return i >= 0 && r[i + 1] ? [{ k: "list", no: r[i].text.trim(), text: r[i + 1].text, paras: r[i + 1].paras }] : []
+    })
+  })
 const isDataTable = (t) => tableRows(t).slice(0, 3).some((r) => !r.mark && r.some((c) => /^names?$/i.test(c.text)))
 
 export function parseAct(html, { celex }) {
@@ -40,7 +51,12 @@ export function parseAct(html, { celex }) {
   const stream = []
   const go = (n) => {
     for (const c of n.children) {
-      if (!isEl(c)) continue
+      if (!isEl(c)) {
+        // Bare text between elements ("<p>ANNEX</p>In Annex III …, the following entry is added:"): the instruction itself.
+        const t = text(c)
+        if (t) stream.push({ k: "text", cls: "bare", text: t })
+        continue
+      }
       if (c.tag === "table" && isDataTable(c)) stream.push({ k: "data", table: c })
       else if (c.tag === "table" && numbered(c)) for (const r of tableRows(c)) stream.push({ k: "text", cls: "numbered-entry", text: `‘${r[0].text.replace(/^[‘'’\s]+/, "").replace(/\.$/, "")}. ${headAndRest(r[1].paras)}’` })
       else if (c.tag === "p") {
@@ -60,7 +76,25 @@ export function parseAct(html, { celex }) {
   const at = stream.findIndex((x) => x.k === "text" && /^ANNEX(?:\s+[IVXLC]+)?$/i.test(x.text.trim()))
   const ops = []
   const unsupported = []
-  if (at < 0) return { celex, heading, ojDate, force, targets, ops, unsupported: [{ reason: "no ANNEX section (regulation text amended, not an annex list)" }] }
+  if (at < 0) {
+    // "In Annex I to Regulation (EU) No 269/2014, the following entry is added …" written in an Article, with no ANNEX section.
+    const body = stream.map((x) => x.text ?? "").join(" ")
+    const listing = /\bAnnex(?:es)?\s+[IVXLC]+[a-z]?\b[^.]{0,240}\b(?:is|are|be)\s+(?:added|inserted|replaced|deleted|amended)\b/i.test(body)
+    return { celex, heading, ojDate, force, targets, ops, unsupported: [{ reason: listing ? "annex amended in the article text, no ANNEX section" : "no ANNEX section (regulation text amended, not an annex list)" }] }
+  }
+
+  // "The list … in Annex II to Regulation (EC) No 2580/2001 is set out in the Annex": the act re-adopts the whole list.
+  const before = stream.slice(0, at).map((x) => x.text ?? "").join(" ")
+  const full = before.match(/\blist\b[^.]{0,240}?\bin Annex ([IVXLC]+[a-z]?) to (Regulation \((?:EU|EC)\)(?: No)? \d+\/\d+)[^.]{0,120}?\bis set out in the Annex/i)
+  if (full) {
+    const regime = regimeIdFromRef(full[2])
+    const container = findAll(root, (n) => /^anx_/.test(n.attrs.id ?? ""))[0]
+    const items = container ? listified(flatten(container)) : []
+    const entries = []
+    flowEntries(items, { regime, annex: full[1], table: 0, lineage: null, heading: "" }, entries)
+    if (!entries.length) return { celex, heading, ojDate, force, targets, ops, unsupported: [{ reason: "full list re-adopted but no entries could be read", annex: full[1] }] }
+    return { celex, heading, ojDate, force, targets, ops: [{ op: "replaceAll", regime, annex: full[1], section: "", entries }], unsupported }
+  }
 
   let main = "" // the instruction sentence: "... are added / replaced / deleted ..."
   let heads = [] // short headings since the previous data table ("Persons", "Entities")
@@ -92,7 +126,7 @@ export function parseAct(html, { celex }) {
       const entries = narr.map((n) => textEntry({ regime, annex: nAnnex, no: n.no, text: n.text, section }))
       ops.push({ op: kind, regime, annex: nAnnex, section, entries })
       unconsumed = false
-    }
+    } else if (narr.length) unsupported.push({ reason: "quoted entries without a recognised add/replace instruction", annex: nAnnex, text: narr[0].text.slice(0, 300) })
     narr = []
   }
   const flushDelete = () => {
@@ -116,7 +150,8 @@ export function parseAct(html, { celex }) {
       if (r) regimeRef = r[0]
       const a = x.text.match(/\bAnnex(?:es)? ([IVXLC]+[a-z]?)\b/)
       if (a) annex = a[1]
-      if ((x.text.length >= 60 || (x.text.length >= 30 && /^(?:\(\d+\)\s)?the (?:following|entr)/i.test(x.text)) || /entr(?:y|ies)\s+[\d, and]+\s+(?:is|are)\s+deleted/i.test(x.text)) && /added|inserted|replaced|deleted|removed|amended/i.test(x.text)) {
+      const quotedEntry = main && /^[‘']\s*\d{1,4}\.\s+\p{Lu}/u.test(x.text) // an entry quoted under an open instruction: its reasons may say "removed" or "replaced"
+      if (!quotedEntry && (x.text.length >= 60 || (x.text.length >= 30 && /^(?:\(\d+\)\s)?the (?:following|entr)/i.test(x.text)) || /entr(?:y|ies)\s+[\d, and]+\s+(?:is|are)\s+deleted/i.test(x.text)) && /added|inserted|replaced|deleted|removed|amended/i.test(x.text)) {
         flushDelete()
         flushNarr()
         settleDel()

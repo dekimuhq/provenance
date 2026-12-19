@@ -56,6 +56,26 @@ export function applyAct(state, act, meta) {
       }
       continue
     }
+    if (op.op === "replaceAll") {
+      // The act re-adopts the whole annex: every entry not named again is gone from this act's entry into force.
+      const prefix = `${op.regime}|${op.annex}|`
+      const old = [...staged.entries()].filter(([k]) => k.startsWith(prefix))
+      if (!op.entries.length || op.entries.length < old.length / 2) {
+        conflicts.push(`replaceAll ${prefix}: new list has ${op.entries.length} entries, annex holds ${old.length}`)
+        continue
+      }
+      const keep = new Set(op.entries.flatMap((e) => e.names.map(norm)))
+      for (const [k, v] of old) {
+        if (!v.some((x) => x.names.some((n) => keep.has(norm(n))))) removed.push({ key: k, names: v[0].names })
+        staged.delete(k)
+      }
+      for (const e of op.entries) {
+        const k = keyOf(op.regime, op.annex, e.section, e.no)
+        if (staged.has(k)) conflicts.push(`replaceAll ${k}: entry printed twice`)
+        else (staged.set(k, [{ ...e, lineage }]), stats.replaced++)
+      }
+      continue
+    }
     for (const e of op.entries) {
       const { key: k, cur } = find(staged, op.regime, op.annex, e.section || op.section, e.no)
       const next = { ...e, section: e.section || op.section, lineage }

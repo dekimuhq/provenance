@@ -83,7 +83,9 @@ export function explodeName(s) {
   ALIAS_SEP.lastIndex = 0
   const parts = t.split(ALIAS_SEP)
   for (const [i, part] of parts.entries()) {
-    const pieces = i === 0 ? [part] : splitList(part)
+    // After "a.k.a." the text is a list: "Norman Spear, Roman Wolf" is two aliases when each side is a full (2+ word) name.
+    const commas = (x) => (x.split(/,\s+/).length > 1 && x.split(/,\s+/).every((y) => y.trim().split(/\s+/).length >= 2) ? x.split(/,\s+/) : [x])
+    const pieces = i === 0 ? [part] : splitList(part).flatMap(commas)
     for (const pc of pieces) out.push(pc.replace(PREFIX, ""))
   }
   out.push(...scripts)
@@ -100,6 +102,11 @@ export function splitHead(head) {
   let h = head.replace(/^NAME:\s*/i, "").trim()
   const s = h.match(STOP)
   if (s) h = h.slice(0, s.index)
+  // 2580/2001 entities: ‘Abu Nidal Organisation’ – ‘ANO’ (a.k.a. ‘Black September’). Every quoted span is a name; an ’ before a letter is an apostrophe.
+  if (h.startsWith("‘")) {
+    const quoted = [...h.matchAll(/‘((?:[^‘’]|’(?=\p{L}))+)’/gu)].map((m) => m[1].trim()).filter(Boolean)
+    if (quoted.length) return { name: quoted[0], aliases: [...new Set(quoted.slice(1).flatMap(explodeName))] }
+  }
   h = h.replace(/\s+(?:has|is|was|are|who|which|Listed pursuant|and the following)\s.*$/i, (m) => (h.length - m.length > 3 ? "" : m))
   // "Name. Description ..." / "Name: Description ..." (267/2012 annex VIII): keep the name only. Abbreviations ("Co.", "S.A.") do not end a name.
   if (h.length > 60) {
@@ -115,6 +122,7 @@ export function splitHead(head) {
       }
     }
   }
+  h = h.replace(/^(.{2,80}?):\s+\1$/, "$1") // 267/2012 annex VIII "Sepanir: Sepanir is owned or controlled by …"
   const [name, ...aliases] = explodeName(h)
   return { name: name ?? "", aliases }
 }
@@ -192,7 +200,7 @@ export function tableEntries(it, ctx, out, heading = "") {
   return true
 }
 
-function flowEntries(items, ctx, out) {
+export function flowEntries(items, ctx, out) {
   let cur = null
   const seen = new Map()
   const flush = () => {
@@ -255,11 +263,16 @@ export function parseRegime(html, { regime }) {
   const root = parseHtml(html)
   const entries = []
   const annexes = []
+  const known = { person: [], other: [] } // every annex id in the document: a person-list annex that parsed empty must not hide an act's listing
   for (const a of findAll(root, (n) => /^anx_/.test(n.attrs.id ?? ""))) {
     const id = a.attrs.id.slice(4)
     const items = flatten(a)
     const title = annexTitle(items)
-    if (NOT_PERSON.test(title) || (title && !PERSON.test(title))) continue
+    if (NOT_PERSON.test(title) || (title && !PERSON.test(title))) {
+      known.other.push(id)
+      continue
+    }
+    known.person.push(id)
     const ctx = { regime, annex: id, table: 0, lineage: null }
     const before = entries.length
     let layout = "flow"
@@ -274,5 +287,5 @@ export function parseRegime(html, { regime }) {
     else flowEntries(items, ctx, entries)
     if (entries.length > before) annexes.push({ id, title, count: entries.length - before, layout })
   }
-  return { entries, annexes }
+  return { entries, annexes, known }
 }
