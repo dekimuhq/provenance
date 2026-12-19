@@ -35,7 +35,7 @@ export function expandNames(names, { person = false } = {}) {
       const swapped = (before.slice(0, before.lastIndexOf(" ") + 1) + t + n.slice(at + m.length)).replace(PAREN, " ").replace(/\s+/g, " ").trim()
       if (swapped.length > 1) out.add(swapped)
     }
-    // Latin and non-Latin tokens in one name ("Wasim AL-ASSAD وسيم الأسد") → each script on its own; "A B, C D, E F" → three names.
+    // Latin and non-Latin tokens in one name ("Wasim AL-ASSAD وسيم الأسد") → each script on its own; "A B, C D, E F" (three or more) → separate names.
     const toks = base.split(/\s+/)
     const lat = toks.filter((t) => LATIN.test(t))
     const oth = toks.filter((t) => !LATIN.test(t) && /\p{L}/u.test(t))
@@ -44,11 +44,14 @@ export function expandNames(names, { person = false } = {}) {
       out.add(oth.join(" "))
     }
     const alts = base.split(/,\s+/)
-    if (alts.length > 1 && alts.every((a) => a.trim().split(/\s+/).length >= 2)) for (const a of alts) out.add(a.trim())
+    if (alts.length > 2 && alts.every((a) => a.trim().split(/\s+/).length >= 2)) for (const a of alts) out.add(a.trim())
     if (person) {
       for (const v of [n, base]) {
         const stripped = v.replace(TITLE, "").trim()
         if (stripped && stripped !== v && /\p{L}{2}/u.test(stripped)) out.add(stripped)
+        // "AL KUNI, Colonel Amid Husain" → "Amid Husain AL KUNI"
+        const sw = v.split(/,\s+/)
+        if (sw.length === 2 && /\p{L}{2}/u.test(sw[1])) out.add(`${sw[1].replace(TITLE, "").trim()} ${sw[0]}`.trim())
       }
     }
   }

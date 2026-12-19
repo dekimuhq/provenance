@@ -43,6 +43,7 @@ const clean = (x) =>
     .replace(/\((?:born|b\.|d\.o\.b|dob)[^)]*\)/gi, "")
     .replace(/\(\s*\)/g, "")
     .replace(/^[\s:,;.(‘'"“\-–—]+|[\s.,;’'"”]+$/g, "")
+    .replace(/(?:\s+(?:n\/a|na))+$/i, "") // "SAADI QADHAFI na na": empty cells of a name table
     .replace(/\s+/g, " ")
     .trim()
 
