@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# One run of the private-tier fetcher on its own box (minipc-1). Fetches the sources
+# pinned to RUNNER, keeps the bytes (latest + .prev) in out/ of THIS clone only, and
+# pushes the new manifest rows to main. Bytes never leave the machine: out/ is gitignored.
+#
+#   deploy/run.sh [--no-push]      # --no-push: fetch + commit locally, do not push
+set -euo pipefail
+RUNNER="${PROVENANCE_RUNNER:-minipc-1}"
+REPO="${PROVENANCE_DIR:-$HOME/.local/share/dekimu-provenance}"
+STATE="${PROVENANCE_STATE:-$HOME/.config/dekimu/provenance-last-run}"
+PUSH=1; [ "${1:-}" = "--no-push" ] && PUSH=0
+cd "$REPO"
+
+mark() { mkdir -p "$(dirname "$STATE")"; printf '{"at":"%s","ok":%s,"detail":"%s"}\n' "$(date -u +%FT%TZ)" "$1" "$2" > "$STATE"; }
+trap 'mark false "run failed (see journalctl --user -u dekimu-provenance)"' ERR
+
+git fetch -q origin main
+git checkout -q main
+git merge -q --ff-only origin/main   # the clone never diverges: only this script commits here, and it pushes
+
+rc=0
+node scripts/fetch.mjs --runner "$RUNNER" --fill || rc=$?   # a failed file must not drop the rows fetched before it
+
+git add manifest
+if git diff --cached --quiet; then echo "manifest unchanged"; else
+  git -c user.name="provenance-runner" -c user.email="provenance-runner@users.noreply.github.com" \
+    commit -q -m "manifest: $(date -u +%F) ($RUNNER)"
+  if [ "$PUSH" = 1 ]; then
+    git pull -q --rebase origin main   # the GitHub run commits other sources' rows to the same branch
+    git push -q origin HEAD:main
+  fi
+fi
+trap - ERR
+[ "$rc" = 0 ] && mark true "ok" || { mark false "fetch exit $rc"; exit "$rc"; }

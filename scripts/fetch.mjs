@@ -8,6 +8,11 @@
 //   node scripts/fetch.mjs --fill         # also write bytes that are unchanged but missing from out/
 //   node scripts/fetch.mjs --due          # scheduled mode: weekly sources only on Mondays (UTC)
 //   node scripts/fetch.mjs --check        # validate sources.public.json, no network
+//   node scripts/fetch.mjs --runner minipc-1   # only the sources pinned to that runner
+//
+// A source with `"runner": "<name>"` is fetched only by that runner (so only one network
+// path ever sees it). Without --runner the sources that name a runner are skipped; with
+// --runner <name> only that runner's sources are fetched.
 //
 // Exit code 1 if any file failed to fetch or the sources file is invalid.
 
@@ -25,6 +30,11 @@ const checkOnly = args.includes("--check")
 const due = args.includes("--due")
 const fill = args.includes("--fill")
 const only = args.includes("--only") ? args[args.indexOf("--only") + 1] : null
+const runner = args.includes("--runner") ? args[args.indexOf("--runner") + 1] : null
+if (args.includes("--runner") && !/^[a-z0-9-]+$/.test(runner ?? "")) {
+  console.error("--runner needs a name (a-z, 0-9, -)")
+  process.exit(1)
+}
 
 const { sources: raw } = JSON.parse(await readFile(join(ROOT, "sources.public.json"), "utf8"))
 
@@ -51,6 +61,7 @@ function validate() {
     if (!/^[a-z0-9-]+$/.test(s.id ?? "")) errors.push(`bad id: ${s.id}`)
     if (ids.has(s.id)) errors.push(`duplicate id: ${s.id}`)
     ids.add(s.id)
+    if (s.runner !== undefined && !/^[a-z0-9-]+$/.test(s.runner)) errors.push(`${s.id}: bad runner ${s.runner}`)
     for (const k of ["title", "cadence", "licence"]) if (!s[k]) errors.push(`${s.id}: missing ${k}`)
     if (!["daily", "weekly"].includes(s.cadence)) errors.push(`${s.id}: cadence must be daily or weekly`)
     if (typeof s.licenceChecked !== "boolean") errors.push(`${s.id}: licenceChecked must be boolean`)
@@ -128,11 +139,15 @@ async function get(f) {
   throw last
 }
 
+// Which sources this invocation owns: pinned to the named runner, or (no --runner) pinned to none.
+const mine = (s) => (runner ? s.runner === runner : !s.runner)
+
 const have = new Set() // celex numbers with at least one format
 let failed = 0
 let first = true
 for (const s of sources) {
   if (only && s.id !== only) continue
+  if (!mine(s)) continue
   if (due && s.cadence === "weekly" && new Date().getUTCDay() !== 1) continue
   const prev = await lastRows(s.id)
   for (const f of s.files) {
@@ -189,6 +204,7 @@ for (const s of sources) {
 // An act with no format at all is a real failure (wrong CELEX, or the Office moved it).
 for (const s of sources) {
   if (only && s.id !== only) continue
+  if (!mine(s)) continue
   if (due && s.cadence === "weekly" && new Date().getUTCDay() !== 1) continue
   for (const c of s.celex ?? []) {
     if (!have.has(c)) {

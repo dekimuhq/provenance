@@ -8,7 +8,7 @@ Dated, hashed snapshots of the public sources the Dekimu ecosystem depends on, k
 
 Bytes are kept as the latest copy plus one previous (`<name>` and `<name>.prev`). The manifest keeps every hash, so an old version can still be checked against its hash if someone holds a copy.
 
-A daily workflow (`snapshot.yml`) does the fetching. It commits new manifest rows to `main`, and republishes the bytes of licence-checked sources as one rewritten commit on the `snapshots` branch, so the repo never grows by more than two copies of each file. `NOTICE.md` on that branch gives the source, terms and attribution of each.
+A daily workflow (`snapshot.yml`) does the fetching, except for sources pinned to a box with `"runner"` in `sources.public.json` (the vendor DPAs and the DPF list). Those are fetched by a systemd timer on our own machine (`deploy/`), which keeps their bytes locally and pushes only the hash rows. Reason: GitHub's runners and a home connection get different variants of some vendor pages (Stripe), so two fetch paths wrote rows that were not changes in the document. It commits new manifest rows to `main`, and republishes the bytes of licence-checked sources as one rewritten commit on the `snapshots` branch, so the repo never grows by more than two copies of each file. `NOTICE.md` on that branch gives the source, terms and attribution of each.
 
 ## Check a file
 
@@ -22,6 +22,7 @@ grep <that-hash> manifest/ecb-fx.jsonl
 ```sh
 node scripts/fetch.mjs --check   # validate sources.public.json, no network
 node scripts/fetch.mjs           # fetch everything, append changed files to the manifest
+node scripts/fetch.mjs --runner minipc-1   # only the sources pinned to that box (default run skips them)
 node scripts/fetch.mjs --fill    # also write bytes that are unchanged but missing locally
 node scripts/publish.mjs         # keep only licence-checked sources in out/ (what the workflow publishes)
 ```

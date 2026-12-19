@@ -1,5 +1,5 @@
 {
-  "$comment": "Public tier only: open-reuse sources whose bytes may be republished. Vendor pages (copyrighted) are NOT listed here: their hashes live in a private config and only the hash is published. licenceChecked=false means: do not republish the bytes yet.",
+  "$comment": "Open-reuse sources have licenceChecked=true and their bytes are republished. licenceChecked=false means fetched and hashed only. A source with runner=<name> is fetched only by that box (deploy/), never by the GitHub run, so one network path sees it.",
   "sources": [
     {
       "id": "ecb-fx",
@@ -96,6 +96,7 @@
     },
     {
       "id": "vendor-dpas",
+      "runner": "minipc-1",
       "title": "Data processing agreements and Data Privacy Framework statements of the vendors that process customer data for the Dekimu ecosystem",
       "cadence": "daily",
       "licence": "Copyrighted vendor documents: fetched and hashed only, bytes are not republished. A hash proves what a page said on a date to anyone who holds a copy",
@@ -113,6 +114,7 @@
     },
     {
       "id": "dpf-participants",
+      "runner": "minipc-1",
       "title": "Data Privacy Framework participants list (US Department of Commerce), the full export the website offers as a spreadsheet",
       "cadence": "daily",
       "licence": "US Government database; no reuse terms checked yet, so hash only",
