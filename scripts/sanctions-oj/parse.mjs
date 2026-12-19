@@ -51,6 +51,15 @@ const ALIAS_SEP = /\s*[,;(]?\s*\b(?:(?:good|low) quality\s+)?(?:alias(?:es)?|a\.
 const LANG_TAG = /\(\s*(?:Russian|Cyrillic|Belarusian|Arabic|Farsi|Persian|Korean|Chinese|Hebrew|Greek|Georgian|Armenian|Ukrainian|Hindi|Urdu|Pashto|[A-Z][a-z]+ (?:script|spelling)|original script|name in original script|in original script)\s*:?\s*([^()]*)\)/gi
 const PREFIX = /^(?:russian|ukrainian|belarusian|arabic|farsi|persian|korean|chinese|cyrillic|married name|maiden name|original script|name in original script|name \(original script\)|name|names?)\s*:\s*/i
 
+/** Entry id for an unnumbered entry: the primary name, so it survives re-numbering between consolidations. A repeat in one annex/table gets "#2", "#3". */
+export const nameId = (name, seen) => {
+  const slug = name.normalize("NFKD").replace(/\p{M}+/gu, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "")
+  const base = `n:${slug}`
+  const n = (seen.get(base) ?? 0) + 1
+  seen.set(base, n)
+  return n === 1 ? base : `${base}#${n}`
+}
+
 const explodeAll = (xs) => [...new Set(xs.flatMap((x) => explodeName(x)))]
 
 /** One name-ish string → the distinct names it carries (aliases, script variants). */
@@ -143,7 +152,7 @@ export function tableEntries(it, ctx, out, heading = "") {
   const numCol = nameCols[0] > 0 && !hdr[0].trim() ? 0 : -1
   ctx.table++
   const section = sectionOf(heading) || (ctx.table === 1 ? "P" : ctx.table === 2 ? "E" : "")
-  let ord = 0
+  const seen = new Map()
   let parent = ""
   for (const r of it.rows.slice(hdrAt + 1)) {
     if (r.mark) {
@@ -167,14 +176,13 @@ export function tableEntries(it, ctx, out, heading = "") {
     const paras = nameCols.flatMap((i) => (r[i]?.paras ?? []).map((p) => p.replace(/^\(([a-z])\)\s+(?=\S)/i, "")))
     const names = [...new Set([...(lead ? [lead[2]] : []), ...paras].flatMap(explodeName))]
     if (!names.length) continue
-    ord++
     const info = iInfo >= 0 ? r[iInfo]?.paras ?? [] : []
     out.push({
       regime: ctx.regime,
       annex: ctx.annex,
       table: ctx.table,
       section,
-      no: num ? num.no : `r${ord}`,
+      no: num ? num.no : nameId(names[0], seen),
       names,
       dob: info.flatMap((p) => (p.match(DOB) ? [p.match(DOB)[1].trim()] : [])),
       listedOn: iDate >= 0 ? r[iDate]?.text ?? "" : "",
@@ -186,7 +194,7 @@ export function tableEntries(it, ctx, out, heading = "") {
 
 function flowEntries(items, ctx, out) {
   let cur = null
-  let ord = 0
+  const seen = new Map()
   const flush = () => {
     if (!cur) return
     const { name, aliases } = splitHead(cur.head)
@@ -202,7 +210,7 @@ function flowEntries(items, ctx, out) {
     const d0 = cur.head.match(DOB)
     if (d0) dob.push(d0[1].trim())
     const uniq = [...new Set(names.map(clean).filter((x) => x && !/^\(?deleted\)?$/i.test(x)))]
-    if (name && uniq.length) out.push({ regime: ctx.regime, annex: ctx.annex, table: 0, section: sectionOf(cur.heading), no: cur.no, names: uniq, dob, listedOn: "", lineage: cur.lineage })
+    if (name && uniq.length) out.push({ regime: ctx.regime, annex: ctx.annex, table: 0, section: sectionOf(cur.heading), no: cur.no ?? nameId(uniq[0], seen), names: uniq, dob, listedOn: "", lineage: cur.lineage })
     cur = null
   }
   for (const it of items) {
@@ -213,7 +221,7 @@ function flowEntries(items, ctx, out) {
       const n = it.no.match(/\(?(\d{1,4})[.)]/)
       flush()
       if (it.text && !/^\(?deleted\)?$/i.test(it.text)) {
-        cur = { no: n ? n[1] : `d${++ord}`, head: it.text, body: [], lineage: ctx.lineage, heading: ctx.heading }
+        cur = { no: n ? n[1] : null, head: it.text, body: [], lineage: ctx.lineage, heading: ctx.heading }
         flush()
       }
     } else if (it.k === "p") {

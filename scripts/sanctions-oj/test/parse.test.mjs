@@ -92,6 +92,16 @@ test("bare list rows (no grid) are entries; a list wrapping paragraphs is descen
   const { entries } = parseRegime(html, { regime: "2099R0002" })
   assert.deepEqual(entries.map((e) => e.names[0]), ["Nashwan ABD", "Second PERSON", "Third PERSON"])
   assert.deepEqual(entries[0].names, ["Nashwan ABD", "Abu One", "Abu Two"])
+  // Unnumbered entries are keyed by their primary name, not by position: re-numbering between consolidations must not move them.
+  assert.deepEqual(entries.map((e) => e.no), ["n:nashwan-abd", "n:second-person", "1"])
+  const reordered = html.replace(/<div class="list">Nashwan[^]*?<\/div>\n/, "")
+  assert.equal(parseRegime(reordered, { regime: "2099R0002" }).entries[0].no, "n:second-person")
+})
+
+test("name ids: repeat in one annex gets #2, diacritics and case fold, non-Latin kept", async () => {
+  const { nameId } = await import("../parse.mjs")
+  const seen = new Map()
+  assert.deepEqual(["José  O'Neil", "JOSE O NEIL", "عصام"].map((n) => nameId(n, seen)), ["n:jose-o-neil", "n:jose-o-neil#2", "n:عصام"])
 })
 
 test("good-quality aliases and formerly-known-as split off the name", () => {
