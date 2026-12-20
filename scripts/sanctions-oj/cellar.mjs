@@ -9,7 +9,26 @@ async function pace() {
   last = Date.now()
 }
 
-export async function sparql(query) {
+// Cellar answers slowly or drops a connection now and then (the first scheduled run, 20-12-2026, died on one 90 s timeout).
+// Three tries with a growing wait; a 4xx (our request is wrong) is never retried.
+export async function withRetry(label, fn, waits = [5_000, 20_000]) {
+  for (let i = 0; ; i++) {
+    try {
+      return await fn()
+    } catch (e) {
+      if (i >= waits.length || e?.permanent) throw e
+      console.error(`${label}: ${e?.name ?? "Error"} ${e?.message ?? e}; retry ${i + 1} in ${waits[i] / 1000}s`)
+      await new Promise((r) => setTimeout(r, waits[i]))
+    }
+  }
+}
+export const permanent = (msg) => Object.assign(new Error(msg), { permanent: true })
+const retryable = (status) => status === 429 || status >= 500
+
+export const sparql = (query) => withRetry("cellar sparql", () => sparqlOnce(query))
+export const fetchXhtml = (celex) => withRetry(`cellar ${celex}`, () => fetchXhtmlOnce(celex))
+
+async function sparqlOnce(query) {
   await pace()
   const res = await fetch(SPARQL, {
     method: "POST",
@@ -17,13 +36,13 @@ export async function sparql(query) {
     body: new URLSearchParams({ query }),
     signal: AbortSignal.timeout(90_000),
   })
-  if (!res.ok) throw new Error(`cellar sparql ${res.status}`)
+  if (!res.ok) throw retryable(res.status) ? new Error(`cellar sparql ${res.status}`) : permanent(`cellar sparql ${res.status}`)
   const j = await res.json()
   return j.results.bindings.map((b) => Object.fromEntries(Object.entries(b).map(([k, v]) => [k, v.value])))
 }
 
 /** Fetch the XHTML of a CELEX document (English). Returns null when the format does not exist. */
-export async function fetchXhtml(celex) {
+async function fetchXhtmlOnce(celex) {
   await pace()
   const res = await fetch(`https://publications.europa.eu/resource/celex/${celex}`, {
     headers: { "user-agent": UA, accept: "application/xhtml+xml", "accept-language": "eng" },
@@ -31,7 +50,7 @@ export async function fetchXhtml(celex) {
     signal: AbortSignal.timeout(120_000),
   })
   if (res.status === 404 || res.status === 406) return null
-  if (!res.ok) throw new Error(`cellar ${celex} ${res.status}`)
+  if (!res.ok) throw retryable(res.status) ? new Error(`cellar ${celex} ${res.status}`) : permanent(`cellar ${celex} ${res.status}`)
   return await res.text()
 }
 

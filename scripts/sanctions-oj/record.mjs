@@ -16,7 +16,10 @@ const KEEP = arg("--keep", join(HERE, "../../out/sanctions-oj/keep"))
 const MANIFEST = arg("--manifest", join(HERE, "../../manifest/sanctions-route2-runs.jsonl"))
 const sha = (b) => createHash("sha256").update(b).digest("hex")
 
-const reportBytes = await readFile(join(BUILD, "report.json"))
+// A build that crashed before it wrote report.json (Cellar timeout, 20-12-2026) is still a run: record it red, never die here.
+const reportBytes =
+  (await readFile(join(BUILD, "report.json")).catch(() => null)) ??
+  Buffer.from(JSON.stringify({ problems: ["build wrote no report.json (crashed or timed out; see journalctl --user -u dekimu-provenance)"], entryCount: 0, rows: 0, unparsedActs: [] }))
 const report = JSON.parse(reportBytes)
 const snapBytes = await readFile(join(BUILD, "snapshot.json")).catch(() => null)
 // A refused build writes report.json but no snapshot.json; a stale snapshot from an earlier run must not count as this run's.

@@ -32,3 +32,15 @@ test("record: green run keeps bytes, red run does not break the streak count, sh
   assert.ok(existsSync(join(d, "keep", "snapshot.json")))
   assert.equal(readFileSync(join(d, "keep", "snapshot.json"), "utf8"), s1)
 })
+
+test("record: a build that crashed before writing report.json is recorded red, not a crash", () => {
+  const d = mkdtempSync(join(tmpdir(), "rec-"))
+  const build = join(d, "build")
+  mkdirSync(build, { recursive: true }) // empty: no report.json, no snapshot.json
+  const out = JSON.parse(execFileSync("node", [REC, "--build", build, "--keep", join(d, "keep"), "--manifest", join(d, "m.jsonl")], { encoding: "utf8" }))
+  assert.deepEqual(out, { ok: false, changed: false, greenStreak: 0 })
+  const row = readFileSync(join(d, "m.jsonl"), "utf8").trim().split("\n").map(JSON.parse)[0]
+  assert.equal(row.ok, false)
+  assert.match(row.sha256, /^[0-9a-f]{64}$/)
+  assert.match(row.problems[0], /no report\.json/)
+})
