@@ -34,7 +34,7 @@ async function sparqlOnce(query) {
     method: "POST",
     headers: { "user-agent": UA, accept: "application/sparql-results+json", "content-type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({ query }),
-    signal: AbortSignal.timeout(90_000),
+    signal: AbortSignal.timeout(300_000), // measured 21-12-2026 from minipc-1: the acts query takes 77-152 s whatever the date range
   })
   if (!res.ok) throw retryable(res.status) ? new Error(`cellar sparql ${res.status}`) : permanent(`cellar sparql ${res.status}`)
   const j = await res.json()
