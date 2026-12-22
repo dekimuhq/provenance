@@ -131,3 +131,28 @@ export function expandNames(names, { person = false, derived = null } = {}) {
   }
   return [...out]
 }
+
+// A "name" that is not a name: a stopword, title, enumerator, legal form or single character the parser took for an alias
+// ("a.k.a.", "born", "alt", "initials", "III (third)", "Dr", "Ltd", "OOO", "AO", "C"). The apps' matcher would refuse a buyer called
+// exactly that. Short real acronyms (NPA, LJ, IIB) and Cyrillic acronyms stay; so does any name with one non-stopword token.
+const LOOKALIKE = { а: "a", с: "c", е: "e", о: "o", р: "p", х: "x", у: "y", і: "i", к: "k", м: "m", т: "t", в: "b", н: "h" }
+const JUNK_TOKENS = new Set(
+  ("and or the of for a an to in by aka alt dr mr mrs ms sr jr ii iii iv third second first initials initial born nee name names alias " +
+    "also known as formerly fka nka ltd llc jsc ooo oao zao ao pao pjsc ojsc cjsc co inc sa ag gmbh sl srl bv nv oy ab plc llp lp sas sarl kg ohg slu ltda пao зao").split(" "),
+)
+export function isJunkName(name) {
+  const toks = name
+    .replace(/\p{Cf}/gu, "")
+    .normalize("NFKD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/\./g, "") // a.k.a. -> aka, like the matcher
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim()
+    .split(" ")
+    .filter(Boolean)
+    .map((t) => [...t].map((c) => LOOKALIKE[c] ?? c).join(""))
+  if (!toks.length) return true
+  if (toks.join("").length === 1) return true
+  return toks.every((t) => JUNK_TOKENS.has(t))
+}
