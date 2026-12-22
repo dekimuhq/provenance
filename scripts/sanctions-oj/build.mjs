@@ -14,7 +14,7 @@ import { actMeta, actsSince, fetchXhtml, sparql } from "./cellar.mjs"
 import { parseAct } from "./act.mjs"
 import { applyAct, entriesOf, keyOf, stateFrom } from "./layer.mjs"
 import { parseRegime } from "./parse.mjs"
-import { expandNames } from "./variants.mjs"
+import { expandNames, isJunkName } from "./variants.mjs"
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const arg = (n, d) => (process.argv.includes(n) ? process.argv[process.argv.indexOf(n) + 1] : d)
@@ -47,6 +47,7 @@ const refOf = (id) => (id.slice(0, 4) >= "2015" ? `${id.slice(0, 4)}/${+id.slice
 await Promise.all(["report.json", "snapshot.json", "lineage.jsonl", "deletions.jsonl"].map((f) => rm(join(OUT, f), { force: true })))
 
 const problems = [] // guard failures (build refused)
+const droppedJunk = [] // parsed "names" that are stopwords, legal forms or one character (variants.mjs isJunkName); listed in report.json
 const warnings = []
 
 // 1. Base consolidations.
@@ -237,7 +238,11 @@ for (const [id, { entries, base: b }] of Object.entries(result)) {
     if (absent.length) problems.push(`${eid}: lineage missing ${absent.join(",")}`)
     lineageRows.push(lin)
     const derived = new Map()
-    for (const name of expandNames(e.names, { person: e.section === "P", derived })) rows.push({ id: eid, name })
+    // An entry whose only names are non-names (OJ-redacted "██████") keeps them: it still has lineage and the name never matches anything.
+    const all = expandNames(e.names, { person: e.section === "P", derived })
+    const real = all.filter((n) => !isJunkName(n))
+    for (const name of real.length ? real : all) rows.push({ id: eid, name })
+    if (real.length) for (const name of all) if (isJunkName(name)) droppedJunk.push({ id: eid, name })
     for (const [name, parent] of derived) derivedRows.push({ id: eid, name, tag: "derived-split", parent, regime: id, annex: e.annex, entry: e.no, sourceAct: lin.sourceAct })
   }
 }
@@ -283,6 +288,7 @@ const report = {
   missingActs,
   pendingDeletes, // deletions published but not yet in force on the build date: still screened
   warnings,
+  droppedJunk,
   supplements: supplements.map((x) => ({ ...x, flag: "fsf-attested" })),
   problems,
 }

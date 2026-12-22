@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import test from "node:test"
-import { expandNames } from "../variants.mjs"
+import { expandNames, isJunkName } from "../variants.mjs"
 
 test("derived: only pieces split out of an alias list are tagged, with the listed name as parent", () => {
   const derived = new Map()
@@ -28,4 +28,12 @@ test("derived: a piece that is also a listed name is not tagged", () => {
 
 test("no derived map: same output as before", () => {
   assert.deepEqual(expandNames(["HESA, HESA Trade Center, HTC"]), expandNames(["HESA, HESA Trade Center, HTC"], { derived: new Map() }))
+})
+
+test("isJunkName: stopwords, legal forms (any script lookalike), enumerators and single characters are not names", () => {
+  for (const j of ["a.k.a.", "born", "alt", "initials", "third", "III (third)", "Dr", "Ltd", "OOO", "ООО", "OАО", "ПAО", "AO", "and", "or", "C", "c", "", "-"]) assert.ok(isJunkName(j), j)
+})
+
+test("isJunkName: real short names and acronyms stay", () => {
+  for (const k of ["NPA", "IIB", "LJ", "JuA", "AAC", "HTX", "ADF", "ЛИ", "ЛНР", "ZAO IA", "Q7x", "А7", "E. S. Co", "香港", "Ali", "OOO Gazprom", "Dr Husam SUKKAR"]) assert.ok(!isJunkName(k), k)
 })
