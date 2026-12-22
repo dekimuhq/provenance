@@ -101,8 +101,11 @@ export function applyAct(state, act, meta) {
           const kept = new Set(op.entry.names.map(norm))
           const lost = cur[0].names.filter((n) => !kept.has(norm(n)))
           // A name the act still prints but the reader did not return is a parser loss, never a retirement: screening must not shrink silently.
+          // Names the reader builds (alias lists inside a name, "1: ABU 2: ZAYD") are not printed word for word: a name whose words all appear counts as printed.
           const printed = norm(op.text ?? "")
-          const dropped = lost.filter((n) => printed.includes(norm(n)))
+          const words = new Set(printed.split(/[^\p{L}\p{N}]+/u).filter(Boolean))
+          const mentioned = (n) => printed.includes(norm(n)) || norm(n).split(/[^\p{L}\p{N}]+/u).filter(Boolean).every((w) => words.has(w))
+          const dropped = lost.filter(mentioned)
           if (lost.length === cur[0].names.length) conflicts.push(`replaceNamed ${k}: replacement shares no name with "${op.oldName}"`)
           else if (dropped.length) conflicts.push(`replaceNamed ${k}: the act still prints ${dropped.map((n) => `"${n}"`).join(", ")} but the reader lost it`)
           else {

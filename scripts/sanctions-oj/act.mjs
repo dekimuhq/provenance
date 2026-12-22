@@ -114,8 +114,10 @@ export function parseAct(html, { celex }) {
   // the old entry is matched by its primary name, the new one replaces it whole. A pair is only taken when all three parts are read.
   let lastQuoted = null // the last quoted entry text seen under an open instruction, until "is replaced by the following" claims it
   let replaceOld = null // that old entry, once "is replaced by the following:" was read; the next quoted entry is its replacement
+  let pairInstr = false // an "identifying data … is amended as follows" instruction was read: it must end in at least one read pair
+  const closed = (t) => /[’']\s*;?\s*$/.test(t.trim()) // a quoted entry ends with its closing quote inside the same paragraph
   // The qualifiers 881/2002 amendments hang on aliases ("(a) X, born 5.2.1969 in Tripoli, Libya, (b) Y", "Z (formerly listed as)") are not part of a name.
-  const tidy = (t) => t.replace(/\s*\(formerly listed as\)/gi, "").replace(/,?\s+born\s+[\d.]+\s+in\s+[^;()]*?(?=,\s*\([a-z]\)|;|\)|$)/gi, "")
+  const tidy = (t) => t.replace(/\s*\(formerly listed as\)/gi, "").replace(/,?\s+born\s+[\d.]+\s+in\s+[^;()]*?(?=,\s*\(?[a-z]\)|;|\)|\.\s|$)/gi, "")
   const unquote = (t) => t.replace(/^(?:\(\d{1,4}\))?\s*[‘']\s*/, "").replace(/[’']\s*;?\s*$/, "").trim()
   let narr = [] // numbered entries quoted in the instruction text itself ("‘45. NAME (alias: ...) DOB: ...’"), no table
   const headingOf = (t) => t.match(/(?:under (?:the )?heading|in (?:the )?section|under section|to section)[^‘’]{0,12}‘([^’]+)’/i)?.[1]
@@ -165,29 +167,38 @@ export function parseAct(html, { celex }) {
   for (const x of stream.slice(at + 1)) {
     if (x.k === "text") {
       if (/^(ELI|ISSN)\b/.test(x.text)) continue
-      if (/\b(?:added|inserted|replaced|deleted|removed|amended)\b/i.test(x.text)) unconsumed = true
+      const prior = unconsumed
+      // "The identifying data for the following entries … is amended as follows:" is consumed by the pairs below, which are checked one by one (a pair that is not fully read goes to `unsupported` at once).
+      const isPairInstr = x.text.length >= 40 && /^(?:\(\d+\)\s)?The identifying data for the following entr(?:y|ies)\b.*\b(?:is|are) amended as follows:?\s*$/i.test(x.text.trim())
+      if (isPairInstr) pairInstr = true
+      else if (/\b(?:added|inserted|replaced|deleted|removed|amended)\b/i.test(x.text)) unconsumed = true
       const quotedEntry = main && /^(?:[‘']\s*\d{1,4}\.|(?:\(\d{1,4}\))?\s*[‘'])\s*\p{Lu}/u.test(x.text) // an entry quoted under an open instruction: its reasons may say "removed" or "replaced", "Annex X" or "Regulation (EU) …"
       if (replaceOld) {
-        // The replacement must be the very next quoted entry; anything else leaves the old entry unmatched and the act held back.
-        const pending = replaceOld
+        // The replacement must be the very next quoted paragraph and close its own quote; anything else is unsupported, never skipped.
+        const { old: pending, prior: before } = replaceOld
         replaceOld = null
-        if (quotedEntry) {
-          const regime = regimeRef ? regimeIdFromRef(regimeRef) : targets[0]
-          const oldName = splitHead(unquote(pending)).name
-          if (regime && annex && oldName) {
-            const text = tidy(unquote(x.text))
-            const entry = textEntry({ regime, annex, no: "", text, section: sectionOf(headingOf(main) ?? "") })
-            ops.push({ op: "replaceNamed", regime, annex, section: sectionOf(headingOf(main) ?? ""), oldName, entry, text })
-            if (!unsupported.length) unconsumed = false
-          }
-          continue
-        }
-      } else if (quotedEntry && !/^is replaced by the following/i.test(x.text)) lastQuoted = x.text
-      if (!replaceOld && lastQuoted && /^is replaced by the following:?$/i.test(x.text.trim())) {
-        replaceOld = lastQuoted
-        lastQuoted = null
+        const regime = regimeRef ? regimeIdFromRef(regimeRef) : targets[0]
+        const oldName = quotedEntry && closed(x.text) ? splitHead(unquote(pending)).name : ""
+        if (quotedEntry && closed(x.text) && regime && annex && oldName) {
+          const section = sectionOf(headingOf(main) ?? "")
+          const raw = unquote(x.text)
+          ops.push({ op: "replaceNamed", regime, annex, section, oldName, entry: textEntry({ regime, annex, no: "", text: tidy(raw), section }), text: raw })
+          unconsumed = before // the pair leaves the flag exactly as it was before its old entry: it never clears an earlier unread instruction
+        } else unsupported.push({ reason: "replacement entry not read after 'is replaced by the following'", annex, text: pending.slice(0, 200) })
         continue
       }
+      if (quotedEntry && !/^is replaced by the following/i.test(x.text)) lastQuoted = { text: x.text, prior }
+      if (lastQuoted && /^is replaced by the following:?$/i.test(x.text.trim())) {
+        const { text: old, prior: before } = lastQuoted
+        lastQuoted = null
+        // The old entry was also taken as a quoted deletion or a numbered entry when the instruction in force deletes or numbers: refuse rather than delete a replaced person.
+        if (/\b(?:deleted|removed|added|inserted)\b/i.test(main) || narr.length || deleteNamed.length || !closed(old)) unsupported.push({ reason: "pair under an instruction that also deletes/adds, or old entry not closed", annex, text: old.slice(0, 200) })
+        else replaceOld = { old, prior: before }
+        if (!replaceOld) unconsumed = true
+        else unconsumed = before
+        continue
+      }
+      if (!quotedEntry && /^is replaced by the following/i.test(x.text.trim())) unsupported.push({ reason: "'is replaced by the following' without a quoted old entry", annex, text: x.text.slice(0, 200) })
       const r = quotedEntry ? null : x.text.match(/Regulation \((?:EU|EC)\)(?: No)? \d+\/\d+/)
       if (r) regimeRef = r[0]
       const a = quotedEntry ? null : x.text.match(/\bAnnex(?:es)? ([IVXLC]+[a-z]?)\b/)
@@ -197,7 +208,7 @@ export function parseAct(html, { celex }) {
         flushNarr()
         settleDel()
         if (/\b(?:is|are|be)\s+(?:deleted|removed)\b/i.test(x.text)) pendingDel = x.text
-        main = /amended as follows/i.test(x.text) && main ? main : x.text
+        main = /amended as follows/i.test(x.text) && main && !isPairInstr ? main : x.text
         heads = []
         lastQuoted = null
         if (/[‘']\s*\d{1,4}\.\s+\p{Lu}/u.test(x.text)) addNarr(x.text)
@@ -240,6 +251,8 @@ export function parseAct(html, { celex }) {
   flushDelete()
   flushNarr()
   settleDel()
+  if (replaceOld) unsupported.push({ reason: "'is replaced by the following' at the end of the act, no replacement entry", annex, text: replaceOld.old.slice(0, 200) })
+  if (pairInstr && !ops.some((o) => o.op === "replaceNamed")) unsupported.push({ reason: "identifying-data amendment without a readable replaced entry", annex, text: main.slice(0, 300) })
   if (unconsumed) unsupported.push({ reason: "instruction text without a data table or readable deletion", annex, text: main.slice(0, 300) })
   // Text-only deletions: "entries 4 and 5 are deleted" / quoted "‘125. NAME’" blocks.
   if (!ops.some((o) => o.op === "delete") && !unsupported.length) {

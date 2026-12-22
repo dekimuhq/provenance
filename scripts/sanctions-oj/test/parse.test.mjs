@@ -337,7 +337,7 @@ test("replace by quoted entry text: a half-read pair, a missing, ambiguous or un
   // old entry without its replacement: held back
   const half = parseAct(replaceAct([["Mohamed Lakhal. Date of birth: 1.1.1970.", "x"]]).replace(/<p>‘x’<\/p>/, ""), { celex: "32026R0008" })
   assert.equal(half.ops.length, 0)
-  assert.equal(half.unsupported.length, 1)
+  assert.ok(half.unsupported.length >= 1)
   const op = { op: "replaceNamed", regime: "R", annex: "I", section: "P", oldName: "Ali HASSAN", entry: { regime: "R", annex: "I", no: "", section: "P", names: ["Ali HASSAN", "Ali H"] } }
   const e = (no, names) => ({ regime: "R", annex: "I", section: "P", no, names, table: 0 })
   assert.equal(applyAct(stateFrom([]), { celex: "C", newer: true, ops: [op] }, null).conflicts.length, 1) // not there, newer act
@@ -369,4 +369,37 @@ test("replace by quoted entry text: 'born … in …' and '(formerly listed as)'
   assert.equal(r.conflicts.length, 1)
   assert.match(r.conflicts[0], /still prints/)
   assert.equal(entriesOf(bad)[0].names.length, 4) // state untouched
+})
+
+test("replace by quoted entry text: nothing a pair did not read is cleared by a later good pair, and a replaced person is never also deleted", () => {
+  const good = ["Radi El Ayashi. Date of birth: 2.1.1972.", "Radi El Ayashi (low quality alias: Mera'i). Date of birth: 2.1.1972."]
+  // a half-read pair (no replacement entry) followed by a good pair: the good pair must not cancel it
+  const halfThenGood = replaceAct([["Mohamed Lakhal. Date of birth: 1.1.1970.", "x"], good]).replace("<p>‘x’</p>", "")
+  assert.ok(parseAct(halfThenGood, { celex: "32026R0008" }).unsupported.length >= 1)
+  // replacement that does not close its quote in its own paragraph
+  const open = replaceAct([["Mohamed Lakhal. Date of birth: 1.1.1970.", "Mohamed Lakhal (low quality alias: Abu Obeida)."]]).replace("Abu Obeida).’</p>", "Abu Obeida).</p>")
+  assert.ok(parseAct(open, { celex: "32026R0008" }).unsupported.length >= 1)
+  // an unread "added" instruction in the same act stays unread after a good pair
+  const addThenPair = replaceAct([good]).replace('<p class="oj-normal">The identifying', '<p class="oj-normal">The following entry is added under the heading ‘Natural persons’ in Annex I to Regulation (EC) No 881/2002:</p><p>‘New PERSON (alias Nick). Date of birth: 1.1.1980.’</p><p class="oj-normal">The identifying')
+  const a = parseAct(addThenPair, { celex: "32026R0008" })
+  assert.ok(a.unsupported.length >= 1 || a.ops.some((o) => o.op === "add"), "the added person is either read or the act is held back")
+  // deletion list, then a pair: the replaced person is not in the deletions
+  const delThenPair = replaceAct([good]).replace('<p class="oj-normal">The identifying', '<p class="oj-normal">The following entries under the heading ‘Natural persons’ in Annex I to Regulation (EC) No 881/2002 are deleted:</p><p>‘Gone PERSON. Date of birth: 1.1.1960.’</p><p class="oj-normal">The identifying')
+  const d = parseAct(delThenPair, { celex: "32026R0008" })
+  assert.deepEqual(d.unsupported, [])
+  assert.deepEqual(d.ops.filter((o) => o.op === "deleteNamed").flatMap((o) => o.names), ["Gone PERSON"])
+  assert.equal(d.ops.filter((o) => o.op === "replaceNamed").length, 1)
+})
+
+test("replaceNamed guard: the text before tidy is what counts, and names the reader builds count as printed", () => {
+  const e = (no, names) => ({ regime: "2002R0881", annex: "I", section: "", no, names, table: 0 })
+  const op = (names, text) => ({ op: "replaceNamed", regime: "2002R0881", annex: "I", section: "P", oldName: "Munir ADANOV", entry: { regime: "2002R0881", annex: "I", no: "", section: "P", names }, text })
+  // alias list inside the name: "Mounir ADANOV" is never printed word for word
+  const s1 = stateFrom([e("n:m", ["Munir ADANOV", "Mounir ADANOV"])])
+  assert.equal(applyAct(s1, { celex: "C", newer: true, ops: [op(["Munir ADANOV"], "Munir (a.k.a. Mounir) ADANOV. Date of birth: 1.1.1970.")] }, null).conflicts.length, 1)
+  // a name truly retired (words nowhere in the new text) is allowed and explained
+  const s2 = stateFrom([e("n:m", ["Munir ADANOV", "Old Alias"])])
+  const r2 = applyAct(s2, { celex: "C", newer: true, ops: [op(["Munir ADANOV"], "Munir ADANOV. Date of birth: 1.1.1970.")] }, null)
+  assert.deepEqual(r2.conflicts, [])
+  assert.deepEqual(r2.removed, [{ key: "2002R0881|I|-|n:m", names: ["Old Alias"] }])
 })
