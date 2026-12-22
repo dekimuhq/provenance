@@ -307,3 +307,66 @@ test("a person annex printed as one paragraph (881/2002 Annex IA) is read, and a
   const none = `<html><body><div id="anx_II"><p class="title-annex-1">ANNEX II</p><p class="title-gr-seq-level-1">List of natural and legal persons</p><p class="norm">Some text without entries.</p></div></body></html>`
   assert.deepEqual(parseRegime(none, { regime: "2002R0881" }).known.failed.map((f) => f.id), ["II"])
 })
+
+const replaceAct = (pairs, instr = "The identifying data for the following entries under the heading ‘Natural persons’ in Annex I to Regulation (EC) No 881/2002 is amended as follows:") =>
+  `<html><body><p class="oj-doc-ti">COMMISSION IMPLEMENTING REGULATION (EU) 2026/8</p><p class="oj-doc-ti">amending Regulation (EC) No 881/2002</p><p>21.12.2026</p>
+<div id="anx_1"><p class="oj-doc-ti">ANNEX</p><p class="oj-normal">${instr}</p>${pairs
+    .map(([old, nw], i) => `<table><tr><td><p>(${i + 1})</p></td><td><p>‘${old}’</p><p>is replaced by the following:</p><p>‘${nw}’</p></td></tr></table>`)
+    .join("")}</div></body></html>`
+
+test("replace by quoted entry text (881/2002 identifying data): old entry matched by primary name, new one takes its slot", () => {
+  const html = replaceAct([
+    ["Mohamed Lakhal (alias (a) Lased Ben Heni, (b) Mohamed Abu Abda). Date of birth: 5.2.1970. Nationality: Tunisian.", "Mohamed Lakhal (original script: محمد لكحل) (good quality alias: Lased Ben Heni; low quality alias: Mohamed Abu Abda). Date of birth: 5.2.1970. Nationality: Tunisian. Address: Tunisia."],
+    ["Radi El Ayashi, (alias Mera'i). Date of birth: 2.1.1972.", "Radi El Ayashi (original script: راضي) (low quality alias: Mera'i). Date of birth: 2.1.1972. Address: Egypt."],
+  ])
+  const a = parseAct(html, { celex: "32026R0008" })
+  assert.deepEqual(a.unsupported, [])
+  assert.deepEqual(a.ops.map((o) => [o.op, o.oldName]), [["replaceNamed", "Mohamed Lakhal"], ["replaceNamed", "Radi El Ayashi"]])
+  assert.equal(a.ops[0].section, "P")
+  const e = (no, names) => ({ regime: "2002R0881", annex: "I", section: "P", no, names, table: 0 })
+  const state = stateFrom([e("n:mohamed-lakhal", ["Mohamed Lakhal", "Lased Ben Heni", "Mohamed Abu Abda"]), e("n:radi", ["Radi El Ayashi", "Mera'i"]), e("n:other", ["Other Person"])])
+  const res = applyAct(state, { ...a, newer: true }, null)
+  assert.deepEqual(res.conflicts, [])
+  assert.equal(res.replaced, 2)
+  const got = Object.fromEntries(entriesOf(state).map((x) => [x.no, x.names]))
+  assert.ok(got["n:mohamed-lakhal"].includes("Mohamed Abu Abda"), "an alias that moves to low quality is still screened")
+  assert.deepEqual(got["n:other"], ["Other Person"])
+})
+
+test("replace by quoted entry text: a half-read pair, a missing, ambiguous or unrelated old entry never applies silently", () => {
+  // old entry without its replacement: held back
+  const half = parseAct(replaceAct([["Mohamed Lakhal. Date of birth: 1.1.1970.", "x"]]).replace(/<p>‘x’<\/p>/, ""), { celex: "32026R0008" })
+  assert.equal(half.ops.length, 0)
+  assert.equal(half.unsupported.length, 1)
+  const op = { op: "replaceNamed", regime: "R", annex: "I", section: "P", oldName: "Ali HASSAN", entry: { regime: "R", annex: "I", no: "", section: "P", names: ["Ali HASSAN", "Ali H"] } }
+  const e = (no, names) => ({ regime: "R", annex: "I", section: "P", no, names, table: 0 })
+  assert.equal(applyAct(stateFrom([]), { celex: "C", newer: true, ops: [op] }, null).conflicts.length, 1) // not there, newer act
+  assert.equal(applyAct(stateFrom([]), { celex: "C", newer: false, ops: [op] }, null).already, 1) // not there, older act: consolidation has it
+  assert.equal(applyAct(stateFrom([e("1", ["Ali HASSAN"]), e("2", ["Ali HASSAN"])]), { celex: "C", newer: true, ops: [op] }, null).conflicts.length, 1) // two matches
+  // the replacement shares no name with the old entry: that is a different person, not a data change
+  const other = { ...op, entry: { ...op.entry, names: ["Someone ELSE"] } }
+  assert.equal(applyAct(stateFrom([e("1", ["Ali HASSAN"])]), { celex: "C", newer: true, ops: [other] }, null).conflicts.length, 1)
+  // an alias matching another person's primary name does not select that person
+  const s = stateFrom([e("1", ["Omar FARUK", "Ali HASSAN"])])
+  assert.equal(applyAct(s, { celex: "C", newer: true, ops: [op] }, null).conflicts.length, 1)
+})
+
+test("replace by quoted entry text: 'born … in …' and '(formerly listed as)' qualifiers are not names; a name the act prints but the reader loses holds the act back", () => {
+  const html = replaceAct([
+    ["Mohamed Lakhal (alias (a) Lased Ben Heni, (b) Mohamed Aouani, (c) Abu Obeida). Date of birth: 5.2.1970.",
+     "Mohamed Lakhal (good quality alias: (a) Lased Ben Heni, born 5.2.1969 in Tripoli, Libya, (b) Mohamed Aouani, born 5.2.1970 in Tunis, Tunisia (formerly listed as); low quality alias: (a) Abu Obeida). Date of birth: 5.2.1970."],
+  ])
+  const a = parseAct(html, { celex: "32026R0008" })
+  assert.deepEqual(a.ops[0].entry.names.sort(), ["Abu Obeida", "Lased Ben Heni", "Mohamed Aouani", "Mohamed Lakhal"])
+  const e = (no, names) => ({ regime: "2002R0881", annex: "I", section: "", no, names, table: 0 })
+  const s = stateFrom([e("n:m", ["Mohamed Lakhal", "Lased Ben Heni", "Mohamed Aouani", "Abu Obeida"])])
+  const ok = applyAct(s, { ...a, newer: true }, null)
+  assert.deepEqual(ok.conflicts, []) // no section in the base entry: the act's heading still matches
+  // the reader returns fewer names than the text prints: refused
+  const bad = stateFrom([e("n:m", ["Mohamed Lakhal", "Lased Ben Heni", "Mohamed Aouani", "Abu Obeida"])])
+  const op = { ...a.ops[0], entry: { ...a.ops[0].entry, names: ["Mohamed Lakhal", "Lased Ben Heni"] } }
+  const r = applyAct(bad, { ...a, ops: [op], newer: true }, null)
+  assert.equal(r.conflicts.length, 1)
+  assert.match(r.conflicts[0], /still prints/)
+  assert.equal(entriesOf(bad)[0].names.length, 4) // state untouched
+})

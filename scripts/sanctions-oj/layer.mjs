@@ -79,6 +79,42 @@ export function applyAct(state, act, meta) {
       }
       continue
     }
+    if (op.op === "replaceNamed") {
+      // "‘OLD entry’ is replaced by the following: ‘NEW entry’", no entry number: the old entry is matched by its primary name
+      // within the annex (and section). The new entry takes the old one's slot, so nothing but that entry changes. The act is
+      // refused when the old entry is not there exactly once, or when the new one drops the old primary name AND every old alias
+      // would leave the list (a rename keeps the old name as an alias; a replacement that loses all of them is not a data change).
+      const prefix = `${op.regime}|${op.annex}|`
+      // 881/2002 prints one list with no sections: an entry without a section matches whatever heading the act names.
+      const hits = [...staged.entries()].filter(([k, v]) => k.startsWith(prefix) && (!op.section || !v[0].section || v[0].section === op.section) && v.some((x) => norm(x.names[0] ?? "") === norm(op.oldName)))
+      const done = [...staged.entries()].filter(([k, v]) => k.startsWith(prefix) && v.length === 1 && v[0].lineage?.celex === act.celex && norm(v[0].names[0] ?? "") === norm(op.entry.names[0] ?? ""))
+      if (hits.length > 1) conflicts.push(`replaceNamed ${prefix}: "${op.oldName}" matches ${hits.length} entries`)
+      else if (!hits.length) {
+        // Older than the consolidation: it already carries the new text. Newer: the old entry must be there.
+        if (act.newer && !done.length) conflicts.push(`replaceNamed ${prefix}: "${op.oldName}" not found`)
+        else stats.already++
+      } else {
+        const [k, cur] = hits[0]
+        if (cur.length > 1) conflicts.push(`replaceNamed ${k}: ambiguous across tables`)
+        else if (!op.entry.names.length) conflicts.push(`replaceNamed ${k}: replacement has no names`)
+        else {
+          const kept = new Set(op.entry.names.map(norm))
+          const lost = cur[0].names.filter((n) => !kept.has(norm(n)))
+          // A name the act still prints but the reader did not return is a parser loss, never a retirement: screening must not shrink silently.
+          const printed = norm(op.text ?? "")
+          const dropped = lost.filter((n) => printed.includes(norm(n)))
+          if (lost.length === cur[0].names.length) conflicts.push(`replaceNamed ${k}: replacement shares no name with "${op.oldName}"`)
+          else if (dropped.length) conflicts.push(`replaceNamed ${k}: the act still prints ${dropped.map((n) => `"${n}"`).join(", ")} but the reader lost it`)
+          else {
+            staged.set(k, [{ ...op.entry, no: cur[0].no, section: cur[0].section, table: cur[0].table, lineage }])
+            stats.replaced++
+            // Names the act drops from this entry (an alias retired, a spelling corrected) are explained removals for the FSF comparison.
+            if (lost.length) removed.push({ key: k, names: lost })
+          }
+        }
+      }
+      continue
+    }
     if (op.op === "replaceAll") {
       // The act re-adopts the whole annex: every entry not named again is gone from this act's entry into force.
       const prefix = `${op.regime}|${op.annex}|`

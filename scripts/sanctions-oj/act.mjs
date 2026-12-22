@@ -110,6 +110,13 @@ export function parseAct(html, { celex }) {
   }
   const lastAnnex = () => annex
   let unconsumed = false // an instruction verb was seen that no operation has taken over
+  // "(1) ‘OLD entry’ / is replaced by the following: / ‘NEW entry’" (881/2002 identifying-data amendments, entries unnumbered):
+  // the old entry is matched by its primary name, the new one replaces it whole. A pair is only taken when all three parts are read.
+  let lastQuoted = null // the last quoted entry text seen under an open instruction, until "is replaced by the following" claims it
+  let replaceOld = null // that old entry, once "is replaced by the following:" was read; the next quoted entry is its replacement
+  // The qualifiers 881/2002 amendments hang on aliases ("(a) X, born 5.2.1969 in Tripoli, Libya, (b) Y", "Z (formerly listed as)") are not part of a name.
+  const tidy = (t) => t.replace(/\s*\(formerly listed as\)/gi, "").replace(/,?\s+born\s+[\d.]+\s+in\s+[^;()]*?(?=,\s*\([a-z]\)|;|\)|$)/gi, "")
+  const unquote = (t) => t.replace(/^(?:\(\d{1,4}\))?\s*[‘']\s*/, "").replace(/[’']\s*;?\s*$/, "").trim()
   let narr = [] // numbered entries quoted in the instruction text itself ("‘45. NAME (alias: ...) DOB: ...’"), no table
   const headingOf = (t) => t.match(/(?:under (?:the )?heading|in (?:the )?section|under section|to section)[^‘’]{0,12}‘([^’]+)’/i)?.[1]
   const addNarr = (t) => {
@@ -160,6 +167,27 @@ export function parseAct(html, { celex }) {
       if (/^(ELI|ISSN)\b/.test(x.text)) continue
       if (/\b(?:added|inserted|replaced|deleted|removed|amended)\b/i.test(x.text)) unconsumed = true
       const quotedEntry = main && /^(?:[‘']\s*\d{1,4}\.|(?:\(\d{1,4}\))?\s*[‘'])\s*\p{Lu}/u.test(x.text) // an entry quoted under an open instruction: its reasons may say "removed" or "replaced", "Annex X" or "Regulation (EU) …"
+      if (replaceOld) {
+        // The replacement must be the very next quoted entry; anything else leaves the old entry unmatched and the act held back.
+        const pending = replaceOld
+        replaceOld = null
+        if (quotedEntry) {
+          const regime = regimeRef ? regimeIdFromRef(regimeRef) : targets[0]
+          const oldName = splitHead(unquote(pending)).name
+          if (regime && annex && oldName) {
+            const text = tidy(unquote(x.text))
+            const entry = textEntry({ regime, annex, no: "", text, section: sectionOf(headingOf(main) ?? "") })
+            ops.push({ op: "replaceNamed", regime, annex, section: sectionOf(headingOf(main) ?? ""), oldName, entry, text })
+            if (!unsupported.length) unconsumed = false
+          }
+          continue
+        }
+      } else if (quotedEntry && !/^is replaced by the following/i.test(x.text)) lastQuoted = x.text
+      if (!replaceOld && lastQuoted && /^is replaced by the following:?$/i.test(x.text.trim())) {
+        replaceOld = lastQuoted
+        lastQuoted = null
+        continue
+      }
       const r = quotedEntry ? null : x.text.match(/Regulation \((?:EU|EC)\)(?: No)? \d+\/\d+/)
       if (r) regimeRef = r[0]
       const a = quotedEntry ? null : x.text.match(/\bAnnex(?:es)? ([IVXLC]+[a-z]?)\b/)
@@ -171,6 +199,7 @@ export function parseAct(html, { celex }) {
         if (/\b(?:is|are|be)\s+(?:deleted|removed)\b/i.test(x.text)) pendingDel = x.text
         main = /amended as follows/i.test(x.text) && main ? main : x.text
         heads = []
+        lastQuoted = null
         if (/[‘']\s*\d{1,4}\.\s+\p{Lu}/u.test(x.text)) addNarr(x.text)
         if (/entr(?:y|ies) (?:number )?[\d, and]+ (?:is|are) (?:deleted|replaced)/i.test(x.text) && /deleted/.test(x.text)) (deleteBlocks.push(x.text), (pendingDel = null))
       } else if (/deleted|removed/i.test(main) && /^(?:\(\d{1,4}\))?\s*[‘']\s*\p{Lu}/u.test(x.text)) {
