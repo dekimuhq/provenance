@@ -337,7 +337,7 @@ test("replace by quoted entry text: a half-read pair, a missing, ambiguous or un
   // old entry without its replacement: held back
   const half = parseAct(replaceAct([["Mohamed Lakhal. Date of birth: 1.1.1970.", "x"]]).replace(/<p>‘x’<\/p>/, ""), { celex: "32026R0008" })
   assert.equal(half.ops.length, 0)
-  assert.ok(half.unsupported.length >= 1)
+  assert.equal(half.unsupported.length, 2) // the unread pair, and the instruction that ended with no pair
   const op = { op: "replaceNamed", regime: "R", annex: "I", section: "P", oldName: "Ali HASSAN", entry: { regime: "R", annex: "I", no: "", section: "P", names: ["Ali HASSAN", "Ali H"] } }
   const e = (no, names) => ({ regime: "R", annex: "I", section: "P", no, names, table: 0 })
   assert.equal(applyAct(stateFrom([]), { celex: "C", newer: true, ops: [op] }, null).conflicts.length, 1) // not there, newer act
