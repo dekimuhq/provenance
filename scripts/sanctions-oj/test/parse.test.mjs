@@ -351,6 +351,22 @@ test("replace by quoted entry text: a half-read pair, a missing, ambiguous or un
   assert.equal(applyAct(s, { celex: "C", newer: true, ops: [op] }, null).conflicts.length, 1)
 })
 
+test("replace by quoted entry text: an act dated before the consolidation never rolls back what a later act changed", () => {
+  // The consolidation carries this act AND a later one that added the alias "Abu ALI". Replaying the older text would drop
+  // that alias as an "explained" removal; it must count as already applied and leave the entry as the consolidation has it.
+  const op = { op: "replaceNamed", regime: "R", annex: "I", section: "P", oldName: "Ali HASSAN", entry: { regime: "R", annex: "I", no: "", section: "P", names: ["Ali HASSAN", "Ali H"] }, text: "Ali HASSAN (alias Ali H)" }
+  const e = (no, names) => ({ regime: "R", annex: "I", section: "P", no, names, table: 0 })
+  const later = ["Ali HASSAN", "Ali H", "Abu ALI"]
+  const older = stateFrom([e("1", later)])
+  const r = applyAct(older, { celex: "C", newer: false, ops: [op] }, null)
+  assert.deepEqual([r.conflicts, r.replaced, r.already], [[], 0, 1])
+  assert.deepEqual(entriesOf(older)[0].names, later)
+  // control: the same act newer than the consolidation does apply (and drops the alias it no longer prints)
+  const newer = stateFrom([e("1", later)])
+  assert.equal(applyAct(newer, { celex: "C", newer: true, ops: [op] }, null).replaced, 1)
+  assert.deepEqual(entriesOf(newer)[0].names, ["Ali HASSAN", "Ali H"])
+})
+
 test("replace by quoted entry text: 'born … in …' and '(formerly listed as)' qualifiers are not names; a name the act prints but the reader loses holds the act back", () => {
   const html = replaceAct([
     ["Mohamed Lakhal (alias (a) Lased Ben Heni, (b) Mohamed Aouani, (c) Abu Obeida). Date of birth: 5.2.1970.",
