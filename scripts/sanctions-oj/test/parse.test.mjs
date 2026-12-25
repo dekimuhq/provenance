@@ -4,7 +4,7 @@ import { parseHtml, text } from "../html.mjs"
 import { explodeName, parseRegime, splitHead } from "../parse.mjs"
 import { parseAct } from "../act.mjs"
 import { expandNames } from "../variants.mjs"
-import { applyAct, entriesOf, stateFrom } from "../layer.mjs"
+import { actNewer, applyAct, entriesOf, stateFrom } from "../layer.mjs"
 
 const cell = (...ps) => `<td>${ps.map((p) => `<p class="tbl-norm">${p}</p>`).join("")}</td>`
 const row = (no, name, info = "DOB: 1.1.1970", date = "1.1.2026") => `<tr>${cell(no)}${cell(...[].concat(name))}${cell(info)}${cell("reason")}${cell(date)}</tr>`
@@ -359,7 +359,7 @@ test("replace by quoted entry text: an act dated before the consolidation never 
   const later = ["Ali HASSAN", "Ali H", "Abu ALI"]
   const older = stateFrom([e("1", later)])
   const r = applyAct(older, { celex: "C", newer: false, ops: [op] }, null)
-  assert.deepEqual([r.conflicts, r.replaced, r.already], [[], 0, 1])
+  assert.deepEqual([r.conflicts, r.replaced, r.already, r.removed], [[], 0, 1, []]) // no wrong "explained removal"
   assert.deepEqual(entriesOf(older)[0].names, later)
   // control: the same act newer than the consolidation does apply (and drops the alias it no longer prints)
   const newer = stateFrom([e("1", later)])
@@ -418,4 +418,15 @@ test("replaceNamed guard: the text before tidy is what counts, and names the rea
   const r2 = applyAct(s2, { celex: "C", newer: true, ops: [op(["Munir ADANOV"], "Munir ADANOV. Date of birth: 1.1.1970.")] }, null)
   assert.deepEqual(r2.conflicts, [])
   assert.deepEqual(r2.removed, [{ key: "2002R0881|I|-|n:m", names: ["Old Alias"] }])
+})
+
+test("actNewer: a consolidation carries what is in force by its date, so entry into force decides over the OJ date", () => {
+  // published on the consolidation date but in force the day after: NOT in it (the old OJ-date rule said it was)
+  assert.equal(actNewer("2099-01-01", "2099-01-02", "2099-01-01"), true)
+  // published earlier, in force by the date: in it
+  assert.equal(actNewer("2098-12-20", "2099-01-01", "2099-01-01"), false)
+  // no known entry into force: the OJ date stands in, as before
+  assert.equal(actNewer("2099-01-01", null, "2099-01-01"), false)
+  assert.equal(actNewer("2099-01-02", undefined, "2099-01-01"), true)
+  assert.equal(actNewer(null, null, "2099-01-01"), true) // undated: treated as newer, fail-closed
 })

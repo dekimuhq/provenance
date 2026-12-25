@@ -17,7 +17,14 @@ function find(map, regime, annex, section, no) {
   return { key: keyOf(regime, annex, section, no), cur: hits.length ? hits.flatMap(([, v]) => v) : undefined }
 }
 
-export const keyOf = (regime, annex, section, no) => `${regime}|${annex}|${section || "-"}|${no}`
+/**
+ * Is an act newer than a consolidation dated `consDate`? A consolidated version carries the amendments IN FORCE by its
+ * date, so a known entry-into-force date decides. Only without one does the OJ date stand in (never a guessed "day after":
+ * that would call every act published on the consolidation date newer and turn its already-applied deletions red).
+ */
+export const actNewer = (ojDate, effective, consDate) => (effective ? effective > consDate : !(ojDate && ojDate <= consDate))
+
+export const keyOf =(regime, annex, section, no) => `${regime}|${annex}|${section || "-"}|${no}`
 
 /** @returns {{map: Map<string, object[]>}} key → entries (more than one = ambiguous across tables) */
 export function stateFrom(entries) {

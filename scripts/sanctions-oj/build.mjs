@@ -12,7 +12,7 @@ import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { actMeta, actsSince, fetchXhtml, sparql } from "./cellar.mjs"
 import { parseAct } from "./act.mjs"
-import { applyAct, entriesOf, keyOf, stateFrom } from "./layer.mjs"
+import { actNewer, applyAct, entriesOf, keyOf, stateFrom } from "./layer.mjs"
 import { parseRegime } from "./parse.mjs"
 import { expandNames, isJunkName } from "./variants.mjs"
 
@@ -165,8 +165,9 @@ for (const [id, b] of Object.entries(base)) {
     }
     if (!ops.length) continue // touches an annex that is not a parsed person list (goods, vessels, ...)
     const cDate = consDate(b.r)
-    const newer = !(a.ojDate && a.ojDate <= cDate)
-    // A full-list act dated before the consolidation is already in it; applying it again would remove what later acts added.
+    // In force by the consolidation date = already in it (see actNewer); an act published by then but in force later is not.
+    const newer = actNewer(a.ojDate, meta[a.celex]?.effective, cDate)
+    // A full-list act already in the consolidation; applying it again would remove what later acts added.
     ops = ops.filter((o) => !(o.op === "replaceAll" && !newer))
     // Its removals are deletions: they wait for entry into force like any other.
     if (eif && eif > TODAY && ops.some((o) => o.op === "replaceAll")) {
@@ -191,7 +192,7 @@ for (const a of acts) if (Object.keys(base).some((id) => a.targets.includes(id) 
 const baseActs = new Set(table.map((r) => r.base)) // a regime's own founding regulation is listed by Cellar too; it is not an amendment
 const unmatchedActs = acts.filter((a) => !claimed.has(a.celex) && !baseActs.has(a.celex)).map((a) => ({ celex: a.celex, targets: a.targets, ojDate: a.ojDate }))
 // A held-back act newer than its regime's consolidation is a change the list does not carry: the build is red until it is read.
-for (const u of unparsed) if (!u.ojDate || u.ojDate > consDate(base[u.regime].r)) problems.push(`${u.celex} (${u.regime}, OJ ${u.ojDate}) is newer than the consolidation and could not be applied: ${u.reasons[0]}`)
+for (const u of unparsed) if (actNewer(u.ojDate, meta[u.celex]?.effective, consDate(base[u.regime].r))) problems.push(`${u.celex} (${u.regime}, OJ ${u.ojDate}) is newer than the consolidation and could not be applied: ${u.reasons[0]}`)
 for (const c of missingActs) problems.push(`${c}: listed by Cellar but no English text could be read`)
 for (const a of unmatchedActs) problems.push(`${a.celex}: names no regime in regimes.json (targets ${a.targets.join(",") || "none"})`)
 
