@@ -81,6 +81,16 @@ export const rowsSha256 = (rows) =>
  */
 export const carriedBy = (fsfNames, keys) => fsfNames.has(keys[0]) || keys.filter((n) => fsfNames.has(n)).length * 2 >= keys.length
 
+/** regime|annex|h8 of an `added`-shaped entry: its identity apart from the id's celex/section/number spelling (h8 hashes the screened names). */
+export function twinOf(a) {
+  const keys = new Set()
+  for (const n of expandNames(a.names ?? [], { person: a.section === "P" })) {
+    const norm = normaliseName(n)
+    if (!isJunkName(n) && norm.length >= MIN_NAME) keys.add(norm)
+  }
+  return `${a.regime}|${a.annex}|${createHash("sha256").update([...keys].sort().join("\n")).digest("hex").slice(0, 8)}`
+}
+
 /** The pool entries the FSF does not carry, in the shape of an `added` row (gap: true). Freeze annexes with a source act dated on/after the floor only. */
 export function gapRowsOf(pool, fsfNames, gapFrom) {
   const rows = []
@@ -111,8 +121,13 @@ export function buildSupplement({ added, previous = null, suppress = [], retired
   const fresh = new Set() // ids today's `added` list produced
   const gapIds = new Set() // new ids taken by the name-absence rule only (the date test would have skipped them)
   const gone = { ...retired } // tombstones: id -> date it left
+  // The name-absence entries the FSF still does not carry today. Their rows do NOT age out: the live clause says a listing is screened
+  // "until that list includes them", so one the FSF never carries must not drop at day 90 (legal review 25-12). They leave when the FSF
+  // carries them (the apps expire the row, and the entry leaves the pool), a later act deletes them, or the founder suppresses them.
+  const pool = fsfNames && isDay(gapFrom) ? gapRowsOf(gapPool, fsfNames, gapFrom) : []
+  const poolTwins = new Set(pool.map(twinOf))
   // A row leaves at firstSeen + 90 days, and an act still in `added` must not bring it back the next day.
-  const aged = new Set(prevRows.filter((r) => days(r.firstSeen, today) >= KEEP_DAYS).map((r) => r.id))
+  const aged = new Set(prevRows.filter((r) => days(r.firstSeen, today) >= KEEP_DAYS && !poolTwins.has(`${r.regime}|${r.annex}|${r.id.split(":").at(-1)}`)).map((r) => r.id))
   for (const id of aged) gone[id] ??= today
   // An entry's identity apart from its id: the date rule and the pool can spell the same entry's id differently (the section and
   // number a replaceNamed act does not print), but both hash the same names. regime|annex|h8 of every id already carried, aged out,
@@ -133,7 +148,6 @@ export function buildSupplement({ added, previous = null, suppress = [], retired
 
   // Name-absence rows follow the date rule's rows, so an entry both produce is taken once (as a date row).
   const taken = new Set() // regime|annex|h8 of an entry already taken
-  const pool = fsfNames && isDay(gapFrom) ? gapRowsOf(gapPool, fsfNames, gapFrom) : []
   for (const a of [...added, ...pool]) {
     if (!a.freeze || a.inBase === true) continue // freeze annexes only; a replaceAll reprint of what the base already carries
     const person = a.section === "P"
@@ -192,9 +206,11 @@ export function buildSupplement({ added, previous = null, suppress = [], retired
 
   // The apps refuse a file over the cap outright (SUPPLEMENT_MAX_ROWS in @dekimuhq/sanctions), so a backlog of name-absence entries
   // must never push out today's rows: drop NEW gap entries (last id first) until the file is GAP_RESERVE under the cap, so the date
-  // rule of a later day (which cannot be dropped) still fits. They are tried again tomorrow. gapDropped counts entries, not rows.
+  // rule of a later day (which cannot be dropped) still fits. The OLDEST acts are held back first (newer listings matter more); they are
+  // tried again tomorrow. gapDropped counts entries, not rows.
   let total = [...out.values()].reduce((n, v) => n + v.length, 0)
-  for (const id of [...gapIds].sort().reverse()) {
+  const oldestFirst = (x, y) => String(out.get(x)[0].ojDate ?? "").localeCompare(String(out.get(y)[0].ojDate ?? "")) || (x < y ? -1 : 1)
+  for (const id of [...gapIds].sort(oldestFirst)) {
     if (total <= MAX_ROWS - GAP_RESERVE) break
     total -= out.get(id).length
     out.delete(id)

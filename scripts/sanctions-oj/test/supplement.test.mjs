@@ -344,15 +344,28 @@ test("gap rule: the app cap is never breached by the backlog: new gap entries ar
   assert.equal(names(r).filter((n) => n.startsWith("Fresh")).length, 5)
 })
 
-test("gap rule is additive: a gap row stays when the FSF later carries it, ages out at 90 days, and is never re-added after", () => {
+test("gap rule is additive: a gap row stays when the FSF later carries it; it does NOT age out while the FSF still lacks it, and ages out (tombstoned, never re-added) once the FSF carries it", () => {
   const first = gap([pe({})])
   assert.equal(first.file.rows.length, 1)
   const carried = gap([pe({})], { previous: first.file, fsfNames: fsfOf("Missing PERSON") })
   assert.equal(carried.file.rows.length, 1, "the apps expire it; this file keeps it")
   assert.equal(carried.counts.gapRows, 0, "only NEW ids count")
   const later = new Date(Date.parse(TODAY) + 91 * 86_400_000).toISOString().slice(0, 10)
-  const aged = buildSupplement({ added: [], gapPool: [pe({})], gapFrom: ago(90), previous: first.file, today: later, buildSha256: "abc", fsfFileDate: ago(10), fsfNames: fsfOf("Other"), retired: {} })
-  assert.equal(aged.file.rows.length, 0, "aged out and tombstoned, not re-added from the pool")
+  const at = (o) => buildSupplement({ added: [], gapPool: [pe({})], gapFrom: ago(90), previous: first.file, today: later, buildSha256: "abc", fsfFileDate: ago(10), retired: {}, ...o })
+  assert.equal(at({ fsfNames: fsfOf("Other") }).file.rows.length, 1, "still not in the FSF at day 91: still screened")
+  const done = at({ fsfNames: fsfOf("Missing PERSON") })
+  assert.equal(done.file.rows.length, 0, "the FSF carries it now: ages out")
+  assert.ok(Object.keys(done.retired).length === 1, "tombstoned, so the pool does not bring it back")
+})
+
+test("gap rule: over the line the OLDEST acts are held back first", () => {
+  const mk = (i, ojDate) => pe({ no: `g${i}`, ojDate, names: [`Backlog PERSON${i}X`] })
+  const pool = [...Array.from({ length: 1000 }, (_, i) => mk(i, ago(80))), ...Array.from({ length: 1000 }, (_, i) => mk(2000 + i, ago(5)))]
+  const r = gap(pool)
+  const dates = new Set(r.file.rows.map((x) => x.ojDate))
+  assert.ok(dates.has(ago(5)), "the newer listings are kept")
+  assert.ok(r.counts.gapDropped > 0)
+  assert.ok(r.file.rows.filter((x) => x.ojDate === ago(80)).length < r.file.rows.filter((x) => x.ojDate === ago(5)).length)
 })
 
 test("fsfNameSet: whole name, else first+middle+last, normalised like the apps; a BOM and CRLF are fine", async () => {
