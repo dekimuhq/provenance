@@ -121,6 +121,7 @@ const pendingDeletes = []
 const result = {}
 const unparsed = []
 const textOnly = []
+const replacements = [] // replaceNamed before/after, per applied act (names lost, dates of birth)
 const deletions = [] // every entry an applied act removed (explains an FSF entity route 2 does not carry)
 // Daily OJ check (founder 25-12-2026, ruling 2026-12-25-sanctions-fsf-file-date-lag-review): every entry an act adds or replaces,
 // applied or held back, so a new listing is visible while the build is red. oj-check.mjs reads it from report.json.
@@ -208,6 +209,7 @@ for (const [id, b] of Object.entries(base)) {
     else {
       for (const k of ["added", "replaced", "deleted", "already"]) stats[k] += res[k]
       for (const o of ops) for (const r of rowsOf.get(o) ?? []) r.status = "applied"
+      for (const r of res.replacements ?? []) replacements.push({ regime: id, ...r })
       for (const r of res.removed ?? []) deletions.push({ ...r, celex: a.celex, ojDate: a.ojDate })
       stats.acts.push(a.celex)
     }
@@ -312,6 +314,7 @@ const report = {
   stats: Object.fromEntries(Object.entries(result).map(([id, v]) => [id, v.stats])),
   annexes: Object.fromEntries(Object.entries(result).map(([id, v]) => [id, v.base.parsed.annexes.map((a) => `${a.id}:${a.count}`)])),
   unparsedActs: unparsed,
+  replacements,
   textOnlyActs: textOnly,
   unverifiedEmpty: Object.entries(base).filter(([, v]) => !v.parsed.entries.length).map(([id, v]) => ({ regime: id, ...v.r.expectEmpty })),
   unmatchedActs,
