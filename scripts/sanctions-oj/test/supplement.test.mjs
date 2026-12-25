@@ -9,7 +9,7 @@ import { buildSupplement, rowsSha256 } from "../supplement.mjs"
 const TODAY = "2099-03-01"
 const ago = (n) => new Date(Date.parse(TODAY) - n * 86_400_000).toISOString().slice(0, 10)
 const add = (o) => ({ celex: "32099R0010", ojDate: ago(2), op: "add", regime: "2014R0269", annex: "I", section: "P", no: "1", names: ["Ivan PETROV"], dob: null, listedOn: null, freeze: true, status: "applied", ...o })
-const run = (p) => buildSupplement({ today: TODAY, buildSha256: "abc", now: "2099-03-01T06:00:00.000Z", ...p })
+const run = (p) => buildSupplement({ today: TODAY, buildSha256: "abc", fsfFileDate: "2099-01-01", now: "2099-03-01T06:00:00.000Z", ...p })
 const names = (r) => r.file.rows.map((x) => x.name)
 
 test("freeze only: a non-freeze annex row is excluded", () => {
@@ -54,7 +54,7 @@ test("id hash: same key + different names differ; the same entry on two days is 
   const a = run({ added: [add({ names: ["Ivan PETROV"] })] }).file.rows[0].id
   const b = run({ added: [add({ names: ["Boris SMIRNOV"] })] }).file.rows[0].id
   assert.notEqual(a, b)
-  const later = buildSupplement({ today: "2099-03-02", added: [add({ names: ["Ivan PETROV"] })], buildSha256: "x" }).file.rows[0].id
+  const later = buildSupplement({ today: "2099-03-02", fsfFileDate: "2099-01-01", added: [add({ names: ["Ivan PETROV"] })], buildSha256: "x" }).file.rows[0].id
   assert.equal(a, later)
   assert.match(a, /^oj:32099R0010:2014R0269:I:P:1:[0-9a-f]{8}$/)
   // normalised: a legal form or case difference does not change the hash
@@ -94,7 +94,7 @@ test("cap: 2,001 rows throws 'refusing to publish'", () => {
 })
 
 test("firstSeen is kept from previous; status follows today's list; a new row gets today", () => {
-  const first = buildSupplement({ today: ago(3), added: [add({ status: "held" })], buildSha256: "x" })
+  const first = buildSupplement({ today: ago(3), fsfFileDate: "2099-01-01", added: [add({ status: "held" })], buildSha256: "x" })
   assert.equal(first.file.rows[0].firstSeen, ago(3))
   const r = run({ added: [add({ status: "applied" }), add({ no: "2", names: ["Olga SIDOROVA"] })], previous: first.file })
   const byName = Object.fromEntries(r.file.rows.map((x) => [x.name, x]))
@@ -112,7 +112,8 @@ test("min length: a 2-character normalised name is dropped, and a legal form doe
 
 test("file shape: v1, builtAt, a non-empty buildSha256, rows sorted; no build hash means nothing is published", () => {
   const r = run({ added: [add({})] })
-  assert.deepEqual(Object.keys(r.file), ["v", "builtAt", "buildSha256", "rows"])
+  assert.deepEqual(Object.keys(r.file), ["v", "builtAt", "buildSha256", "fsfFileDate", "rows"])
+  assert.equal(r.file.fsfFileDate, "2099-01-01")
   assert.equal(r.file.v, 1)
   assert.equal(r.file.buildSha256, "abc")
   assert.deepEqual(Object.keys(r.file.rows[0]).sort(), ["annex", "celex", "firstSeen", "id", "name", "ojDate", "regime", "status"])
@@ -158,9 +159,13 @@ test("rowsSha256 is the package's supplementRowsSha256: sorted unique id|normali
   assert.equal(rowsSha256(rows), rowsSha256([rows[0], rows[1]]), "duplicates by normalised name collapse")
 })
 
-function cliSetup(report) {
+function cliSetup(report, fsf = "2099-01-01") {
   const d = mkdtempSync(join(tmpdir(), "sup-"))
   mkdirSync(join(d, "build"))
+  if (fsf) {
+    mkdirSync(join(d, "keep", "oj-check"), { recursive: true })
+    writeFileSync(join(d, "keep", "oj-check", "state.json"), JSON.stringify({ fsfFileDate: fsf, readActs: {}, seen: {} }))
+  }
   writeFileSync(join(d, "build", "report.json"), JSON.stringify(report))
   const cli = (...x) => spawnSync("node", [new URL("../supplement.mjs", import.meta.url).pathname, "--build", join(d, "build"), "--state", join(d, "keep"), "--today", TODAY, ...x], { encoding: "utf8" })
   const summary = () => JSON.parse(readFileSync(join(d, "build", "supplement.json"), "utf8"))
@@ -205,7 +210,7 @@ test("cli: with no local previous (out/ wiped) the fallback copy is the previous
   const without = cli()
   assert.equal(without.status, 0, without.stderr)
   assert.equal(summary().rows, 0, "no fallback given: removed by absence is exactly what the fallback prevents")
-  rmSync(join(d, "keep"), { recursive: true })
+  rmSync(join(d, "keep", "supplement"), { recursive: true })
   const r = cli("--previous-fallback", join(d, "clone.json"))
   assert.equal(r.status, 0, r.stderr)
   assert.deepEqual(JSON.parse(readFileSync(join(d, "keep", "supplement", "supplement.json"), "utf8")).rows, [row])
@@ -228,4 +233,53 @@ test("cli: suppress.json as the private repo documents it ([{id,reason,on,by}]),
   writeFileSync(join(d, "s.json"), JSON.stringify([{ reason: "no id" }]))
   assert.equal(cli("--suppress", join(d, "s.json")).status, 1)
   assert.equal(summary().ok, false)
+})
+
+test("fsf date: a NEW row needs ojDate on or after it (inclusive); a null ojDate passes; the 30-day bound still applies", () => {
+  const fsf = ago(10)
+  const before = add({ ojDate: ago(11), no: "1", names: ["Before FSFDATE"] })
+  const on = add({ ojDate: ago(10), no: "2", names: ["Exactly ONDATE"] })
+  const after = add({ ojDate: ago(3), no: "3", names: ["After FSFDATE"] })
+  const nodate = add({ ojDate: null, no: "4", names: ["Nodate PERSON"] })
+  const r = run({ added: [before, on, after, nodate], fsfFileDate: fsf })
+  assert.deepEqual(names(r).sort(), ["After FSFDATE", "Exactly ONDATE", "Nodate PERSON"])
+  assert.equal(r.file.fsfFileDate, fsf)
+  // An old FSF date does not lift the 30-day upper bound.
+  assert.equal(run({ added: [add({ ojDate: ago(31) })], fsfFileDate: ago(60) }).file.rows.length, 0)
+  assert.throws(() => run({ added: [], fsfFileDate: null }), /FSF file date/)
+  assert.throws(() => run({ added: [], fsfFileDate: "2099-13-45" }), /FSF file date/)
+})
+
+test("fsf date: an id already in previous is kept, and its status still updates, whatever the date; moving the date never removes a row", () => {
+  const a = add({ ojDate: ago(11), status: "held" })
+  const first = run({ added: [a], fsfFileDate: ago(30) })
+  assert.equal(first.file.rows.length, 1)
+  const later = run({ added: [{ ...a, status: "applied" }], previous: first.file, fsfFileDate: ago(5) })
+  assert.equal(later.file.rows.length, 1)
+  assert.equal(later.file.rows[0].status, "applied")
+  assert.equal(later.file.rows[0].firstSeen, TODAY, "firstSeen kept from previous")
+  const gone = run({ added: [], previous: first.file, fsfFileDate: ago(1) })
+  assert.equal(gone.file.rows.length, 1, "absent from added and older than the date: still kept")
+})
+
+test("cli: the FSF date comes from the OJ check state; --fsf-date overrides; a missing or invalid one publishes nothing", () => {
+  const rep = { snapshotSha256: "f".repeat(64), added: [add({ ojDate: "2099-02-20" })] }
+  const { d, cli, summary } = cliSetup(rep, "2099-02-21")
+  assert.equal(cli().status, 0)
+  assert.equal(summary().rows, 0, "act dated before the state's FSF date is not a new row")
+  const file = () => JSON.parse(readFileSync(join(d, "keep", "supplement", "supplement.json"), "utf8"))
+  assert.equal(file().fsfFileDate, "2099-02-21")
+  assert.equal(cli("--fsf-date", "2099-02-20").status, 0)
+  assert.equal(summary().rows, 1, "--fsf-date overrides the state")
+  assert.equal(file().fsfFileDate, "2099-02-20")
+  const none = cliSetup(rep, null)
+  const r = none.cli()
+  assert.equal(r.status, 1)
+  assert.match(r.stderr, /FSF file date/)
+  assert.equal(none.summary().ok, false)
+  assert.equal(none.cli("--fsf-date", "soon").status, 1)
+  const bad = cliSetup(rep, "not-a-date")
+  assert.equal(bad.cli().status, 1)
+  assert.equal(bad.summary().ok, false)
+  assert.equal(bad.cli("--fsf-date", "2099-02-20").status, 0, "the override does not need the state")
 })
