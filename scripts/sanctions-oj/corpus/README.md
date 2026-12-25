@@ -1,0 +1,20 @@
+# Route 2 corpus run (ruling condition 6)
+
+Screens the same queries with the apps' matcher against the EU FSF copy and against the route-2 `snapshot.json`, and compares the verdicts. Both lists are loaded the way the apps load a stored list (JSON round trip, `parseStoredSnapshot`, `screenAgainst`, threshold 0.85, unchanged).
+
+```sh
+# 1. the matcher, bundled once (needs esbuild and zod 4 somewhere on NODE_PATH)
+NODE_PATH=<dir>/node_modules esbuild dekimu-packages/packages/sanctions/src/index.ts \
+  --bundle --format=esm --platform=node --define:__PKG_VERSION__='"0.6.0"' --outfile=sanctions.bundle.mjs
+# 2. a route-2 build (offline from the cache is fine)
+node scripts/sanctions-oj/build.mjs --cache <cache> --out <build> --offline
+# 3. the run (about 11 minutes; --skip-corpora runs only the census, about 10 seconds)
+node scripts/sanctions-oj/corpus/run.mjs --matcher sanctions.bundle.mjs --fsf fsf-20261216-FULL-1_1.csv \
+  --snapshot <build>/snapshot.json --lineage <build>/lineage.jsonl --out results.json [--names-out names.json]
+```
+
+- **A** 300 FSF name rows drawn with seed 20261222 (a Mulberry32 stream), each exact, UPPER-CASE, with a legal form, word-reversed and with one letter dropped. **B** near-match fixtures, **C** benign names (`fixtures.json`). **D** every 2- and 3-letter acronym plus 3,000 seeded 4-letter ones.
+- **Census:** every FSF entity, not a sample. Covered "by name" = a route-2 entry holds a name whose normalised form equals one of the entity's FSF names; "fuzzy" = only a matcher hit; "none" = neither. Every entity that is not "by name" is read by hand against the Official Journal and the result is kept in the legal record.
+- `results/*.json` hold counts and ids only. Names stay in the `--names-out` file, which is not committed here.
+- The corpus of 22 Dec lived only in a session scratchpad. This one is a re-creation with the same method and seed, not the same draw: numbers differ from the 22 Dec report for that reason.
+- This run does not need the network. It reads the cached acts; a build with an act the cache cannot read (two PDF-only acts on 25 Dec) is refused and writes no snapshot, so the run used a cache copy without those two acts. Neither lists a new person (business-legal read, 25 Dec).
