@@ -25,6 +25,9 @@ node scripts/fetch.mjs --runner "$RUNNER" --fill || rc=$?   # a failed file must
 # only one hash row per run goes to git (manifest/sanctions-route2-runs.jsonl, green or red).
 b=0
 node scripts/sanctions-oj/build.mjs --refresh --prev out/sanctions-oj/keep/report.json || b=$?
+# Daily OJ check (ruling 2026-12-25-sanctions-fsf-file-date-lag-review): each asset-freeze entry the Journal added after the
+# FSF file date, listed once in out/sanctions-oj/keep/oj-check/ (names stay here; the manifest row carries counts only).
+node scripts/sanctions-oj/oj-check.mjs || b=$?
 node scripts/sanctions-oj/record.mjs || b=$?
 [ "$rc" = 0 ] && rc=$b
 

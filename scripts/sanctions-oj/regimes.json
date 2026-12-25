@@ -23,6 +23,9 @@
    "approvedBy": "founder, 'Everything approved with recommendations, proceed' (19-12-2026) — to be confirmed by the founder against the supplement wording in 2026-12-19-sanctions-route2-holes-rereview.md"
   }
  ],
+ "nonFreezeAnnexes": {
+  "2006R0765|V": "25-12-2026: trade-restriction list (Arts 1e(7), 1f(7), 1fa(1)), not an asset freeze and not in the FSF. Still screened; only the daily OJ check (oj-check.mjs) leaves it out"
+ },
  "knownUnparsedAnnexes": {
   "2006R0305|I": "19-12-2026: every FSF entity of this regulation has a name hit in route 2 (compare-fsf, FSF copy 16-12-2026); the annex prints no list the reader can parse",
   "2006R0765|XXXIII": "19-12-2026: every FSF entity of this regulation has a name hit in route 2 (compare-fsf, FSF copy 16-12-2026); the annex prints no list the reader can parse",

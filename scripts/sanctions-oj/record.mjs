@@ -39,6 +39,9 @@ const row = {
   unparsedActs: report.unparsedActs.length,
   problems: report.problems.slice(0, 5),
 }
+// Daily OJ check (oj-check.mjs): counts and CELEX numbers only. Names never go into git.
+const oj = JSON.parse((await readFile(join(BUILD, "oj-check.json"), "utf8").catch(() => null)) ?? "null")
+if (oj) row.ojCheck = oj.ok ? { new: oj.new, acts: oj.acts, unread: oj.unread, fsfFileDate: oj.fsfFileDate } : { ok: false }
 if (ok && row.changed) {
   await mkdir(KEEP, { recursive: true })
   for (const f of ["snapshot.json", "lineage.jsonl", "report.json", "deletions.jsonl"]) {

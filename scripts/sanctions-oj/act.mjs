@@ -42,6 +42,7 @@ const listified = (items) =>
       return i >= 0 && r[i + 1] ? [{ k: "list", no: r[i].text.trim(), text: r[i + 1].text, paras: r[i + 1].paras }] : []
     })
   })
+const CAS = /\bCAS(?:\s+No\.?)?\s+\d{2,7}-\d{2}-\d\b/
 const isDataTable = (t) => tableRows(t).slice(0, 3).some((r) => !r.mark && r.some((c) => /^names?$/i.test(c.text)))
 
 export function parseAct(html, { celex }) {
@@ -76,6 +77,7 @@ export function parseAct(html, { celex }) {
   const at = stream.findIndex((x) => x.k === "text" && /^ANNEX(?:\s+[IVXLC]+)?$/i.test(x.text.trim()))
   const ops = []
   const unsupported = []
+  const notNames = [] // numbered points that are goods, not persons: listed, never screened
   if (at < 0) {
     // "In Annex I to Regulation (EU) No 269/2014, the following entry is added …" written in an Article, with no ANNEX section.
     const body = stream.map((x) => x.text ?? "").join(" ")
@@ -132,6 +134,14 @@ export function parseAct(html, { celex }) {
     // The annex and regulation in force when each entry was read (a later "Annex Ia ..." line must not take them over).
     const { annex: nAnnex, regimeRef: nRef } = narr[0] ?? {}
     const regime = nRef ? regimeIdFromRef(nRef) : targets[0]
+    // A goods list printed as numbered points (765/2006 Annex Va, 2026/2845: "1. Ethylenediaminetetraacetic acid (EDTA) (CAS 60-00-4)")
+    // is not a list of names. Only when EVERY point carries a CAS number: a mixed batch stays an op (extra hits, never a lost name).
+    if (narr.length && narr.every((n) => CAS.test(n.text))) {
+      notNames.push({ reason: "goods list (every point has a CAS number)", regime, annex: nAnnex, points: narr.map((n) => n.no) })
+      narr = []
+      unconsumed = false // the instruction was read: it replaces a goods list
+      return
+    }
     if (narr.length && kind && regime && nAnnex) {
       const section = sectionOf(headingOf(main) ?? "")
       const entries = narr.map((n) => textEntry({ regime, annex: nAnnex, no: n.no, text: n.text, section }))
@@ -258,8 +268,8 @@ export function parseAct(html, { celex }) {
   if (!ops.some((o) => o.op === "delete") && !unsupported.length) {
     // handled below by the caller via deletedNumbers(); kept simple on purpose
   }
-  if (!ops.length && !unsupported.length) unsupported.push({ reason: "ANNEX section without a recognised operation", annex, text: stream.slice(at + 1, at + 4).map((x) => x.text ?? "[table]").join(" ").slice(0, 300) })
-  return { celex, heading, ojDate, force, targets, ops, unsupported }
+  if (!ops.length && !unsupported.length && !notNames.length) unsupported.push({ reason: "ANNEX section without a recognised operation", annex, text: stream.slice(at + 1, at + 4).map((x) => x.text ?? "[table]").join(" ").slice(0, 300) })
+  return { celex, heading, ojDate, force, targets, ops, unsupported, notNames }
 }
 
 /** Numbers named in a text-only deletion instruction. Returns [] when the text does not clearly list entry numbers. */

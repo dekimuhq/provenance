@@ -44,3 +44,12 @@ test("record: a build that crashed before writing report.json is recorded red, n
   assert.match(row.sha256, /^[0-9a-f]{64}$/)
   assert.match(row.problems[0], /no report\.json/)
 })
+
+test("record: the OJ check summary goes into the row as counts and CELEX only", () => {
+  const d = mkdtempSync(join(tmpdir(), "rec-"))
+  mkdirSync(join(d, "build"), { recursive: true })
+  writeFileSync(join(d, "build", "oj-check.json"), JSON.stringify({ ok: true, date: "2099-01-11", fsfFileDate: "2099-01-01", new: 2, acts: ["32099R0010"], unread: [] }))
+  run(d, { snap: JSON.stringify({ fetchedAt: "2099-01-10", entries: [] }) })
+  const r = JSON.parse(readFileSync(join(d, "m.jsonl"), "utf8").trim())
+  assert.deepEqual(r.ojCheck, { new: 2, acts: ["32099R0010"], unread: [], fsfFileDate: "2099-01-01" })
+})
