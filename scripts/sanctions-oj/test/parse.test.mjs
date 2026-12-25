@@ -430,3 +430,19 @@ test("actNewer: a consolidation carries what is in force by its date, so entry i
   assert.equal(actNewer("2099-01-02", undefined, "2099-01-01"), true)
   assert.equal(actNewer(null, null, "2099-01-01"), true) // undated: treated as newer, fail-closed
 })
+
+test("act: a goods list printed as numbered points (CAS numbers) is not read as names; a mixed list still is", () => {
+  const p = (t, c = "oj-normal") => `<p class="${c}">${t}</p>`
+  const act = (rows) => `<html><body>${p("COUNCIL IMPLEMENTING REGULATION (EU) 2026/9 of 1 January 2026 amending Regulation (EC) No 765/2006", "oj-doc-ti")}
+<div>${p("ANNEX", "oj-doc-ti")}${p("Annex Va to Regulation (EC) No 765/2006 is replaced by the following:")}
+<table>${rows.map(([n, t]) => `<tr><td>${p(n)}</td><td>${p(t)}</td></tr>`).join("")}</table></div></body></html>`
+  const goods = parseAct(act([["‘1.", "Ethylenediaminetetraacetic acid (EDTA) (CAS 60-00-4);"], ["2.", "Disodium salt of EDTA (CAS 139-33-3 and CAS 6381-92-6)’"]]), { celex: "32026R0009" })
+  assert.deepEqual(goods.ops, [])
+  assert.deepEqual(goods.unsupported, [])
+  assert.deepEqual(goods.notNames, [{ reason: "goods list (every point has a CAS number)", regime: "2006R0765", annex: "Va", points: ["1", "2"] }])
+  // Negative control: one point without a CAS number keeps the whole batch as entries (extra hits, never a lost name).
+  const mixed = parseAct(act([["‘1.", "Ethylenediaminetetraacetic acid (EDTA) (CAS 60-00-4);"], ["2.", "Ivan PETROV, born 1.1.1970’"]]), { celex: "32026R0009" })
+  assert.equal(mixed.ops.length, 1)
+  assert.equal(mixed.ops[0].entries.length, 2)
+  assert.deepEqual(mixed.notNames, [])
+})

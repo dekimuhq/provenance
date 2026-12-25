@@ -38,13 +38,13 @@ async function cached(path, fetcher) {
   return got
 }
 
-const { regimes: table, knownUnparsedAnnexes = {}, supplements = [] } = JSON.parse(await readFile(arg("--regimes", join(HERE, "regimes.json")), "utf8"))
+const { regimes: table, knownUnparsedAnnexes = {}, nonFreezeAnnexes = {}, supplements = [] } = JSON.parse(await readFile(arg("--regimes", join(HERE, "regimes.json")), "utf8"))
 const regimeId = (r) => r.base.slice(1) // "32014R0269" → "2014R0269"
 const consDate = (r) => r.consolidation.slice(-8).replace(/(\d{4})(\d\d)(\d\d)/, "$1-$2-$3")
 const refOf = (id) => (id.slice(0, 4) >= "2015" ? `${id.slice(0, 4)}/${+id.slice(5)}` : `${+id.slice(5)}/${id.slice(0, 4)}`)
 
 // A crash before the end must not leave the previous run's report and snapshot to be read as this run's.
-await Promise.all(["report.json", "snapshot.json", "lineage.jsonl", "deletions.jsonl"].map((f) => rm(join(OUT, f), { force: true })))
+await Promise.all(["report.json", "snapshot.json", "lineage.jsonl", "deletions.jsonl", "oj-check.json"].map((f) => rm(join(OUT, f), { force: true })))
 
 const problems = [] // guard failures (build refused)
 const droppedJunk = [] // parsed "names" that are stopwords, legal forms or one character (variants.mjs isJunkName); listed in report.json
@@ -121,6 +121,9 @@ const result = {}
 const unparsed = []
 const textOnly = []
 const deletions = [] // every entry an applied act removed (explains an FSF entity route 2 does not carry)
+// Daily OJ check (founder 25-12-2026, ruling 2026-12-25-sanctions-fsf-file-date-lag-review): every entry an act adds or replaces,
+// applied or held back, so a new listing is visible while the build is red. oj-check.mjs reads it from report.json.
+const added = []
 for (const [id, b] of Object.entries(base)) {
   const state = stateFrom(b.parsed.entries)
   const inScope = new Set(b.parsed.annexes.map((a) => a.id))
@@ -139,6 +142,22 @@ for (const [id, b] of Object.entries(base)) {
     .filter((a) => (a.ojDate ?? a.listedDate) > new Date(new Date(consDate(b.r)).getTime() - 31 * DAY).toISOString().slice(0, 10))
     .sort((x, y) => (x.ojDate ?? "").localeCompare(y.ojDate ?? "") || x.celex.localeCompare(y.celex))
   for (const a of mine) {
+    // Every add/replace except on an annex that is not a person list (goods, vessels): held back = "held", set to "applied" below.
+    const rowsOf = new Map()
+    for (const o of a.ops) {
+      if (o.regime !== id || (known.other.has(o.annex) && !inScope.has(o.annex))) continue
+      const es = o.op === "replaceNamed" ? [o.entry] : ["add", "replace", "replaceAll"].includes(o.op) ? o.entries ?? [] : []
+      const rows = es.map((e) => ({ celex: a.celex, ojDate: meta[a.celex]?.ojDate ?? a.ojDate ?? a.listedDate, op: o.op, regime: id, annex: o.annex, section: e.section || o.section || "", no: e.no, names: e.names, dob: e.dob ?? null, listedOn: e.listedOn || null, freeze: !nonFreezeAnnexes[`${id}|${o.annex}`], status: "held" }))
+      rowsOf.set(o, rows)
+      added.push(...rows)
+    }
+    // A CAS-numbered batch act.mjs set aside as goods, on an annex the consolidation prints as a person list: never trust the
+    // guard there (chemical companies could all carry CAS numbers). Held back, so the build is red and oj-check lists the act.
+    const goodsOnPersons = (a.notNames ?? []).filter((g) => g.regime === id && (inScope.has(g.annex) || known.emptyPerson.has(g.annex)))
+    if (goodsOnPersons.length) {
+      unparsed.push({ celex: a.celex, regime: id, ojDate: a.ojDate, reasons: goodsOnPersons.map((g) => `CAS-numbered list on person annex ${g.annex} (points ${g.points.join(",")}): not read as goods, not read as names`) })
+      continue
+    }
     // An unsupported instruction that names an annex which is not a person list (goods, vessels, ...) is out of scope;
     // it must not hold back the in-scope operations of the same act.
     const unsupported = a.unsupported.filter((u) => !(u.annex && known.other.has(u.annex) && !inScope.has(u.annex)))
@@ -179,6 +198,7 @@ for (const [id, b] of Object.entries(base)) {
     if (res.conflicts.length) unparsed.push({ celex: a.celex, regime: id, ojDate: a.ojDate, reasons: res.conflicts.slice(0, 5) })
     else {
       for (const k of ["added", "replaced", "deleted", "already"]) stats[k] += res[k]
+      for (const o of ops) for (const r of rowsOf.get(o) ?? []) r.status = "applied"
       for (const r of res.removed ?? []) deletions.push({ ...r, celex: a.celex, ojDate: a.ojDate })
       stats.acts.push(a.celex)
     }
@@ -291,6 +311,8 @@ const report = {
   warnings,
   droppedJunk,
   supplements: supplements.map((x) => ({ ...x, flag: "fsf-attested" })),
+  notNames: acts.filter((a) => a.notNames?.length).map((a) => ({ celex: a.celex, items: a.notNames })),
+  added,
   problems,
 }
 await mkdir(OUT, { recursive: true })
