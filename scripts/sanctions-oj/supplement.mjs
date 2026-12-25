@@ -22,8 +22,11 @@
 // so "the act is older than the file" does not mean "the FSF carries it". Given the FSF copy dated like the apps' file AND an
 // explicit floor (--gap-from, the first OJ date the gap is known to reach), every entry of the build's final list (gap-pool.json:
 // freeze annexes, source act on or after the floor) that the FSF does not carry (carriedBy) is a NEW row, bypassing the FSF-date test
-// and the 30-day window and nothing else (inBase, junk and min length, suppress, tombstones, the cap all still apply). Being read
-// from the FINAL list, an entry a later act removed is not in it. It only adds rows: a spelling variant that makes the FSF look
+// and the 30-day window and nothing else (junk and min length, suppress, tombstones, the cap all still apply; a pool entry has no
+// inBase flag). The floor is on the entry's CURRENT source act, so a replaceAll act dated after it re-stamps every entry it reprints:
+// those are taken too when the FSF lacks them (measured in the dry run, not hidden). Being read from the FINAL list, an entry a later
+// act removed is not in it. A tombstone is forgotten after RETIRED_DAYS, so an entry the FSF still lacks a year later can come back:
+// move the floor, or suppress, before then. It only adds rows: a spelling variant that makes the FSF look
 // short of a name over-screens, it never clears anyone. Off unless all three inputs are there; the summary says which.
 // Additive only. The FSF file date (oj-check state) only gates NEW rows: an act older than it is in the FSF the apps hold. It never
 // removes a row, and oj-check's readActs is ignored. Expiry is the apps' job (a row leaves the apps' view only once the FSF carries
@@ -44,6 +47,7 @@ export const WINDOW_DAYS = 30 // an act older than this on first sight is not a 
 export const KEEP_DAYS = 90
 export const RETIRED_DAYS = 365 // a tombstone older than this is forgotten (the build's `added` list never reaches back that far)
 export const MAX_ROWS = 2000
+export const GAP_RESERVE = 300 // rows the name-absence rule never takes: date-rule rows of the next acts need room (they cannot be dropped)
 export const MIN_FSF_NAMES = 10_000 // a copy with fewer distinct names is not an FSF file (the 16-12 copy has ~30,000): the rule stays off
 export const MIN_NAME = 3 // normalised length, as the apps refuse shorter names
 const DAY = 86_400_000
@@ -110,8 +114,16 @@ export function buildSupplement({ added, previous = null, suppress = [], retired
   // A row leaves at firstSeen + 90 days, and an act still in `added` must not bring it back the next day.
   const aged = new Set(prevRows.filter((r) => days(r.firstSeen, today) >= KEEP_DAYS).map((r) => r.id))
   for (const id of aged) gone[id] ??= today
+  // An entry's identity apart from its id: the date rule and the pool can spell the same entry's id differently (the section and
+  // number a replaceNamed act does not print), but both hash the same names. regime|annex|h8 of every id already carried, aged out,
+  // suppressed or retired keeps a name-absence entry from coming back (or doubling) under its other spelling.
+  const twinOfId = (id) => {
+    const p = id.split(":")
+    return `${p[2]}|${p[3]}|${p.at(-1)}`
+  }
   const prevIds = new Set(prevRows.map((r) => r.id).filter((id) => !aged.has(id)))
   const suppressed = new Set(suppress)
+  const knownTwins = new Set([...prevRows.map((r) => r.id), ...Object.keys(gone), ...suppressed].map(twinOfId))
   const suppressedHit = new Set()
   const firstSeenOf = new Map(prevRows.map((r) => [r.id, r.firstSeen]))
   const skip = (id) => {
@@ -150,8 +162,8 @@ export function buildSupplement({ added, previous = null, suppress = [], retired
     const byDate = !byGap && (!ojDate || (ojDate >= fsfFileDate && days(ojDate, today) <= WINDOW_DAYS))
     if (!prevIds.has(id) && !byDate && !byGap) continue
     const twin = `${a.regime}|${a.annex}|${h8}`
-    if (byGap && taken.has(twin)) continue // the date rule took this entry already (same names), maybe under another id spelling
     if (skip(id)) continue // retired (aged out or suppressed earlier) or suppressed now
+    if (byGap && (taken.has(twin) || knownTwins.has(twin))) continue // already carried, taken today, suppressed or retired, maybe under another id spelling
     const firstSeen = firstSeenOf.get(id) ?? today
     const rows = [...kept.values()].map((name) => ({ id, name, celex: a.celex, ojDate, firstSeen, regime: a.regime, annex: a.annex, status: a.status === "applied" ? "applied" : "held" }))
     const good = rows.filter(validRow)
@@ -179,10 +191,11 @@ export function buildSupplement({ added, previous = null, suppress = [], retired
   counts.suppressed = suppressedHit.size
 
   // The apps refuse a file over the cap outright (SUPPLEMENT_MAX_ROWS in @dekimuhq/sanctions), so a backlog of name-absence entries
-  // must never push out today's rows: drop NEW gap entries (last id first) until the file fits. They are tried again tomorrow.
+  // must never push out today's rows: drop NEW gap entries (last id first) until the file is GAP_RESERVE under the cap, so the date
+  // rule of a later day (which cannot be dropped) still fits. They are tried again tomorrow. gapDropped counts entries, not rows.
   let total = [...out.values()].reduce((n, v) => n + v.length, 0)
   for (const id of [...gapIds].sort().reverse()) {
-    if (total <= MAX_ROWS) break
+    if (total <= MAX_ROWS - GAP_RESERVE) break
     total -= out.get(id).length
     out.delete(id)
     gapIds.delete(id)

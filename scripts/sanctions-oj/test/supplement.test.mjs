@@ -338,9 +338,9 @@ test("gap rule: the app cap is never breached by the backlog: new gap entries ar
   const fresh = Array.from({ length: 5 }, (_, i) => add({ ojDate: ago(1), no: `f${i}`, names: [`Fresh PERSON${String.fromCharCode(65 + i)}`] }))
   const backlog = Array.from({ length: 2100 }, (_, i) => pe({ no: `g${i}`, names: [`Backlog PERSON${i}X`] }))
   const r = gap(backlog, { added: fresh })
-  assert.equal(r.file.rows.length, 2000)
-  assert.equal(r.counts.gapRows, 1995)
-  assert.equal(r.counts.gapDropped, 105)
+  assert.equal(r.file.rows.length, 1700, "filled to the cap minus the reserve, not to the brim")
+  assert.equal(r.counts.gapRows, 1695)
+  assert.equal(r.counts.gapDropped, 405)
   assert.equal(names(r).filter((n) => n.startsWith("Fresh")).length, 5)
 })
 
@@ -392,4 +392,27 @@ test("cli: floor + FSF copy named for the file date + gap-pool.json switch the r
   assert.equal(cli(...args, "--fsf-date", "2099-02-20").status, 0)
   assert.match(summary().gapRule, /^off: the build wrote no gap-pool/)
   assert.equal(cli("--gap-from", "soon").status, 1)
+})
+
+test("gap rule: the next day's date-rule rows still fit after a full backlog day (the reserve), and nothing is thrown", () => {
+  const backlog = Array.from({ length: 2100 }, (_, i) => pe({ no: `g${i}`, names: [`Backlog PERSON${i}X`] }))
+  const day1 = gap(backlog)
+  const fresh = Array.from({ length: 250 }, (_, i) => add({ ojDate: ago(0), no: `n${i}`, names: [`Newact PERSON${i}Y`] }))
+  const day2 = gap(backlog, { added: fresh, previous: day1.file })
+  assert.equal(names(day2).filter((n) => n.startsWith("Newact")).length, 250)
+  assert.ok(day2.file.rows.length <= 2000)
+})
+
+test("gap rule: an entry already carried, suppressed or retired under ANOTHER id spelling (same regime, annex and names) is not taken again", () => {
+  const hashId = (a) => run({ added: [{ ...a, ojDate: ago(1) }] }).file.rows[0].id
+  const e = pe({ no: "57", section: "P", names: ["Twin PERSON"] })
+  const idOf = hashId(add({ regime: "2014R0269", annex: "I", section: "P", no: "", names: ["Twin PERSON"], celex: "32099R0005" }))
+  assert.notEqual(idOf, hashId(add({ regime: "2014R0269", annex: "I", section: "P", no: "57", names: ["Twin PERSON"], celex: "32099R0005" })))
+  // carried under the other spelling
+  const prev = { rows: [{ id: idOf, name: "Twin PERSON", firstSeen: ago(3), celex: "32099R0005", ojDate: ago(40), regime: "2014R0269", annex: "I", status: "applied" }] }
+  assert.equal(gap([e], { previous: prev }).file.rows.length, 1, "no doubling")
+  // suppressed under the other spelling
+  assert.equal(gap([e], { suppress: [idOf] }).file.rows.length, 0)
+  // retired (tombstone) under the other spelling
+  assert.equal(gap([e], { retired: { [idOf]: ago(5) } }).file.rows.length, 0)
 })
