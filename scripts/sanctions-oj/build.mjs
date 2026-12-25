@@ -147,9 +147,16 @@ for (const [id, b] of Object.entries(base)) {
     for (const o of a.ops) {
       if (o.regime !== id || (known.other.has(o.annex) && !inScope.has(o.annex))) continue
       const es = o.op === "replaceNamed" ? [o.entry] : ["add", "replace", "replaceAll"].includes(o.op) ? o.entries ?? [] : []
-      const rows = es.map((e) => ({ celex: a.celex, ojDate: a.ojDate ?? a.listedDate, op: o.op, regime: id, annex: o.annex, section: e.section || o.section || "", no: e.no, names: e.names, dob: e.dob ?? null, listedOn: e.listedOn || null, freeze: !nonFreezeAnnexes[`${id}|${o.annex}`], status: "held" }))
+      const rows = es.map((e) => ({ celex: a.celex, ojDate: meta[a.celex]?.ojDate ?? a.ojDate ?? a.listedDate, op: o.op, regime: id, annex: o.annex, section: e.section || o.section || "", no: e.no, names: e.names, dob: e.dob ?? null, listedOn: e.listedOn || null, freeze: !nonFreezeAnnexes[`${id}|${o.annex}`], status: "held" }))
       rowsOf.set(o, rows)
       added.push(...rows)
+    }
+    // A CAS-numbered batch act.mjs set aside as goods, on an annex the consolidation prints as a person list: never trust the
+    // guard there (chemical companies could all carry CAS numbers). Held back, so the build is red and oj-check lists the act.
+    const goodsOnPersons = (a.notNames ?? []).filter((g) => g.regime === id && (inScope.has(g.annex) || known.emptyPerson.has(g.annex)))
+    if (goodsOnPersons.length) {
+      unparsed.push({ celex: a.celex, regime: id, ojDate: a.ojDate, reasons: goodsOnPersons.map((g) => `CAS-numbered list on person annex ${g.annex} (points ${g.points.join(",")}): not read as goods, not read as names`) })
+      continue
     }
     // An unsupported instruction that names an annex which is not a person list (goods, vessels, ...) is out of scope;
     // it must not hold back the in-scope operations of the same act.

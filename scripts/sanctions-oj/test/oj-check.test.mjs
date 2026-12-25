@@ -33,16 +33,17 @@ test("oj-check: lists each new freeze entry once; skips acts the FSF date covers
     row({ celex: "32098R0001", ojDate: "2098-12-31", names: ["Old LISTING"] }), // on or before the FSF file date: the FSF carries it
     row({ celex: "32099R0011", names: ["Already READ"] }), // read by the founder
     row({ annex: "V", regime: "2006R0765", freeze: false, names: ["Trade RESTRICTION"] }),
-    row({ celex: "32099R0012", op: "replace", names: ["ivan petrov"] }), // same person, same names, printed again: not new
+    row({ celex: "32099R0012", op: "replace", names: ["ivan petrov"] }), // printed again by a LATER act: listed once for that act (review 25-12: a re-listing must show)
+    row({ names: ["IVAN  Petrov"] }), // same act, same entry, same names after normalising: not listed twice
   ]
   const { d, run, summary } = setup({ added, missingActs: ["32099R0013", "32099R0011"] })
   assert.equal(run("--init", "--fsf-date", "2099-01-01", "--read", "32099R0011", "--note", "test").status, 0)
   const r = run()
   assert.equal(r.status, 0, r.stderr)
-  assert.deepEqual(summary(), { ok: true, date: "2099-01-11", fsfFileDate: "2099-01-01", new: 2, acts: ["32099R0010"], unread: ["32099R0013"] })
+  assert.deepEqual(summary(), { ok: true, date: "2099-01-11", fsfFileDate: "2099-01-01", new: 3, acts: ["32099R0010", "32099R0012"], unread: ["32099R0013"] })
   assert.ok(!JSON.stringify(summary()).includes("PETROV"), "the summary that reaches git carries no name")
   const day = JSON.parse(readFileSync(join(d, "st", "2099-01-11.json"), "utf8"))
-  assert.deepEqual(day.entries.map((e) => e.names[0]), ["Ivan PETROV", "Local name: ООО Ромашка"])
+  assert.deepEqual(day.entries.map((e) => e.names[0]), ["Ivan PETROV", "Local name: ООО Ромашка", "ivan petrov"])
   const md = readFileSync(join(d, "st", "latest.md"), "utf8")
   assert.match(md, /NOT applied \(held back\)/)
   assert.match(md, /CELEX:32099R0013/)
@@ -67,6 +68,28 @@ test("oj-check: a report without the added list (crashed or old build) is an err
   const { d, run, summary } = setup({ problems: ["x"] })
   run("--init", "--fsf-date", "2099-01-01")
   assert.equal(run().status, 1)
-  assert.deepEqual(summary(), { ok: false, error: "no report.json with an added list" })
+  assert.equal(summary().ok, false)
+  assert.match(summary().error, /no report.json with an added list/)
   assert.ok(!existsSync(join(d, "st", "2099-01-11.json")))
+})
+
+test("oj-check (review fixes): a same-day re-run keeps the earlier list; a re-listing by a later act is new; unmatched acts are listed", () => {
+  const { d, run } = setup({ added: [row({})] })
+  run("--init", "--fsf-date", "2099-01-01")
+  run()
+  writeFileSync(join(d, "build", "report.json"), JSON.stringify({ missingActs: [], unparsedActs: [], unmatchedActs: [{ celex: "32099R0020", targets: ["2099R0099"], ojDate: "2099-01-10" }], added: [row({}), row({ celex: "32099R0015" })] }))
+  assert.equal(run().status, 0)
+  const day = JSON.parse(readFileSync(join(d, "st", "2099-01-11.json"), "utf8"))
+  assert.deepEqual(day.acts, ["32099R0010", "32099R0015"], "the first run's entry stays in the day file")
+  assert.deepEqual(day.unread, ["32099R0020"])
+  assert.match(readFileSync(join(d, "st", "latest.md"), "utf8"), /2099\/10[\s\S]*2099\/15/)
+})
+
+test("oj-check (review fixes): an act published ON the FSF file date is listed; no state still leaves ok:false", () => {
+  const { run, summary } = setup({ added: [row({ ojDate: "2099-01-01" })] })
+  assert.equal(run().status, 1)
+  assert.equal(summary().ok, false)
+  run("--init", "--fsf-date", "2099-01-01")
+  run()
+  assert.equal(summary().new, 1)
 })

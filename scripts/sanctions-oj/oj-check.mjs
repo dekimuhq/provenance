@@ -24,8 +24,14 @@ const TODAY = arg("--today", new Date().toISOString().slice(0, 10))
 const FSF_DATE = arg("--fsf-date", null)
 const statePath = join(STATE_DIR, "state.json")
 const DATE = /^\d{4}-\d{2}-\d{2}$/
-const die = (m) => (console.error(`oj-check: ${m}`), process.exit(1))
-if (FSF_DATE && !DATE.test(FSF_DATE)) die(`--fsf-date ${FSF_DATE}: expected YYYY-MM-DD`)
+const DAILY = !process.argv.includes("--init") && !process.argv.includes("--fsf-date")
+// A daily run that cannot check still leaves {ok:false}, so the manifest row says "check failed", not "no check existed".
+const die = async (m) => {
+  console.error(`oj-check: ${m}`)
+  if (DAILY) await writeFile(join(BUILD, "oj-check.json"), JSON.stringify({ ok: false, error: m.slice(0, 200) }) + "\n").catch(() => {})
+  process.exit(1)
+}
+if (FSF_DATE && !DATE.test(FSF_DATE)) await die(`--fsf-date ${FSF_DATE}: expected YYYY-MM-DD`)
 
 const save = async (state) => {
   await mkdir(STATE_DIR, { recursive: true })
@@ -35,19 +41,19 @@ const save = async (state) => {
 let state = JSON.parse((await readFile(statePath, "utf8").catch(() => null)) ?? "null")
 
 if (process.argv.includes("--init")) {
-  if (state) die(`${statePath} exists; --init runs once`)
-  if (!FSF_DATE) die("--init needs --fsf-date (the file date of the FSF copy the apps screen with)")
+  if (state) await die(`${statePath} exists; --init runs once`)
+  if (!FSF_DATE) await die("--init needs --fsf-date (the file date of the FSF copy the apps screen with)")
   const read = (arg("--read", "") || "").split(",").filter(Boolean)
-  if (read.some((c) => !/^3\d{4}R\d{4}$/.test(c))) die(`--read: expected CELEX numbers like 32026R2829`)
-  if (read.length && !arg("--note", "")) die("--read needs --note (where that read is recorded)")
+  if (read.some((c) => !/^3\d{4}R\d{4}$/.test(c))) await die(`--read: expected CELEX numbers like 32026R2829`)
+  if (read.length && !arg("--note", "")) await die("--read needs --note (where that read is recorded)")
   await save({ fsfFileDate: FSF_DATE, readActs: Object.fromEntries(read.map((c) => [c, { on: TODAY, note: arg("--note") }])), seen: {} })
   console.log(`oj-check: initialised, FSF file date ${FSF_DATE}, ${read.length} act(s) marked read`)
   process.exit(0)
 }
-if (!state) die(`no ${statePath}: run once with --init --fsf-date YYYY-MM-DD (see header)`)
+if (!state) await die(`no ${statePath}: run once with --init --fsf-date YYYY-MM-DD (see header)`)
 if (FSF_DATE) {
   // Only forward: an older date would re-open acts the FSF already carries, and they would be listed again as new.
-  if (FSF_DATE < state.fsfFileDate) die(`--fsf-date ${FSF_DATE} is older than the stored ${state.fsfFileDate}`)
+  if (FSF_DATE < state.fsfFileDate) await die(`--fsf-date ${FSF_DATE} is older than the stored ${state.fsfFileDate}`)
   state.fsfFileDate = FSF_DATE
   await save(state)
   console.log(`oj-check: FSF file date now ${FSF_DATE}`)
@@ -56,14 +62,14 @@ if (FSF_DATE) {
 
 const report = JSON.parse((await readFile(join(BUILD, "report.json"), "utf8").catch(() => null)) ?? "null")
 // A build that crashed before report.json, or one from before this check existed, says nothing: never read as "nothing new".
-if (!report || !Array.isArray(report.added)) {
-  await writeFile(join(BUILD, "oj-check.json"), JSON.stringify({ ok: false, error: "no report.json with an added list" }) + "\n").catch(() => {})
-  die("report.json missing or without `added`: the build crashed or predates the check")
-}
+if (!report || !Array.isArray(report.added)) await die("no report.json with an added list (the build crashed or predates the check)")
 
 const norm = (s) => s.replace(/^Local name:\s*/i, "").replace(/\p{Cf}/gu, "").normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim()
-const keyOf = (r) => `${r.regime}|${r.annex}|${[...new Set(r.names.map(norm).filter(Boolean))].sort().join(";")}`
-const inWindow = (celex, ojDate) => !state.readActs[celex] && !(ojDate && ojDate <= state.fsfFileDate)
+// Once per act and entry: a person a later act re-lists (after the FSF dropped them) is listed again, and an entry with no
+// readable name keeps its own key (its number) instead of sharing one.
+const keyOf = (r) => `${r.celex}|${r.regime}|${r.annex}|${r.section || "-"}|${r.no || ""}|${[...new Set(r.names.map(norm).filter(Boolean))].sort().join(";")}`
+// Strictly newer than the FSF file date: a file generated on the morning of an act's publication may not carry it.
+const inWindow = (celex, ojDate) => !state.readActs[celex] && !(ojDate && ojDate < state.fsfFileDate)
 
 const newEntries = []
 for (const r of report.added) {
@@ -77,13 +83,20 @@ for (const r of report.added) {
 const unread = [
   ...(report.missingActs ?? []).map((celex) => ({ celex, ojDate: null, why: "no English XHTML on Cellar (read the PDF)" })),
   ...(report.unparsedActs ?? []).map((u) => ({ celex: u.celex, ojDate: u.ojDate, why: `held back: ${u.reasons?.[0] ?? "?"}` })),
+  ...(report.unmatchedActs ?? []).map((u) => ({ celex: u.celex, ojDate: u.ojDate, why: `names no regime in regimes.json (targets ${(u.targets ?? []).join(",") || "none"})` })),
+  ...(report.textOnlyActs ?? []).map((u) => ({ celex: u.celex, ojDate: u.ojDate, why: `regulation text amended, no annex list read: ${u.reasons?.[0] ?? "?"}` })),
 ].filter((u, i, all) => inWindow(u.celex, u.ojDate) && !state.seen[`act|${u.celex}`] && all.findIndex((x) => x.celex === u.celex) === i)
 
 const summary = { ok: true, date: TODAY, fsfFileDate: state.fsfFileDate, new: newEntries.length, acts: [...new Set(newEntries.map((n) => n.celex))], unread: unread.map((u) => u.celex) }
 if (newEntries.length || unread.length) {
-  const out = { ...summary, entries: newEntries, unreadActs: unread }
+  // A second run the same day adds to the day's file: what an earlier run listed is already "seen" and must not vanish from it.
+  const dayPath = join(STATE_DIR, `${TODAY}.json`)
+  const earlier = JSON.parse((await readFile(dayPath, "utf8").catch(() => null)) ?? "null")
+  const entries = [...(earlier?.entries ?? []), ...newEntries]
+  const unreadAll = [...(earlier?.unreadActs ?? []), ...unread]
+  const out = { date: TODAY, fsfFileDate: state.fsfFileDate, new: entries.length, acts: [...new Set(entries.map((n) => n.celex))], unread: unreadAll.map((u) => u.celex), entries, unreadActs: unreadAll }
   await mkdir(STATE_DIR, { recursive: true })
-  await writeFile(join(STATE_DIR, `${TODAY}.json`), JSON.stringify(out, null, 1) + "\n")
+  await writeFile(dayPath, JSON.stringify(out, null, 1) + "\n")
   const eurlex = (c) => `https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:${c}`
   const ref = (c) => `${c.slice(1, 5)}/${+c.slice(6)}`
   const md = [
@@ -91,11 +104,11 @@ if (newEntries.length || unread.length) {
     "",
     `FSF file date ${state.fsfFileDate}. Read each entry against the act (linked per heading), log \`OJ check:\`, then screen the names (ruling 2026-12-25-sanctions-fsf-file-date-lag-review).`,
     "",
-    ...summary.acts.flatMap((c) => {
-      const es = newEntries.filter((n) => n.celex === c)
+    ...out.acts.flatMap((c) => {
+      const es = entries.filter((n) => n.celex === c)
       return [`## ${ref(c)} (OJ ${es[0].ojDate}, ${es[0].regime} Annex ${es[0].annex}): ${es.length} entr${es.length === 1 ? "y" : "ies"}`, "", `${eurlex(c)}`, "", ...es.map((e) => `- ${e.section || "-"} ${e.no || "(unnumbered)"} · ${e.op}${e.status === "held" ? " · NOT applied (held back)" : ""} · ${e.names.join(" / ")}${e.dob ? ` · DOB ${e.dob}` : ""}`), ""]
     }),
-    ...(unread.length ? ["## Acts not read by route 2", "", ...unread.map((u) => `- ${ref(u.celex)} ${eurlex(u.celex)}${u.ojDate ? ` (OJ ${u.ojDate})` : ""}: ${u.why}`), ""] : []),
+    ...(unreadAll.length ? ["## Acts not read by route 2", "", ...unreadAll.map((u) => `- ${ref(u.celex)} ${eurlex(u.celex)}${u.ojDate ? ` (OJ ${u.ojDate})` : ""}: ${u.why}`), ""] : []),
   ].join("\n")
   await writeFile(join(STATE_DIR, "latest.md"), md)
 }

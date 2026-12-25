@@ -118,3 +118,18 @@ test("supplement: adds a name to an existing entry, is reported, and a target th
   reg([{ ...sp, approvedBy: "" }])
   assert.match(run(dir).stderr, /approvedBy missing/)
 })
+
+test("a CAS-numbered batch on a person-list annex is held back (red), never dropped as goods", () => {
+  const dir = setup({ entries: 100 })
+  const pp = (t, c = "oj-normal") => `<p class="${c}">${t}</p>`
+  const act = `<html><body>${pp("COUNCIL IMPLEMENTING REGULATION (EU) 2099/9 of 2 January 2099 implementing Regulation (EU) No 1/2099", "oj-doc-ti")}
+<div>${pp("ANNEX", "oj-doc-ti")}${pp("In Annex I to Regulation (EU) No 1/2099, the following entries are added:")}
+<table><tr><td>${pp("‘101.")}</td><td>${pp("Acme Chemicals LLC, producer of EDTA (CAS 60-00-4)’")}</td></tr></table></div></body></html>`
+  mkdirSync(join(dir, "acts"), { recursive: true })
+  writeFileSync(join(dir, "acts", "32099R0009.xhtml"), act)
+  writeFileSync(join(dir, "acts.json"), JSON.stringify([{ celex: "32099R0009", date: "2099-01-02", title: "x" }]))
+  writeFileSync(join(dir, "act-meta.json"), JSON.stringify({ "32099R0001": { ojDate: "2099-01-01", effective: "2099-01-01", eli: null }, "32099R0009": { ojDate: "2099-01-02", effective: "2099-01-02", eli: null } }))
+  const r = run(dir)
+  assert.equal(r.status, 1)
+  assert.match(r.stderr, /32099R0009.*CAS-numbered list on person annex I/)
+})
