@@ -1,0 +1,248 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<documento fecha_actualizacion="20260406112602">
+  <metadatos>
+    <identificador>BOE-A-2025-24446</identificador>
+    <origen_legislativo codigo="1">Estatal</origen_legislativo>
+    <departamento codigo="7723">Jefatura del Estado</departamento>
+    <rango codigo="1320">Real Decreto-ley</rango>
+    <fecha_disposicion>20251202</fecha_disposicion>
+    <numero_oficial>15/2025</numero_oficial>
+    <titulo>Real Decreto-ley 15/2025, de 2 de diciembre, por el que se adoptan medidas urgentes para favorecer la actividad inversora de las entidades locales y de las comunidades autónomas, y por el que se modifica el Real Decreto 1007/2023, de 5 de diciembre, por el que se aprueba el Reglamento que establece los requisitos que deben adoptar los sistemas y programas informáticos o electrónicos que soporten los procesos de facturación de empresarios y profesionales, y la estandarización de formatos de los registros de facturación.</titulo>
+    <diario codigo="BOE">Boletín Oficial del Estado</diario>
+    <fecha_publicacion>20251203</fecha_publicacion>
+    <diario_numero>290</diario_numero>
+    <seccion>1</seccion>
+    <subseccion/>
+    <pagina_inicial>157601</pagina_inicial>
+    <pagina_final>157607</pagina_final>
+    <suplemento_pagina_inicial/>
+    <suplemento_pagina_final/>
+    <url_pdf>https://www.boe.es/boe/dias/2025/12/03/pdfs/BOE-A-2025-24446.pdf</url_pdf>
+    <url_epub>
+      <url_epub>https://www.boe.es/diario_boe/epub.php?id=BOE-A-2025-24446</url_epub>
+    </url_epub>
+    <url_pdf_catalan>/boe_catalan/dias/2025/12/03/pdfs/BOE-A-2025-24446-C.pdf</url_pdf_catalan>
+    <url_pdf_euskera/>
+    <url_pdf_gallego/>
+    <url_pdf_valenciano/>
+    <estatus_legislativo>L</estatus_legislativo>
+    <fecha_vigencia>20251204</fecha_vigencia>
+    <estatus_derogacion>N</estatus_derogacion>
+    <fecha_derogacion/>
+    <judicialmente_anulada>N</judicialmente_anulada>
+    <fecha_anulacion/>
+    <vigencia_agotada>N</vigencia_agotada>
+    <estado_consolidacion codigo="0"/>
+    <letra_imagen>A</letra_imagen>
+    <suplemento_letra_imagen/>
+    <url_eli>https://www.boe.es/eli/es/rdl/2025/12/02/15</url_eli>
+  </metadatos>
+  <metadata-eli>
+    <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:eli="http://data.europa.eu/eli/ontology#">
+      <eli:LegalResource rdf:about="https://www.boe.es/eli/es/rdl/2025/12/02/15">
+        <eli:jurisdiction rdf:resource="http://www.elidata.es/mdr/authority/jurisdiction/1/es"/>
+        <eli:type_document rdf:resource="http://www.elidata.es/mdr/authority/resource-type/1/rdl"/>
+        <eli:id_local rdf:datatype="http://www.w3.org/2001/XMLSchema#string">BOE-A-2025-24446</eli:id_local>
+        <eli:date_document rdf:datatype="http://www.w3.org/2001/XMLSchema#date">2025-12-02</eli:date_document>
+        <eli:number rdf:datatype="http://www.w3.org/2001/XMLSchema#string">15</eli:number>
+        <eli:is_about rdf:resource="https://www.boe.es/legislacion/eli/materias/85"/>
+        <eli:is_about rdf:resource="https://www.boe.es/legislacion/eli/materias/665"/>
+        <eli:is_about rdf:resource="https://www.boe.es/legislacion/eli/materias/1508"/>
+        <eli:is_about rdf:resource="https://www.boe.es/legislacion/eli/materias/3533"/>
+        <eli:is_about rdf:resource="https://www.boe.es/legislacion/eli/materias/3848"/>
+        <eli:is_about rdf:resource="https://www.boe.es/legislacion/eli/materias/3986"/>
+        <eli:is_about rdf:resource="https://www.boe.es/legislacion/eli/materias/5685"/>
+        <eli:is_about rdf:resource="https://www.boe.es/legislacion/eli/materias/5766"/>
+        <eli:has_member>
+          <eli:LegalResource rdf:about="https://www.boe.es/eli/es/rdl/2025/12/02/15/dof">
+            <eli:jurisdiction rdf:resource="http://www.elidata.es/mdr/authority/jurisdiction/1/es"/>
+            <eli:type_document rdf:resource="http://www.elidata.es/mdr/authority/resource-type/1/rdl"/>
+            <eli:id_local rdf:datatype="http://www.w3.org/2001/XMLSchema#string">BOE-A-2025-24446</eli:id_local>
+            <eli:date_document rdf:datatype="http://www.w3.org/2001/XMLSchema#date">2025-12-02</eli:date_document>
+            <eli:number rdf:datatype="http://www.w3.org/2001/XMLSchema#string">15</eli:number>
+            <eli:is_about rdf:resource="https://www.boe.es/legislacion/eli/materias/85"/>
+            <eli:is_about rdf:resource="https://www.boe.es/legislacion/eli/materias/665"/>
+            <eli:is_about rdf:resource="https://www.boe.es/legislacion/eli/materias/1508"/>
+            <eli:is_about rdf:resource="https://www.boe.es/legislacion/eli/materias/3533"/>
+            <eli:is_about rdf:resource="https://www.boe.es/legislacion/eli/materias/3848"/>
+            <eli:is_about rdf:resource="https://www.boe.es/legislacion/eli/materias/3986"/>
+            <eli:is_about rdf:resource="https://www.boe.es/legislacion/eli/materias/5685"/>
+            <eli:is_about rdf:resource="https://www.boe.es/legislacion/eli/materias/5766"/>
+            <eli:version rdf:resource="http://www.elidata.es/mdr/authority/version/dof"/>
+            <eli:is_member_of rdf:resource="https://www.boe.es/eli/es/rdl/2025/12/02/15"/>
+            <eli:is_realized_by>
+              <eli:LegalExpression rdf:about="https://www.boe.es/eli/es/rdl/2025/12/02/15/dof/spa">
+                <eli:language rdf:resource="http://www.elidata.es/mdr/authority/language/spa"/>
+                <eli:title rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Real Decreto-ley 15/2025, de 2 de diciembre, por el que se adoptan medidas urgentes para favorecer la actividad inversora de las entidades locales y de las comunidades autónomas, y por el que se modifica el Real Decreto 1007/2023, de 5 de diciembre, por el que se aprueba el Reglamento que establece los requisitos que deben adoptar los sistemas y programas informáticos o electrónicos que soporten los procesos de facturación de empresarios y profesionales, y la estandarización de formatos de los registros de facturación.</eli:title>
+                <eli:publisher_agent rdf:resource="https://www.boe.es"/>
+                <eli:date_publication rdf:datatype="http://www.w3.org/2001/XMLSchema#date">2025-12-03</eli:date_publication>
+                <eli:realizes rdf:resource="https://www.boe.es/eli/es/rdl/2025/12/02/15/dof"/>
+                <eli:is_embodied_by>
+                  <eli:Format rdf:about="https://www.boe.es/eli/es/rdl/2025/12/02/15/dof/spa/epub">
+                    <eli:format rdf:resource="http://www.iana.org/assignments/media-types/application/epub+zip"/>
+                    <eli:embodies rdf:resource="https://www.boe.es/eli/es/rdl/2025/12/02/15/dof/spa"/>
+                  </eli:Format>
+                </eli:is_embodied_by>
+                <eli:is_embodied_by>
+                  <eli:Format rdf:about="https://www.boe.es/eli/es/rdl/2025/12/02/15/dof/spa/html">
+                    <eli:format rdf:resource="http://www.iana.org/assignments/media-types/text/html"/>
+                    <eli:embodies rdf:resource="https://www.boe.es/eli/es/rdl/2025/12/02/15/dof/spa"/>
+                  </eli:Format>
+                </eli:is_embodied_by>
+                <eli:is_embodied_by>
+                  <eli:Format rdf:about="https://www.boe.es/eli/es/rdl/2025/12/02/15/dof/spa/pdf">
+                    <eli:format rdf:resource="http://www.iana.org/assignments/media-types/application/pdf"/>
+                    <eli:embodies rdf:resource="https://www.boe.es/eli/es/rdl/2025/12/02/15/dof/spa"/>
+                  </eli:Format>
+                </eli:is_embodied_by>
+                <eli:is_embodied_by>
+                  <eli:Format rdf:about="https://www.boe.es/eli/es/rdl/2025/12/02/15/dof/spa/xml">
+                    <eli:format rdf:resource="http://www.iana.org/assignments/media-types/application/xml"/>
+                    <eli:embodies rdf:resource="https://www.boe.es/eli/es/rdl/2025/12/02/15/dof/spa"/>
+                  </eli:Format>
+                </eli:is_embodied_by>
+              </eli:LegalExpression>
+            </eli:is_realized_by>
+            <eli:is_realized_by>
+              <eli:LegalExpression rdf:about="https://www.boe.es/eli/es/rdl/2025/12/02/15/dof/cat">
+                <eli:language rdf:resource="http://www.elidata.es/mdr/authority/language/cat"/>
+                <eli:title rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Reial decret llei 15/2025, de 2 de desembre, pel qual s'adopten mesures urgents per afavorir l'activitat inversora de les entitats locals i de les comunitats autònomes i pel qual es modifica el Reial decret 1007/2023, de 5 de desembre, pel qual s'aprova el Reglament que estableix els requisits que han d'adoptar els sistemes i els programes informàtics o electrònics que suportin els processos de facturació d'empresaris i professionals, i l'estandardització de formats dels registres de facturació.</eli:title>
+                <eli:publisher_agent rdf:resource="https://www.boe.es"/>
+                <eli:date_publication rdf:datatype="http://www.w3.org/2001/XMLSchema#date">2025-12-03</eli:date_publication>
+                <eli:realizes rdf:resource="https://www.boe.es/eli/es/rdl/2025/12/02/15/dof"/>
+                <eli:is_embodied_by>
+                  <eli:Format rdf:about="https://www.boe.es/eli/es/rdl/2025/12/02/15/dof/cat/pdf">
+                    <eli:format rdf:resource="http://www.iana.org/assignments/media-types/application/pdf"/>
+                    <eli:embodies rdf:resource="https://www.boe.es/eli/es/rdl/2025/12/02/15/dof/cat"/>
+                  </eli:Format>
+                </eli:is_embodied_by>
+              </eli:LegalExpression>
+            </eli:is_realized_by>
+          </eli:LegalResource>
+        </eli:has_member>
+      </eli:LegalResource>
+    </rdf:RDF>
+  </metadata-eli>
+  <analisis>
+    <materias>
+      <materia codigo="1508" orden="1">Administración electrónica</materia>
+      <materia codigo="85" orden="1">Administración Local</materia>
+      <materia codigo="665" orden="1">Cataluña</materia>
+      <materia codigo="3533" orden="1">Facturas</materia>
+      <materia codigo="3848" orden="1">Funcionarios de la Administración Local</materia>
+      <materia codigo="3986" orden="1">Haciendas Locales</materia>
+      <materia codigo="5685" orden="1">Presupuestos de las Comunidades Autónomas</materia>
+      <materia codigo="5766" orden="1">Programas informáticos</materia>
+    </materias>
+    <notas/>
+    <referencias>
+      <anteriores>
+        <anterior referencia="BOE-A-2023-24840" orden="2015">
+          <palabra codigo="270">MODIFICA</palabra>
+          <texto>la disposición final 4 del Real Decreto 1007/2023, de 5 de diciembre</texto>
+        </anterior>
+        <anterior referencia="BOE-A-1985-5392" orden="2040">
+          <palabra codigo="407">AÑADE</palabra>
+          <texto>la disposición adicional 18 a la Ley 7/1985, de 2 de abril</texto>
+        </anterior>
+        <anterior referencia="BOE-A-2018-9268" orden="2100">
+          <palabra codigo="401">PRORROGA</palabra>
+          <texto>, para los años 2025 y 2026, la aplicación de lo indicado de la disposición adicional 116 de la Ley 6/2018, de 3 de julio</texto>
+        </anterior>
+        <anterior referencia="BOE-A-2012-5730" orden="2100">
+          <palabra codigo="401">PRORROGA</palabra>
+          <texto>, para los años 2025, 2026 y 2027, la aplicación de la disposición adicional 6 de la Ley Orgánica 2/2012, de 27 de abril</texto>
+        </anterior>
+      </anteriores>
+      <posteriores>
+        <posterior referencia="BOE-A-2026-7634" orden="">
+          <palabra codigo="552">Recurso</palabra>
+          <texto>1586/2026 promovido contra la disposición final 3</texto>
+        </posterior>
+        <posterior referencia="BOE-A-2025-25695" orden="">
+          <palabra codigo="301">SE PUBLICA  Acuerdo de convalidación</palabra>
+          <texto>, por Resolución de 11 de diciembre de 2025</texto>
+        </posterior>
+      </posteriores>
+    </referencias>
+    <alertas>
+      <alerta codigo="143" orden="1">Administración electrónica</alerta>
+      <alerta codigo="116" orden="1">Función Pública</alerta>
+      <alerta codigo="121" orden="1">Organización de la Administración</alerta>
+      <alerta codigo="127" orden="1">Sistema financiero</alerta>
+    </alertas>
+  </analisis>
+  <texto>
+    <p class="centro_redonda">I</p>
+    <p class="parrafo_2">La situación financiera de muchas comunidades autónomas y entidades locales les ha permitido generar superávit y remanentes de tesorería en estos últimos años. Con este real decreto-ley se persigue el objetivo de posibilitar que utilicen los recursos generados para inversiones financieramente sostenibles. Estas medidas contribuirán al desarrollo de importantes proyectos de interés público.</p>
+    <p class="parrafo">Por otra parte, el artículo 29.2.j) de la Ley 58/2003, de 17 de diciembre, General Tributaria, introdujo una obligación formal relativa a los sistemas informáticos que soportan los procesos de facturación, cuyo desarrollo se efectuó mediante el Real Decreto 1007/2023, de 5 de diciembre, por el que se aprueba el Reglamento que establece los requisitos que deben adoptar los sistemas y programas informáticos o electrónicos que soporten los procesos de facturación de empresarios y profesionales, y la estandarización de formatos de los registros de facturación. La posterior Orden HAC/1177/2024, de 17 de octubre, precisó las especificaciones técnicas imprescindibles para su implementación.</p>
+    <p class="parrafo">La modificación efectuada por el Real Decreto 254/2025, de 1 de abril, por el que se modifica el Real Decreto 1007/2023, de 5 de diciembre, por el que se aprueba el Reglamento que establece los requisitos que deben adoptar los sistemas y programas informáticos o electrónicos que soporten los procesos de facturación de empresarios y profesionales, y la estandarización de formatos de los registros de facturación, respondió a la necesidad de acompasar la entrada en vigor del reglamento al calendario de desarrollo técnico y normativo existente. Sin embargo, subsisten circunstancias que justifican una nueva ampliación del plazo de exigibilidad, motivadas tanto por la necesaria adecuación de los sistemas informáticos de facturación como por la conveniencia de garantizar una implantación ordenada y homogénea en el conjunto del tejido empresarial.</p>
+    <p class="parrafo">La concurrencia de estas razones constituye circunstancia de extraordinaria y urgente necesidad, habilitante para acudir al real decreto-ley conforme al artículo 86 de la Constitución Española.</p>
+    <p class="parrafo">Adicionalmente, resulta imprescindible mantener el rango reglamentario del Real Decreto 1007/2023, pese a que su modificación se articule mediante una norma con rango de ley. A tal efecto, esta disposición incorpora una cláusula expresa, preservando su naturaleza reglamentaria y evitando alteraciones competenciales o materiales en su grado jerárquico.</p>
+    <p class="centro_redonda">II</p>
+    <p class="parrafo_2">Este real decreto-ley consta de una parte expositiva y una parte dispositiva estructurada en dos artículos y cuatro disposiciones finales.</p>
+    <p class="parrafo">El artículo 1 prorroga la aplicación de la disposición adicional sexta de la Ley Orgánica 2/2012, de 27 de abril, de Estabilidad Presupuestaria y Sostenibilidad Financiera, y posibilita el destino del superávit de 2024 obtenido por las entidades locales para financiar inversiones financieramente sostenibles en los ejercicios 2025, 2026 y 2027, como medida alternativa a la regla general del artículo 32 de la Ley Orgánica 2/2012, por la que dicho superávit se debe dedicar a la reducción de la deuda pública, en términos PDE (protocolo de déficit excesivo).</p>
+    <p class="parrafo">El artículo 2 habilita el destino del superávit de 2024 obtenido por las comunidades autónomas para financiar inversiones financieramente sostenibles en los ejercicios 2025, 2026 y 2027, como excepción y como alternativa a la regla general del artículo 32 de la Ley Orgánica 2/2012, por la que dicho superávit se debe dedicar a la reducción de la deuda pública en términos PDE.</p>
+    <p class="parrafo">El artículo 2 tiene como antecedente legal la disposición adicional centésima décima sexta de la Ley 6/2018, de 3 de julio, de Presupuestos Generales del Estado para el año 2018.</p>
+    <p class="parrafo">Ambos artículos contemplan medidas que tienen la finalidad de favorecer la actividad inversora de las entidades locales y de las comunidades autónomas financiada con sus propios superávits de 2024, sin que compute en la regla de gasto de 2025, 2026 y 2027, aunque sí a efectos de la estabilidad presupuestaria. No obstante, se limita la aplicación de la medida, de modo que no puede generar déficit.</p>
+    <p class="parrafo">El artículo 3 de este real decreto-ley modifica la disposición final cuarta del Real Decreto 1007/2023, ampliando los plazos de adaptación de los sistemas informáticos de facturación a los requisitos previstos en el reglamento: para los obligados del artículo 3.1.a): 1 de enero de 2027, y para el resto de los obligados del artículo 3.1: 1 de julio de 2027.</p>
+    <p class="parrafo">Asimismo, se adecúa el plazo previsto para productores y comercializadores de sistemas informáticos, manteniendo la regla de los nueve meses desde la entrada en vigor de la Orden ministerial HAC/1177/2024, sin perjuicio de la adaptación obligatoria antes de las nuevas fechas límite señaladas. El real decreto-ley se completa con una adicional única y tres disposiciones finales.</p>
+    <p class="parrafo">La disposición final primera modifica la Ley 7/1985, de 2 de abril, Reguladora de las Bases de Régimen Local, con el fin de atribuir a la Comunidad Autónoma de Catalunya, en el ámbito de sus competencias, la gestión de las funciones relativas a los funcionarios de administración local con habilitación de carácter nacional. Esta modificación se fundamenta en los principios de autonomía y descentralización, en coherencia con lo dispuesto en los artículos 5, 136 y 160 de la Ley Orgánica 6/2006, de 19 de julio, de reforma del Estatuto de Autonomía de Catalunya.</p>
+    <p class="parrafo">La Ley 27/2013, de 27 de diciembre, introdujo una reforma sustancial en el régimen jurídico de dichos funcionarios, atribuyendo al Estado competencias exclusivas en materia de selección, formación, habilitación y potestad sancionadora en los supuestos de infracciones graves. Esta modificación supuso la pérdida por parte de la Generalitat de determinadas atribuciones previamente reconocidas a las comunidades autónomas por la Ley 7/2007, de 12 de abril, del Estatuto Básico del Empleado Público, tales como la creación, clasificación y supresión de puestos reservados, así como la convocatoria y selección de estos funcionarios, situando el marco competencial autonómico en los términos anteriores a esta última ley.</p>
+    <p class="parrafo">La Generalitat ha reivindicado reiteradamente la recuperación de estas competencias, atendiendo a razones de interés general: garantizar la adecuada organización de la administración local conforme a sus prioridades, paliar el déficit estructural de habilitados en los entes locales, agilizar los procedimientos de provisión y cubrir las vacantes existentes, así como atender a las especificidades lingüísticas y territoriales y reforzar la proximidad en la gestión.</p>
+    <p class="parrafo">Por todo ello, se considera necesario reconocer a la Generalitat la competencia para la aprobación de la oferta pública de empleo y la selección de dichos funcionarios, asegurando la eficacia y continuidad en el funcionamiento de las entidades locales en su ámbito territorial.</p>
+    <p class="parrafo">Las otras dos disposiciones finales son las relativas a los títulos competenciales y a la entrada en vigor de la norma.</p>
+    <p class="centro_redonda">III</p>
+    <p class="parrafo_2">El artículo 86 de la Constitución Española permite al Gobierno dictar decretos-leyes «en caso de extraordinaria y urgente necesidad», siempre que no afecten al ordenamiento de las instituciones básicas del Estado, a los derechos, deberes y libertades de los ciudadanos regulados en el título I de la Constitución Española, al régimen de las comunidades autónomas, ni al derecho electoral general. Se configura, por tanto, esta norma como un instrumento con unos contornos bien definidos en los que el juicio político de oportunidad y necesidad goza de un amplio margen, siempre que se oriente en alcanzar un resultado concreto ante una situación de urgencia ineludible.</p>
+    <p class="parrafo">El real decreto-ley constituye un instrumento constitucionalmente lícito, siempre que, tal y como reiteradamente ha exigido nuestro Tribunal Constitucional (sentencias 6/1983, de 4 de febrero, F. 5; 11/2002, de 17 de enero, F. 4, 137/2003, de 3 de julio, F. 3, y 189/2005, de 7 julio, F. 3; 68/2007, F. 10, y 137/2011, F. 7), el fin que justifica la legislación de urgencia sea subvenir a una situación concreta, dentro de los objetivos gubernamentales que, por razones difíciles de prever, requiere una acción normativa inmediata en un plazo más breve que el requerido por la vía ordinaria o por el procedimiento de urgencia para la tramitación parlamentaria de las leyes, máxime cuando la determinación de dicho procedimiento no depende del Gobierno.</p>
+    <p class="parrafo">Debe quedar, por tanto, acreditada «la existencia de una necesaria conexión entre la situación de urgencia definida y la medida concreta adoptada para subvenir a ella (SSTC 29/1982, de 31 de mayo, FJ 3; 182/1997, de 20 de octubre, FJ 3, y 137/2003, de 3 de julio, FJ 4)».</p>
+    <p class="parrafo">La situación actual presenta una coyuntura excepcional que justifica la adopción de medidas extraordinarias y urgentes en el ámbito de la inversión pública, el reforzamiento de los servicios públicos y la garantía de prestación de funciones esenciales para el cumplimiento de las funciones que han de ejercer las entidades locales.</p>
+    <p class="parrafo">En este sentido, habilitar que las comunidades autónomas y entidades locales puedan destinar su superávit de 2024, en 2025, 2026 y 2027, a financiar inversiones financieramente sostenibles permitirá que incorporen los créditos necesarios para licitar las inversiones, que redundarán en una mejora de los servicios públicos. Estando el ejercicio presupuestario 2025 a punto de terminar, se hace necesario adoptar esta medida toda vez que, una vez concluido aplicaría a los superávit la norma vigente en el momento de producirse estos. Por este motivo, la adopción inmediata de esta media permitirá utilizar los fondos que integren el superávit de 2025 a los fines previstos en esta norma y llevar a cabo esas inversiones financieramente sostenibles que no podrían ejecutarse de otra manera.</p>
+    <p class="parrafo">Por otro lado, en el caso de los funcionarios locales con habilitación de carácter nacional, se justifica la necesidad en garantizar la continuidad en la prestación de funciones esenciales en las entidades locales catalanas –secretaría, intervención y tesorería– ante el déficit estructural de habilitados nacionales y el riesgo de paralización administrativa. La urgencia se justifica por la imposibilidad de esperar la tramitación parlamentaria ordinaria sin comprometer la estabilidad institucional y financiera de los entes locales.</p>
+    <p class="parrafo">En lo que respecta a la modificación de los plazos de adaptación a los sistemas informáticos de facturación a los requisitos previstos en el Real Decreto 1007/2023, de 5 de diciembre, la urgencia se justifica en la imposibilidad de tramitar la modificación normativa necesaria con anterioridad a la exigibilidad de dichos requisitos que, de no tramitarse y de acuerdo con su disposición final cuarta, serán exigibles el próximo 1 de enero de 2026.</p>
+    <p class="parrafo">Este real decreto-ley representa por tanto un instrumento constitucionalmente preciso, en tanto que pertinente y adecuado para la consecución del fin que justifica la legislación de urgencia, dado que atiende a una situación concreta, dentro de los objetivos gubernamentales y requiere una acción normativa inmediata en un plazo más breve que el requerido por la vía normal o por el procedimiento de urgencia para la tramitación parlamentaria de las leyes.</p>
+    <p class="parrafo">El contenido material del real decreto-ley se ajusta a las exigencias del precepto constitucional, no sobrepasando sus límites al no regular materias relativas al ordenamiento de las instituciones básicas del Estado, a los derechos, deberes y libertades de los ciudadanos regulados en el título I de la Constitución Española, al régimen de las comunidades autónomas ni al Derecho electoral general.</p>
+    <p class="parrafo">De este modo, no hay afectación al ordenamiento de las instituciones básicas del Estado y al Derecho electoral general, pues se trata de materias ajenas al objeto del real decreto-ley. Asimismo, en cuanto a la afectación al régimen de las comunidades autónomas cabe indicar que, en la medida en que el real decreto-ley no afecta a la posición institucional de las mismas, ni delimita de forma directa y positiva las competencias que aquellas tienen atribuidas y, en todo caso, se dicta en el ámbito propio de las competencias exclusivas que el artículo 149.1 de la Constitución Española reconoce al Estado, cabe concluir su no afectación al régimen de las comunidades autónomas.</p>
+    <p class="parrafo">Finalmente, y en relación con la prohibición de afectación a los derechos, deberes y libertades de los ciudadanos regulados en el título I de la Constitución Española, la consolidada doctrina constitucional se resume en la STC 139/2016, de 21 de julio (FJ 6), «1.º) (…) este Tribunal ha rechazado una interpretación extensiva de dicho límite que supondría el vaciamiento de la figura del decreto-ley, haciéndolo “inservible para regular con mayor o menor incidencia cualquier aspecto concerniente a las materias incluidas en el título I de la Constitución; 2.º) La cláusula restrictiva debe ser entendida de modo que no se reduzca a la nada la figura del decreto-ley, de suerte que lo que se prohíbe constitucionalmente es que se regule un régimen general de estos derechos, deberes y libertades o que vaya en contra del contenido o elementos esenciales de algunos de tales derechos” (STC 111/1983, de 2 de diciembre, FJ 8, confirmada por otras posteriores); 3.º) El Tribunal no debe fijarse únicamente en el modo en que se manifiesta el principio de reserva de ley en una determinada materia, sino más bien ha de examinar si ha existido “afectación” por el decreto-ley de un derecho, deber o libertad regulado en el título I CE, lo que exigirá tener en cuenta la configuración constitucional del derecho, deber o libertad afectado en cada caso e incluso su ubicación sistemática en el texto constitucional y la naturaleza y alcance de la concreta regulación de que se trate (…)».</p>
+    <p class="parrafo">En definitiva, por su objeto, finalidad y por el contexto de urgencia y exigencia temporal en el que se dicta la norma, caben concluir que se respetan los presupuestos y límites establecidos en el artículo 86 de la Constitución Española.</p>
+    <p class="centro_redonda">IV</p>
+    <p class="parrafo_2">Concurren en este real decreto-ley, además, los principios de necesidad, eficacia, proporcionalidad, seguridad jurídica, transparencia y eficiencia, exigidos por el artículo 129 de la Ley 39/2015, de 1 de octubre, del Procedimiento Administrativo Común de las Administraciones Públicas.</p>
+    <p class="parrafo">En lo que concierne a los principios de seguridad jurídica, proporcionalidad y eficacia, debe destacarse que las modificaciones que incorpora el presente real decreto-ley se limitan estrictamente a abordar de forma puntual, precisa y clara cada uno de los aspectos objeto del mismo, tanto en materia de superávit de entidades locales y comunidades autónomas, como del régimen de funcionarios locales con habilitación de carácter nacional y en relación con las adaptaciones de sistemas informáticos. En todos estos casos las medidas se abordan, mediante la mejor alternativa posible, la aprobación de un real decreto-ley, dado el rango legal exigible y la urgente necesidad ya referida. De acuerdo con lo antes expuesto, esta norma está justificada, persigue unos fines claros y determinados y es el instrumento más adecuado para garantizar su consecución. Asimismo, contiene la regulación imprescindible para atender la necesidad que se pretende cubrir y es coherente con el resto del ordenamiento jurídico.</p>
+    <p class="parrafo">En cuanto al principio de transparencia, el mismo queda justificado al quedar claramente definidos los objetivos del real decreto-ley, tanto en su parte expositiva como en la Memoria que lo acompaña.</p>
+    <p class="parrafo">Por último, en relación con el principio de eficiencia, en este real decreto-ley no se establecen cargas administrativas, contribuyéndose además a un más eficiente uso de los recursos públicos tanto económicos, como es el caso del superávit de entidades locales y comunidades autónomas, como el de los funcionarios locales con habilitación de carácter nacional, cuya gestión será más eficiente, con el innegable efecto en la gestión de los fondos públicos que a estos empleados públicos compete.</p>
+    <p class="parrafo">Este real decreto-ley se dicta al amparo de lo previsto en el artículo 149.1, apartados 13.ª, 14.ª y 18.ª, de la Constitución Española, que atribuyen al Estado las competencias exclusivas en materia de bases y coordinación de la planificación general de la actividad económica, Hacienda general y Deuda del Estado y bases del régimen jurídico de las Administraciones públicas y del régimen estatutario de sus funcionarios.</p>
+    <p class="parrafo_2">En su virtud, haciendo uso de la autorización contenida en el artículo 86 de la Constitución Española, a propuesta de la Ministra de Hacienda, del Ministro de Política Territorial y Memoria Democrática, y del Ministro para la Transformación Digital y de la Función Pública, y previa deliberación del Consejo de Ministros en su reunión del día 2 de diciembre de 2025,</p>
+    <p class="centro_redonda">DISPONGO:</p>
+    <p class="articulo">Artículo 1. Destino del superávit de las entidades locales correspondiente a 2024.</p>
+    <p class="parrafo">En relación con el destino del superávit presupuestario de las Corporaciones Locales correspondiente al año 2024 se prorroga para 2025, 2026 y 2027 la aplicación de las reglas contenidas en la disposición adicional sexta de la Ley Orgánica 2/2012, de 27 de abril, de Estabilidad Presupuestaria y Sostenibilidad Financiera, para lo que se deberá tener en cuenta la disposición adicional decimosexta del texto refundido de la Ley Reguladora de las Haciendas Locales, aprobado por Real Decreto Legislativo 2/2004, de 5 de marzo.</p>
+    <p class="parrafo">En el supuesto de que un proyecto de inversión no pueda iniciarse o ejecutarse en 2025, podrá iniciarse o ejecutarse en 2026, y el gasto autorizado en 2025 o en 2026 se podrá comprometer y reconocer, respectivamente, en el ejercicio 2026 o en 2027, financiándose con cargo al remanente de tesorería del ejercicio inmediato anterior, con el límite del superávit de 2024, que quedará afectado a ese fin por ese importe y la corporación local no podrá incurrir en déficit al final de cada uno de esos ejercicios. En todo caso, los proyectos de inversión deberán haberse iniciado antes de 31 de diciembre de 2026.</p>
+    <p class="articulo">Artículo 2. Reglas especiales para el destino del superávit presupuestario de las comunidades autónomas de 2024.</p>
+    <p class="parrafo">En relación con el destino del superávit presupuestario de las comunidades autónomas correspondiente al ejercicio 2024, se aplicarán en 2025 y 2026 las reglas contenidas en la disposición adicional centésima décima sexta de la Ley 6/2018, de 3 de julio, de Presupuestos Generales del Estado para el año 2018, salvo lo establecido en el último inciso de los apartados uno.a) y b) en cuanto no se requerirá autorización por parte de la Secretaría de Estado de Presupuestos y Gastos o por parte de la Secretaría de Estado de Hacienda, ni lo previsto en el apartado seis y en el apartado siete. Las referencias al superávit de 2017 contenidas en el apartado dos de dicha disposición, deberán entenderse realizadas a los ejercicios 2024 y las referencias al déficit de 2018, como realizadas a los ejercicios 2025, 2026 y 2027.</p>
+    <p class="parrafo">El inicio del correspondiente expediente de gasto y el reconocimiento de la totalidad de las obligaciones económicas derivadas de la inversión ejecutada se deberá realizar antes de la finalización de ejercicio 2026. No obstante, en el supuesto de que un proyecto de inversión no pueda ejecutarse íntegramente antes del 31 de diciembre de 2026, la parte restante del gasto autorizado se podrá comprometer y reconocer en el ejercicio siguiente, financiándose con cargo al remanente de tesorería del año inmediatamente anterior, con el límite del importe del superávit de 2024, el cual quedará afectado a ese fin por ese importe restante, sin que se permita que la Comunidad Autónoma incurra en déficit al final del ejercicio siguiente. En todo caso, los proyectos de inversión deberán haberse iniciado antes de 31 de diciembre de 2026.</p>
+    <p class="articulo">Disposición final primera. Modificación del Real Decreto 1007/2023, de 5 de diciembre.</p>
+    <p class="parrafo">La disposición final cuarta queda redactada en los siguientes términos:</p>
+    <blockquote class="sangrado">
+      <p class="articulo">«Disposición final cuarta. Entrada en vigor y efectos.</p>
+      <p class="parrafo">El presente real decreto y el reglamento entrarán en vigor el día siguiente al de su publicación en el “Boletín Oficial del Estado”.</p>
+      <p class="parrafo">No obstante, los obligados tributarios a que se refiere el artículo 3.1.a) deberán tener adaptados los sistemas informáticos a las características y requisitos establecidos en este reglamento y en su normativa de desarrollo antes del 1 de enero de 2027. El resto de obligados tributarios mencionados en el artículo 3.1 deberán tener operativos los citados sistemas informáticos antes del 1 de julio de 2027.</p>
+      <p class="parrafo">Los obligados tributarios del artículo 3.2, en relación con sus actividades de producción y comercialización de los sistemas informáticos, deberán ofrecer sus productos plenamente adaptados al reglamento en el plazo máximo de nueve meses desde la entrada en vigor de la orden ministerial a que se refiere la disposición final tercera este real decreto, sin perjuicio de la obligada adaptación de los sistemas incluidos en contratos de mantenimiento plurianual conforme a las fechas señaladas anteriormente.</p>
+      <p class="parrafo">En el plazo máximo de nueve meses desde la entrada en vigor de la orden ministerial a que se refiere la disposición final tercera de este real decreto estará disponible en la sede de la Agencia Estatal de Administración Tributaria el servicio para la recepción de los registros de facturación remitidos por los Sistemas de emisión de facturas verificables.»</p>
+    </blockquote>
+    <p class="articulo">Disposición final segunda. Salvaguarda del rango.</p>
+    <p class="parrafo">La modificación introducida mediante el artículo 3 de este real decreto-ley no altera el rango reglamentario del Real Decreto 1007/2023, de 5 de diciembre, que mantiene plenamente su naturaleza de reglamento, así como la de sus normas de desarrollo.</p>
+    <p class="articulo">Disposición final tercera. Modificación de la Ley 7/1985, de 2 de abril, Reguladora de las Bases del Régimen Local.</p>
+    <p class="parrafo">Se añade una nueva disposición adicional décimo octava a la Ley 7/1985, de 2 de abril, Reguladora de las Bases del Régimen Local, con el siguiente contenido:</p>
+    <blockquote class="sangrado">
+      <p class="articulo">«Disposición adicional décimo octava. Régimen aplicable al personal funcionario de administración local con habilitación de carácter nacional en la Comunidad Autónoma de Catalunya.</p>
+      <p class="parrafo">En el ámbito de Catalunya, la normativa reguladora de los funcionarios de la administración local con habilitación de carácter nacional prevista en el artículo 92.bis y concordantes de esta ley, se aplicará de conformidad con el artículo 149.1.18 de la Constitución y con la Ley Orgánica 6/2006 de 19 de julio, de Reforma del Estatuto de Autonomía de Catalunya, teniendo en cuenta que todas las facultades previstas en el citado artículo 92.bis, respecto a dicho personal, serán asumidas en los términos que establezca la normativa autonómica, incluyendo entre las mismas la creación, la clasificación y la supresión de puestos de trabajo reservados a personal funcionario de administración local con habilitación de carácter nacional, la aprobación de la oferta pública de empleo para cubrir las plazas vacantes existentes de las plazas correspondientes a las mismas en su ámbito territorial, la facultad de su selección, formación y habilitación, convocar de forma coordinada con el Estado los procesos de provisión para las plazas vacantes y resolverlos, la asignación del primer destino y las situaciones administrativas.»</p>
+    </blockquote>
+    <p class="articulo">Disposición final cuarta. Títulos competenciales.</p>
+    <p class="parrafo">Este real decreto-ley se dicta al amparo de lo previsto en el artículo 149.1, apartados 13.ª, 14.ª y 18.ª, de la Constitución Española, que atribuyen al Estado las competencias exclusivas en materia de bases de la ordenación del crédito, banca y seguros; bases y coordinación de la planificación general de la actividad económica y Hacienda general y Deuda del Estado y bases del régimen jurídico de las Administraciones públicas y del régimen estatutario de sus funcionarios.</p>
+    <p class="articulo">Disposición final quinta. Entrada en vigor.</p>
+    <p class="parrafo">El presente real decreto-ley entrará en vigor el día siguiente al de su publicación en el «Boletín Oficial del Estado».</p>
+    <p class="parrafo_2">Dado el 2 de diciembre de 2025.</p>
+    <p class="firma_rey">FELIPE R.</p>
+    <p class="firma_ministro">El Presidente del Gobierno,</p>
+    <p class="firma_ministro">PEDRO SÁNCHEZ PÉREZ-CASTEJÓN</p>
+  </texto>
+</documento>
