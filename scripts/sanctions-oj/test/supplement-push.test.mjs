@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { spawnSync } from "node:child_process"
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs"
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import test from "node:test"
@@ -67,4 +67,15 @@ test("push: an unreachable remote exits non-zero, and the local supplement is st
   assert.notEqual(r.status, 0)
   assert.equal(JSON.parse(readFileSync(join(d, "build", "supplement.json"), "utf8")).rows, 1)
   assert.ok(readFileSync(join(d, "keep", "supplement", "supplement.json"), "utf8").includes("PETROV"))
+})
+
+test("push: out/ wiped (no local previous) still keeps the rows the clone holds, after the fast-forward", () => {
+  const { remote, run, d } = setup([row({}), row({ no: "2", names: ["Olga SIDOROVA"] })])
+  assert.equal(run().status, 0)
+  // The act leaves report.added and the box's state is wiped; the remote copy is the only previous.
+  writeFileSync(join(d, "build", "report.json"), JSON.stringify({ snapshotSha256: "e".repeat(64), added: [row({})] }))
+  rmSync(join(d, "keep"), { recursive: true })
+  const r = run({ SUPPLEMENT_TODAY: "2099-03-03" })
+  assert.equal(r.status, 0, r.stderr)
+  assert.equal(JSON.parse(remoteFile(remote, "supplement.json")).rows.length, 2, "Olga SIDOROVA kept")
 })

@@ -57,9 +57,18 @@ test("record: the OJ check summary goes into the row as counts and CELEX only", 
 test("record: the supplement summary goes into the row as a row count and a hash, nothing else", () => {
   const d = mkdtempSync(join(tmpdir(), "rec-"))
   mkdirSync(join(d, "build"), { recursive: true })
-  const sha256 = "a".repeat(64)
-  writeFileSync(join(d, "build", "supplement.json"), JSON.stringify({ ok: true, rows: 4, newRows: 1, droppedJunk: 2, nameless: 0, aged: 0, suppressed: 0, sha256 }))
+  const rowsSha256 = "sha256:" + "a".repeat(64)
+  writeFileSync(join(d, "build", "supplement.json"), JSON.stringify({ ok: true, rows: 4, newRows: 1, droppedJunk: 2, nameless: 0, aged: 0, suppressed: 0, invalid: 0, rowsSha256 }))
   run(d, { snap: JSON.stringify({ fetchedAt: "2099-01-10", entries: [] }) })
   const r = JSON.parse(readFileSync(join(d, "m.jsonl"), "utf8").trim())
-  assert.deepEqual(r.supplement, { rows: 4, sha256 })
+  assert.deepEqual(r.supplement, { rows: 4, rowsSha256 })
+})
+
+test("record: a supplement that could not be built is {ok:false} in the row, with no error text", () => {
+  const d = mkdtempSync(join(tmpdir(), "rec-"))
+  mkdirSync(join(d, "build"), { recursive: true })
+  writeFileSync(join(d, "build", "supplement.json"), JSON.stringify({ ok: false, error: "refusing to publish: 2001 rows" }))
+  run(d, { snap: JSON.stringify({ fetchedAt: "2099-01-10", entries: [] }) })
+  const r = JSON.parse(readFileSync(join(d, "m.jsonl"), "utf8").trim())
+  assert.deepEqual(r.supplement, { ok: false })
 })

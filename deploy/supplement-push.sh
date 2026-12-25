@@ -36,7 +36,8 @@ else
   echo "supplement-push: fetch failed; building with the last suppress.json this clone saw" >&2
 fi
 
-args=(--build "$BUILD" --state "$KEEP" --today "$TODAY")
+# The clone is already fast-forwarded: if out/ was wiped, its supplement.json is the previous copy (rows are never removed by absence).
+args=(--build "$BUILD" --state "$KEEP" --today "$TODAY" --previous-fallback "$CLONE/supplement.json")
 [ -f "$CLONE/suppress.json" ] && args+=(--suppress "$CLONE/suppress.json")
 [ -n "${SUPPLEMENT_NOW:-}" ] && args+=(--now "$SUPPLEMENT_NOW")
 node "$HERE/scripts/sanctions-oj/supplement.mjs" "${args[@]}"

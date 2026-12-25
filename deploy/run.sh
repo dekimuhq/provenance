@@ -31,7 +31,12 @@ node scripts/sanctions-oj/oj-check.mjs || b=$?
 # OJ supplement: the rows the apps screen until the FSF file carries them, built here and pushed to the PRIVATE repo
 # dekimuhq/sanctions-supplement. Names stay in out/ and that repo; the manifest row gets a count and a hash. A failure is
 # logged (journal) and never fails the build or the fetch: the apps page when the supplement goes stale.
-bash deploy/supplement-push.sh || echo "supplement-push failed (exit $?): the apps' supplement is not refreshed today" >&2
+bash deploy/supplement-push.sh || {
+  echo "supplement-push failed (exit $?): the apps' supplement is not refreshed today" >&2
+  # Failed before supplement.mjs ran: say so in the manifest row instead of leaving it blank.
+  mkdir -p out/sanctions-oj/build
+  [ -f out/sanctions-oj/build/supplement.json ] || echo '{"ok":false,"error":"supplement-push failed before the build"}' > out/sanctions-oj/build/supplement.json
+}
 node scripts/sanctions-oj/record.mjs || b=$?
 [ "$rc" = 0 ] && rc=$b
 

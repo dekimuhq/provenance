@@ -45,7 +45,7 @@ const consDate = (r) => r.consolidation.slice(-8).replace(/(\d{4})(\d\d)(\d\d)/,
 const refOf = (id) => (id.slice(0, 4) >= "2015" ? `${id.slice(0, 4)}/${+id.slice(5)}` : `${+id.slice(5)}/${id.slice(0, 4)}`)
 
 // A crash before the end must not leave the previous run's report and snapshot to be read as this run's.
-await Promise.all(["report.json", "snapshot.json", "lineage.jsonl", "deletions.jsonl", "oj-check.json"].map((f) => rm(join(OUT, f), { force: true })))
+await Promise.all(["report.json", "snapshot.json", "lineage.jsonl", "deletions.jsonl", "oj-check.json", "supplement.json"].map((f) => rm(join(OUT, f), { force: true })))
 
 const problems = [] // guard failures (build refused)
 const droppedJunk = [] // parsed "names" that are stopwords, legal forms or one character (variants.mjs isJunkName); listed in report.json
