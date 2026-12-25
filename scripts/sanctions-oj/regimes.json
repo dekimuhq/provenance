@@ -26,6 +26,9 @@
  "nonFreezeAnnexes": {
   "2006R0765|V": "25-12-2026: trade-restriction list (Arts 1e(7), 1f(7), 1fa(1)), not an asset freeze and not in the FSF. Still screened; only the daily OJ check (oj-check.mjs) leaves it out"
  },
+ "nonFreezeRegimes": {
+  "2014R0833": "Sectoral measures on Russia (transaction bans on listed entities), not an asset freeze and not in the FSF. Still screened from the route-2 snapshot; only the supplement's name-absence rule leaves it out"
+ },
  "knownUnparsedAnnexes": {
   "2006R0305|I": "19-12-2026: every FSF entity of this regulation has a name hit in route 2 (compare-fsf, FSF copy 16-12-2026); the annex prints no list the reader can parse",
   "2006R0765|XXXIII": "19-12-2026: every FSF entity of this regulation has a name hit in route 2 (compare-fsf, FSF copy 16-12-2026); the annex prints no list the reader can parse",

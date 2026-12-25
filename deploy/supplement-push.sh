@@ -10,7 +10,7 @@
 # 3. commit `supplement: YYYY-MM-DD (N rows)` only when the file changed, push with the deploy key.
 # A failed fetch still builds (the local file feeds record.mjs); a failed push exits non-zero.
 #
-# Env (tests override these): SUPPLEMENT_REMOTE, SUPPLEMENT_KEY, OJ_KEEP, OJ_BUILD, SUPPLEMENT_TODAY, SUPPLEMENT_NOW.
+# Env (tests override these): SUPPLEMENT_REMOTE, SUPPLEMENT_KEY, OJ_KEEP, OJ_BUILD, SUPPLEMENT_TODAY, SUPPLEMENT_NOW. SUPPLEMENT_GAP_FROM = floor of the name-absence rule.
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 REMOTE="${SUPPLEMENT_REMOTE:-git@github.com:dekimuhq/sanctions-supplement.git}"
@@ -40,6 +40,8 @@ fi
 args=(--build "$BUILD" --state "$KEEP" --today "$TODAY" --previous-fallback "$CLONE/supplement.json")
 [ -f "$CLONE/suppress.json" ] && args+=(--suppress "$CLONE/suppress.json")
 [ -n "${SUPPLEMENT_NOW:-}" ] && args+=(--now "$SUPPLEMENT_NOW")
+# Name-absence rule (supplement.mjs header): on only when a floor date is set AND out/fsf-<file date>-*.csv is on this box. Unset = off.
+[ -n "${SUPPLEMENT_GAP_FROM:-}" ] && args+=(--gap-from "$SUPPLEMENT_GAP_FROM")
 node "$HERE/scripts/sanctions-oj/supplement.mjs" "${args[@]}"
 
 cp "$KEEP/supplement/supplement.json" "$CLONE/supplement.json"

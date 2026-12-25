@@ -39,7 +39,7 @@ async function cached(path, fetcher) {
   return got
 }
 
-const { regimes: table, knownUnparsedAnnexes = {}, nonFreezeAnnexes = {}, supplements = [] } = JSON.parse(await readFile(arg("--regimes", join(HERE, "regimes.json")), "utf8"))
+const { regimes: table, knownUnparsedAnnexes = {}, nonFreezeAnnexes = {}, nonFreezeRegimes = {}, supplements = [] } = JSON.parse(await readFile(arg("--regimes", join(HERE, "regimes.json")), "utf8"))
 const regimeId = (r) => r.base.slice(1) // "32014R0269" → "2014R0269"
 const consDate = (r) => r.consolidation.slice(-8).replace(/(\d{4})(\d\d)(\d\d)/, "$1-$2-$3")
 const refOf = (id) => (id.slice(0, 4) >= "2015" ? `${id.slice(0, 4)}/${+id.slice(5)}` : `${+id.slice(5)}/${id.slice(0, 4)}`)
@@ -238,6 +238,7 @@ await ensureMeta([...need])
 
 const rows = []
 const lineageRows = []
+const gapPool = [] // every entry of the final list with its source act: the supplement's name-absence rule reads it (also when the build is red)
 const derivedRows = [] // names split out of an alias list the OJ prints as one string (tag derived-split)
 let ambiguous = 0
 for (const [id, { entries, base: b }] of Object.entries(result)) {
@@ -269,6 +270,7 @@ for (const [id, { entries, base: b }] of Object.entries(result)) {
     const absent = ["sourceAct", "ojDate", "cellar"].filter((f) => !lin[f])
     if (absent.length) problems.push(`${eid}: lineage missing ${absent.join(",")}`)
     lineageRows.push(lin)
+    gapPool.push({ id: eid, celex: lin.sourceAct, ojDate: lin.ojDate, regime: id, annex: e.annex, section: e.section, no: e.no, names: e.names, freeze: !nonFreezeAnnexes[`${id}|${e.annex}`] && !nonFreezeRegimes[id] })
     const derived = new Map()
     // An entry whose only names are non-names (OJ-redacted "██████") keeps them: it still has lineage and the name never matches anything.
     const all = expandNames(e.names, { person: e.section === "P", derived })
@@ -328,6 +330,7 @@ const report = {
   problems,
 }
 await mkdir(OUT, { recursive: true })
+await writeFile(join(OUT, "gap-pool.json"), JSON.stringify(gapPool) + "\n") // names: stays in out/ with report.json, never in git
 await writeFile(join(OUT, "report.json"), JSON.stringify(report, null, 1) + "\n")
 if (problems.length) {
   console.error(`REFUSED: ${problems.length} problem(s)\n` + problems.slice(0, 20).join("\n"))
