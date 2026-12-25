@@ -359,7 +359,7 @@ test("gap rule is additive: a gap row stays when the FSF later carries it; it do
 })
 
 test("gap rule: over the line the OLDEST acts are held back first", () => {
-  const mk = (i, ojDate) => pe({ no: `g${i}`, ojDate, names: [`Backlog PERSON${i}X`] })
+  const mk = (i, ojDate) => pe({ no: `${ojDate === ago(80) ? "a" : "z"}${i}`, ojDate, names: [`Backlog PERSON${i}X`] }) // ids sort the other way round from age
   const pool = [...Array.from({ length: 1000 }, (_, i) => mk(i, ago(80))), ...Array.from({ length: 1000 }, (_, i) => mk(2000 + i, ago(5)))]
   const r = gap(pool)
   const dates = new Set(r.file.rows.map((x) => x.ojDate))
