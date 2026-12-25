@@ -17,7 +17,14 @@ function find(map, regime, annex, section, no) {
   return { key: keyOf(regime, annex, section, no), cur: hits.length ? hits.flatMap(([, v]) => v) : undefined }
 }
 
-export const keyOf = (regime, annex, section, no) => `${regime}|${annex}|${section || "-"}|${no}`
+/**
+ * Is an act newer than a consolidation dated `consDate`? A consolidated version carries the amendments IN FORCE by its
+ * date, so a known entry-into-force date decides. Only without one does the OJ date stand in (never a guessed "day after":
+ * that would call every act published on the consolidation date newer and turn its already-applied deletions red).
+ */
+export const actNewer = (ojDate, effective, consDate) => (effective ? effective > consDate : !(ojDate && ojDate <= consDate))
+
+export const keyOf =(regime, annex, section, no) => `${regime}|${annex}|${section || "-"}|${no}`
 
 /** @returns {{map: Map<string, object[]>}} key → entries (more than one = ambiguous across tables) */
 export function stateFrom(entries) {
@@ -84,6 +91,13 @@ export function applyAct(state, act, meta) {
       // within the annex (and section). The new entry takes the old one's slot, so nothing but that entry changes. The act is
       // refused when the old entry is not there exactly once, or when the new one drops the old primary name AND every old alias
       // would leave the list (a rename keeps the old name as an alias; a replacement that loses all of them is not a data change).
+      // Dated before the consolidation: the consolidation already carries this text and whatever later acts changed in the
+      // entry, so replaying it could only roll that back (and file a later-added alias as an "explained" removal).
+      // Same rule as replaceAll in build.mjs. `newer` unset (a direct caller) keeps the old behaviour.
+      if (act.newer === false) {
+        stats.already++
+        continue
+      }
       const prefix = `${op.regime}|${op.annex}|`
       // 881/2002 prints one list with no sections: an entry without a section matches whatever heading the act names.
       const hits = [...staged.entries()].filter(([k, v]) => k.startsWith(prefix) && (!op.section || !v[0].section || v[0].section === op.section) && v.some((x) => norm(x.names[0] ?? "") === norm(op.oldName)))

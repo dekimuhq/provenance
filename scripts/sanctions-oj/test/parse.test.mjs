@@ -4,7 +4,7 @@ import { parseHtml, text } from "../html.mjs"
 import { explodeName, parseRegime, splitHead } from "../parse.mjs"
 import { parseAct } from "../act.mjs"
 import { expandNames } from "../variants.mjs"
-import { applyAct, entriesOf, stateFrom } from "../layer.mjs"
+import { actNewer, applyAct, entriesOf, stateFrom } from "../layer.mjs"
 
 const cell = (...ps) => `<td>${ps.map((p) => `<p class="tbl-norm">${p}</p>`).join("")}</td>`
 const row = (no, name, info = "DOB: 1.1.1970", date = "1.1.2026") => `<tr>${cell(no)}${cell(...[].concat(name))}${cell(info)}${cell("reason")}${cell(date)}</tr>`
@@ -351,6 +351,22 @@ test("replace by quoted entry text: a half-read pair, a missing, ambiguous or un
   assert.equal(applyAct(s, { celex: "C", newer: true, ops: [op] }, null).conflicts.length, 1)
 })
 
+test("replace by quoted entry text: an act dated before the consolidation never rolls back what a later act changed", () => {
+  // The consolidation carries this act AND a later one that added the alias "Abu ALI". Replaying the older text would drop
+  // that alias as an "explained" removal; it must count as already applied and leave the entry as the consolidation has it.
+  const op = { op: "replaceNamed", regime: "R", annex: "I", section: "P", oldName: "Ali HASSAN", entry: { regime: "R", annex: "I", no: "", section: "P", names: ["Ali HASSAN", "Ali H"] }, text: "Ali HASSAN (alias Ali H)" }
+  const e = (no, names) => ({ regime: "R", annex: "I", section: "P", no, names, table: 0 })
+  const later = ["Ali HASSAN", "Ali H", "Abu ALI"]
+  const older = stateFrom([e("1", later)])
+  const r = applyAct(older, { celex: "C", newer: false, ops: [op] }, null)
+  assert.deepEqual([r.conflicts, r.replaced, r.already, r.removed], [[], 0, 1, []]) // no wrong "explained removal"
+  assert.deepEqual(entriesOf(older)[0].names, later)
+  // control: the same act newer than the consolidation does apply (and drops the alias it no longer prints)
+  const newer = stateFrom([e("1", later)])
+  assert.equal(applyAct(newer, { celex: "C", newer: true, ops: [op] }, null).replaced, 1)
+  assert.deepEqual(entriesOf(newer)[0].names, ["Ali HASSAN", "Ali H"])
+})
+
 test("replace by quoted entry text: 'born … in …' and '(formerly listed as)' qualifiers are not names; a name the act prints but the reader loses holds the act back", () => {
   const html = replaceAct([
     ["Mohamed Lakhal (alias (a) Lased Ben Heni, (b) Mohamed Aouani, (c) Abu Obeida). Date of birth: 5.2.1970.",
@@ -402,4 +418,15 @@ test("replaceNamed guard: the text before tidy is what counts, and names the rea
   const r2 = applyAct(s2, { celex: "C", newer: true, ops: [op(["Munir ADANOV"], "Munir ADANOV. Date of birth: 1.1.1970.")] }, null)
   assert.deepEqual(r2.conflicts, [])
   assert.deepEqual(r2.removed, [{ key: "2002R0881|I|-|n:m", names: ["Old Alias"] }])
+})
+
+test("actNewer: a consolidation carries what is in force by its date, so entry into force decides over the OJ date", () => {
+  // published on the consolidation date but in force the day after: NOT in it (the old OJ-date rule said it was)
+  assert.equal(actNewer("2099-01-01", "2099-01-02", "2099-01-01"), true)
+  // published earlier, in force by the date: in it
+  assert.equal(actNewer("2098-12-20", "2099-01-01", "2099-01-01"), false)
+  // no known entry into force: the OJ date stands in, as before
+  assert.equal(actNewer("2099-01-01", null, "2099-01-01"), false)
+  assert.equal(actNewer("2099-01-02", undefined, "2099-01-01"), true)
+  assert.equal(actNewer(null, null, "2099-01-01"), true) // undated: treated as newer, fail-closed
 })
