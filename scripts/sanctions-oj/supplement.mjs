@@ -226,9 +226,10 @@ export function buildSupplement({ added, previous = null, suppress = [], retired
     gapIds.delete(id)
     counts.gapDropped++
   }
-  // Rows only the name-absence rule keeps (previous rows whose entry is in today's pool) yield before the file is refused: a new
-  // listing of a later act cannot wait, they come back when there is room (not tombstoned). Oldest act first. gapEvicted counts entries.
-  const evictable = [...out.keys()].filter((id) => prevIds.has(id) && poolTwins.has(twinOfId(id))).sort(oldestFirst)
+  // Rows only the exemption kept (carried rows past KEEP_DAYS: on a normal day they would have aged out, and on a day the rule is down
+  // ageing is skipped) yield before the file is refused: a new listing of a later act cannot wait, they come back when there is room
+  // if the pool still has them (not tombstoned). Oldest act first. gapEvicted counts entries. Rows inside their 90 days never yield.
+  const evictable = [...out.keys()].filter((id) => prevIds.has(id) && out.get(id).every((r) => days(r.firstSeen, today) >= KEEP_DAYS)).sort(oldestFirst)
   for (const id of evictable) {
     if (total <= MAX_ROWS) break
     total -= out.get(id).length
@@ -293,7 +294,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     const got = text === null ? null : fsfNameSet(text)
     if (got && got.names.size >= MIN_FSF_NAMES) {
       const pool = await json(join(BUILD, "gap-pool.json"), null)
-      if (Array.isArray(pool)) {
+      if (Array.isArray(pool) && pool.length === 0) gapRule = "off: gap-pool.json is empty"
+      else if (Array.isArray(pool)) {
         gapPool = pool
         fsfNames = got.names
         gapRule = `on from ${GAP_FROM}: ${fsfFile} sha256:${createHash("sha256").update(text).digest("hex")}`

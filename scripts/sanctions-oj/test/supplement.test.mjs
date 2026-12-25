@@ -440,18 +440,29 @@ test("gap rule: a day the rule cannot run (no FSF copy yet) ages and tombstones 
   assert.equal(at({ fsfNames: fsfOf("Other"), previous: down.file, retired: down.retired }).file.rows.length, 1)
 })
 
-test("gap rule: when exempt rows fill the file, a big new act evicts the OLDEST of them (not tombstoned) instead of the whole publish being refused", () => {
-  const pool = Array.from({ length: 1700 }, (_, i) => pe({ no: `${i < 850 ? "a" : "z"}${i}`, ojDate: i < 850 ? ago(80) : ago(40), names: [`Backlog PERSON${i}X`] }))
-  const day1 = gap(pool)
+test("gap rule: when exempt rows (past 90 days, still not in the FSF) fill the file, a big new act evicts the OLDEST of them, not tombstoned, instead of the publish being refused", () => {
+  const pool = Array.from({ length: 1700 }, (_, i) => pe({ no: `${i < 850 ? "a" : "z"}${i}`, ojDate: i < 850 ? ago(120) : ago(100), names: [`Backlog PERSON${i}X`] }))
+  const old = ago(95)
+  const day1 = buildSupplement({ added: [], gapPool: pool, gapFrom: ago(200), fsfNames: fsfOf("Other"), today: old, buildSha256: "abc", fsfFileDate: ago(150) })
   assert.equal(day1.file.rows.length, 1700)
   const fresh = Array.from({ length: 600 }, (_, i) => add({ ojDate: ago(0), no: `n${i}`, names: [`Newact PERSON${i}Y`] }))
-  const day2 = gap(pool, { added: fresh, previous: day1.file })
-  assert.equal(names(day2).filter((n) => n.startsWith("Newact")).length, 600, "the new act is published whole")
-  assert.ok(day2.file.rows.length <= 2000)
-  assert.ok(day2.counts.gapEvicted > 0)
-  assert.deepEqual(day2.retired, {}, "evicted entries are not tombstoned, they return when there is room")
-  const kept80 = day2.file.rows.filter((x) => x.ojDate === ago(80)).length
-  assert.ok(kept80 < day2.file.rows.filter((x) => x.ojDate === ago(40)).length, "the oldest went first")
+  const day2 = buildSupplement({ added: fresh, gapPool: pool, gapFrom: ago(200), fsfNames: fsfOf("Other"), previous: day1.file, today: TODAY, buildSha256: "abc", fsfFileDate: ago(10) })
+  assert.equal(day2.file.rows.filter((x) => x.name.startsWith("Newact")).length, 600, "the new act is published whole")
+  assert.equal(day2.file.rows.length, 2000)
+  assert.equal(day2.counts.gapEvicted, 300)
+  assert.deepEqual(day2.retired, {}, "evicted entries are not tombstoned")
+  assert.equal(day2.file.rows.filter((x) => x.ojDate === ago(120)).length, 550, "the 300 oldest went first")
+  // the same overflow on a day the rule cannot run (no FSF copy yet)
+  const down = buildSupplement({ added: fresh, gapPool: pool, gapFrom: ago(200), fsfNames: null, previous: day1.file, today: TODAY, buildSha256: "abc", fsfFileDate: ago(10) })
+  assert.equal(down.file.rows.length, 2000)
+  assert.deepEqual(down.retired, {})
+})
+
+test("gap rule: rows still inside their 90 days are never evicted, the overflow is refused loudly as before", () => {
+  const first = Array.from({ length: 1700 }, (_, i) => add({ ojDate: ago(2), no: `a${i}`, names: [`Actone PERSON${i}X`] }))
+  const day1 = run({ added: first, fsfFileDate: ago(10) })
+  const fresh = Array.from({ length: 600 }, (_, i) => add({ ojDate: ago(0), no: `n${i}`, names: [`Newact PERSON${i}Y`] }))
+  assert.throws(() => run({ added: [...first, ...fresh], previous: day1.file, fsfFileDate: ago(10) }), /refusing to publish/)
 })
 
 test("gap rule: the same entry stored with a section-less id (replaceNamed) keeps its exemption and is not doubled by the pool's person spelling", () => {
