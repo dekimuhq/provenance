@@ -429,3 +429,38 @@ test("gap rule: an entry already carried, suppressed or retired under ANOTHER id
   // retired (tombstone) under the other spelling
   assert.equal(gap([e], { retired: { [idOf]: ago(5) } }).file.rows.length, 0)
 })
+
+test("gap rule: a day the rule cannot run (no FSF copy yet) ages and tombstones nothing; the next day the row is still there", () => {
+  const first = gap([pe({})])
+  const later = new Date(Date.parse(TODAY) + 91 * 86_400_000).toISOString().slice(0, 10)
+  const at = (o) => buildSupplement({ added: [], gapPool: [pe({})], gapFrom: ago(90), previous: first.file, today: later, buildSha256: "abc", fsfFileDate: ago(10), retired: {}, ...o })
+  const down = at({ fsfNames: null })
+  assert.equal(down.file.rows.length, 1)
+  assert.deepEqual(down.retired, {}, "nothing tombstoned")
+  assert.equal(at({ fsfNames: fsfOf("Other"), previous: down.file, retired: down.retired }).file.rows.length, 1)
+})
+
+test("gap rule: when exempt rows fill the file, a big new act evicts the OLDEST of them (not tombstoned) instead of the whole publish being refused", () => {
+  const pool = Array.from({ length: 1700 }, (_, i) => pe({ no: `${i < 850 ? "a" : "z"}${i}`, ojDate: i < 850 ? ago(80) : ago(40), names: [`Backlog PERSON${i}X`] }))
+  const day1 = gap(pool)
+  assert.equal(day1.file.rows.length, 1700)
+  const fresh = Array.from({ length: 600 }, (_, i) => add({ ojDate: ago(0), no: `n${i}`, names: [`Newact PERSON${i}Y`] }))
+  const day2 = gap(pool, { added: fresh, previous: day1.file })
+  assert.equal(names(day2).filter((n) => n.startsWith("Newact")).length, 600, "the new act is published whole")
+  assert.ok(day2.file.rows.length <= 2000)
+  assert.ok(day2.counts.gapEvicted > 0)
+  assert.deepEqual(day2.retired, {}, "evicted entries are not tombstoned, they return when there is room")
+  const kept80 = day2.file.rows.filter((x) => x.ojDate === ago(80)).length
+  assert.ok(kept80 < day2.file.rows.filter((x) => x.ojDate === ago(40)).length, "the oldest went first")
+})
+
+test("gap rule: the same entry stored with a section-less id (replaceNamed) keeps its exemption and is not doubled by the pool's person spelling", () => {
+  const names1 = ["Ivan Ivanovich PETROV"]
+  const asDate = add({ ojDate: ago(1), section: "", no: "", names: names1 }) // what a replaceNamed act printed
+  const first = run({ added: [asDate], fsfFileDate: ago(10) })
+  assert.equal(first.file.rows.length > 0, true)
+  const later = new Date(Date.parse(TODAY) + 91 * 86_400_000).toISOString().slice(0, 10)
+  const poolE = pe({ section: "P", no: "57", ojDate: ago(1), names: names1 })
+  const r = buildSupplement({ added: [], gapPool: [poolE], gapFrom: ago(90), fsfNames: fsfOf("Other"), previous: first.file, today: later, buildSha256: "abc", fsfFileDate: ago(10), retired: {} })
+  assert.equal(r.file.rows.length, first.file.rows.length, "still screened at day 91 and not doubled")
+})

@@ -81,14 +81,20 @@ export const rowsSha256 = (rows) =>
  */
 export const carriedBy = (fsfNames, keys) => fsfNames.has(keys[0]) || keys.filter((n) => fsfNames.has(n)).length * 2 >= keys.length
 
-/** regime|annex|h8 of an `added`-shaped entry: its identity apart from the id's celex/section/number spelling (h8 hashes the screened names). */
-export function twinOf(a) {
-  const keys = new Set()
-  for (const n of expandNames(a.names ?? [], { person: a.section === "P" })) {
-    const norm = normaliseName(n)
-    if (!isJunkName(n) && norm.length >= MIN_NAME) keys.add(norm)
-  }
-  return `${a.regime}|${a.annex}|${createHash("sha256").update([...keys].sort().join("\n")).digest("hex").slice(0, 8)}`
+/**
+ * regime|annex|h8 of an `added`-shaped entry: its identity apart from the id's celex/section/number spelling (h8 hashes the screened
+ * names). Two values, one with person-only variants and one without: a replaceNamed act does not print the section, so the date rule
+ * may have hashed the same entry as a non-person while the pool knows it is one.
+ */
+export function twinsOf(a) {
+  return [true, false].map((person) => {
+    const keys = new Set()
+    for (const n of expandNames(a.names ?? [], { person })) {
+      const norm = normaliseName(n)
+      if (!isJunkName(n) && norm.length >= MIN_NAME) keys.add(norm)
+    }
+    return `${a.regime}|${a.annex}|${createHash("sha256").update([...keys].sort().join("\n")).digest("hex").slice(0, 8)}`
+  })
 }
 
 /** The pool entries the FSF does not carry, in the shape of an `added` row (gap: true). Freeze annexes with a source act dated on/after the floor only. */
@@ -108,13 +114,13 @@ export function gapRowsOf(pool, fsfNames, gapFrom) {
  * @param {{added: object[], previous?: {rows: object[]}|null, suppress?: Iterable<string>, retired?: Record<string,string>, today: string, buildSha256: string, fsfFileDate: string, now?: string, fsfNames?: Set<string>|null}} p
  *   fsfNames: normalised names of the FSF copy dated fsfFileDate; gapPool: build's gap-pool.json; gapFrom: the rule's floor date. Any of
  *   fsfNames/gapFrom missing = the name-absence rule is off.
- * @returns {{file: object, counts: object, retired: Record<string,string>}} counts: rows, newRows, gapRows, gapDropped, droppedJunk, nameless, aged, suppressed, invalid
+ * @returns {{file: object, counts: object, retired: Record<string,string>}} counts: rows, newRows, gapRows, gapDropped, gapEvicted, droppedJunk, nameless, aged, suppressed, invalid
  */
 export function buildSupplement({ added, previous = null, suppress = [], retired = {}, today, buildSha256, fsfFileDate, now, fsfNames = null, gapPool = [], gapFrom = null }) {
   // The apps need a non-empty buildSha256: without the build's hash there is nothing to publish.
   if (typeof buildSha256 !== "string" || !buildSha256) throw new Error("refusing to publish: the build gave no snapshotSha256")
   if (!isDay(fsfFileDate)) throw new Error("refusing to publish: no valid FSF file date")
-  const counts = { rows: 0, newRows: 0, gapRows: 0, gapDropped: 0, droppedJunk: 0, nameless: 0, aged: 0, suppressed: 0, invalid: 0 }
+  const counts = { rows: 0, newRows: 0, gapRows: 0, gapDropped: 0, gapEvicted: 0, droppedJunk: 0, nameless: 0, aged: 0, suppressed: 0, invalid: 0 }
   // Rows carried forward are checked like new ones: a bad row in the stored copy must not poison the file.
   const prevRows = (previous?.rows ?? []).filter((r) => validRow(r) || (counts.invalid++, false))
   const out = new Map() // id -> rows
@@ -125,9 +131,12 @@ export function buildSupplement({ added, previous = null, suppress = [], retired
   // "until that list includes them", so one the FSF never carries must not drop at day 90 (legal review 25-12). They leave when the FSF
   // carries them (the apps expire the row, and the entry leaves the pool), a later act deletes them, or the founder suppresses them.
   const pool = fsfNames && isDay(gapFrom) ? gapRowsOf(gapPool, fsfNames, gapFrom) : []
-  const poolTwins = new Set(pool.map(twinOf))
+  const poolTwins = new Set(pool.flatMap(twinsOf))
   // A row leaves at firstSeen + 90 days, and an act still in `added` must not bring it back the next day.
-  const aged = new Set(prevRows.filter((r) => days(r.firstSeen, today) >= KEEP_DAYS && !poolTwins.has(`${r.regime}|${r.annex}|${r.id.split(":").at(-1)}`)).map((r) => r.id))
+  // A day the rule is configured but cannot run (no FSF copy for the new file date yet, no pool) has no pool to exempt from: age nothing
+  // that day, or every gap row of 90 days would be tombstoned for a year by a missing file. Over-screening for a day is the safe side.
+  const ruleDown = isDay(gapFrom) && !fsfNames
+  const aged = new Set(ruleDown ? [] : prevRows.filter((r) => days(r.firstSeen, today) >= KEEP_DAYS && !poolTwins.has(`${r.regime}|${r.annex}|${r.id.split(":").at(-1)}`)).map((r) => r.id))
   for (const id of aged) gone[id] ??= today
   // An entry's identity apart from its id: the date rule and the pool can spell the same entry's id differently (the section and
   // number a replaceNamed act does not print), but both hash the same names. regime|annex|h8 of every id already carried, aged out,
@@ -175,16 +184,16 @@ export function buildSupplement({ added, previous = null, suppress = [], retired
     const byGap = a.gap === true
     const byDate = !byGap && (!ojDate || (ojDate >= fsfFileDate && days(ojDate, today) <= WINDOW_DAYS))
     if (!prevIds.has(id) && !byDate && !byGap) continue
-    const twin = `${a.regime}|${a.annex}|${h8}`
+    const twins = [`${a.regime}|${a.annex}|${h8}`, ...twinsOf(a)]
     if (skip(id)) continue // retired (aged out or suppressed earlier) or suppressed now
-    if (byGap && (taken.has(twin) || knownTwins.has(twin))) continue // already carried, taken today, suppressed or retired, maybe under another id spelling
+    if (byGap && twins.some((t) => taken.has(t) || knownTwins.has(t))) continue // already carried, taken today, suppressed or retired, maybe under another id spelling
     const firstSeen = firstSeenOf.get(id) ?? today
     const rows = [...kept.values()].map((name) => ({ id, name, celex: a.celex, ojDate, firstSeen, regime: a.regime, annex: a.annex, status: a.status === "applied" ? "applied" : "held" }))
     const good = rows.filter(validRow)
     counts.invalid += rows.length - good.length
     if (!good.length) continue
     fresh.add(id)
-    taken.add(twin)
+    for (const t of twins) taken.add(t)
     if (byGap && !prevIds.has(id)) gapIds.add(id)
     out.set(id, good)
   }
@@ -205,7 +214,7 @@ export function buildSupplement({ added, previous = null, suppress = [], retired
   counts.suppressed = suppressedHit.size
 
   // The apps refuse a file over the cap outright (SUPPLEMENT_MAX_ROWS in @dekimuhq/sanctions), so a backlog of name-absence entries
-  // must never push out today's rows: drop NEW gap entries (last id first) until the file is GAP_RESERVE under the cap, so the date
+  // must never push out today's rows: drop NEW gap entries (oldest act first) until the file is GAP_RESERVE under the cap, so the date
   // rule of a later day (which cannot be dropped) still fits. The OLDEST acts are held back first (newer listings matter more); they are
   // tried again tomorrow. gapDropped counts entries, not rows.
   let total = [...out.values()].reduce((n, v) => n + v.length, 0)
@@ -216,6 +225,15 @@ export function buildSupplement({ added, previous = null, suppress = [], retired
     out.delete(id)
     gapIds.delete(id)
     counts.gapDropped++
+  }
+  // Rows only the name-absence rule keeps (previous rows whose entry is in today's pool) yield before the file is refused: a new
+  // listing of a later act cannot wait, they come back when there is room (not tombstoned). Oldest act first. gapEvicted counts entries.
+  const evictable = [...out.keys()].filter((id) => prevIds.has(id) && poolTwins.has(twinOfId(id))).sort(oldestFirst)
+  for (const id of evictable) {
+    if (total <= MAX_ROWS) break
+    total -= out.get(id).length
+    out.delete(id)
+    counts.gapEvicted++
   }
   const rows = [...out.values()].flat().sort((x, y) => (x.id < y.id ? -1 : x.id > y.id ? 1 : x.name < y.name ? -1 : x.name > y.name ? 1 : 0))
   if (rows.length > MAX_ROWS) throw new Error(`refusing to publish: ${rows.length} rows is over the ${MAX_ROWS} cap`)
