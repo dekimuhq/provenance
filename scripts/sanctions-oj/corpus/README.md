@@ -14,6 +14,7 @@ node scripts/sanctions-oj/corpus/run.mjs --matcher sanctions.bundle.mjs --fsf fs
 ```
 
 - **A** 300 FSF name rows drawn with seed 20261222 (a Mulberry32 stream), each exact, UPPER-CASE, with a legal form, word-reversed and with one letter dropped. **B** near-match fixtures, **C** benign names (`fixtures.json`). **D** every 2- and 3-letter acronym plus 3,000 seeded 4-letter ones.
+- **Person test (census):** "by name" counts one shared name, and a shared generic alias could hide a lost entity (business-legal N1). `census.person` re-tests every by-name entity: a covering entry must hold the entity's first-listed name or its longest Latin name, or share at least half of its Latin names. Failures are listed by id in `results` and with names in `--names-out` (`personFail`), and each is read by hand. The by-name figure stays beside it.
 - **Census:** every FSF entity, not a sample. Covered "by name" = a route-2 entry holds a name whose normalised form equals one of the entity's FSF names; "fuzzy" = only a matcher hit; "none" = neither. Every entity that is not "by name" is read by hand against the Official Journal and the result is kept in the legal record.
 - `results/*.json` hold counts and ids only. Names stay in the `--names-out` file, which is not committed here.
 - The corpus of 22 Dec lived only in a session scratchpad. This one is a re-creation with the same method and seed, not the same draw: numbers differ from the 22 Dec report for that reason.
