@@ -17,6 +17,12 @@ function find(map, regime, annex, section, no) {
   return { key: keyOf(regime, annex, section, no), cur: hits.length ? hits.flatMap(([, v]) => v) : undefined }
 }
 
+/** The dates (d.m.yyyy) and years in the leading part of parsed `dob` strings, before the next field (place of birth, nationality, …). */
+const dobTokens = (dobs) => [...new Set(dobs.flatMap((d) => {
+  const head = d.split(/Place of birth|Nationality|Address|Passport|National identification|Other information|Date of designation/i)[0]
+  return [...head.matchAll(/\d{1,2}\.\d{1,2}\.\d{4}|\d{4}/g)].flatMap((m) => (m[0].length === 4 ? [m[0]] : [m[0], m[0].slice(-4)]))
+}))]
+
 /**
  * Is an act newer than a consolidation dated `consDate`? A consolidated version carries the amendments IN FORCE by its
  * date, so a known entry-into-force date decides. Only without one does the OJ date stand in (never a guessed "day after":
@@ -45,6 +51,7 @@ export function applyAct(state, act, meta) {
   const stats = { added: 0, replaced: 0, deleted: 0, already: 0 }
   const removed = [] // entries this act deletes: the build keeps them as the explanation for an FSF entry route 2 lacks
   const conflicts = []
+  const replacements = [] // replaceNamed before/after (names lost, dates of birth), kept in report.json
   const lineage = { celex: act.celex, marker: "act", ojDate: meta?.ojDate ?? act.ojDate, effective: meta?.effective ?? null, eli: meta?.eli ?? null }
   for (const op of act.ops) {
     if (op.op === "delete") {
@@ -68,7 +75,8 @@ export function applyAct(state, act, meta) {
       const prefix = `${op.regime}|${op.annex}|`
       for (const name of op.names) {
         // Primary name only: an alias that equals another person's name must not delete that person.
-        const hits = [...staged.entries()].filter(([k, v]) => k.startsWith(prefix) && (!op.section || v[0].section === op.section) && v.some((x) => norm(x.names[0] ?? "") === norm(name)))
+      // 881/2002 prints one list with no sections: an entry without a section matches whatever heading the act names (as in replaceNamed).
+        const hits = [...staged.entries()].filter(([k, v]) => k.startsWith(prefix) && (!op.section || !v[0].section || v[0].section === op.section) && v.some((x) => norm(x.names[0] ?? "") === norm(name)))
         if (hits.length > 1) conflicts.push(`deleteNamed ${prefix}: "${name}" matches ${hits.length} entries`)
         else if (!hits.length) {
           // Older than the consolidation: it already reflects the deletion. Newer: the entry should be there to delete.
@@ -123,7 +131,26 @@ export function applyAct(state, act, meta) {
           if (lost.length === cur[0].names.length) conflicts.push(`replaceNamed ${k}: replacement shares no name with "${op.oldName}"`)
           else if (dropped.length) conflicts.push(`replaceNamed ${k}: the act still prints ${dropped.map((n) => `"${n}"`).join(", ")} but the reader lost it`)
           else {
-            staged.set(k, [{ ...op.entry, no: cur[0].no, section: cur[0].section, table: cur[0].table, lineage }])
+            // Dates of birth (route 2 condition C3). The parsed `dob` is the text after "Date of birth", so only its leading part (up to the
+            // next field) holds dates: compare the dates and years in it. One the replacement drops with no date in its place, or one the act
+            // still prints but the reader lost, refuses the act. A corrected date (old one not printed any more, new one present) applies and
+            // is kept in `replacements` for review.
+            const dobBefore = cur[0].dob ?? []
+            const dobAfter = op.entry.dob ?? []
+            const before = dobTokens(dobBefore)
+            const after = dobTokens(dobAfter)
+            const dobLost = before.filter((t) => !after.includes(t))
+            if (dobLost.length && !after.length) {
+              conflicts.push(`replaceNamed ${k}: the replacement drops the date of birth`)
+              continue
+            }
+            if (dobLost.some((t) => printed.includes(t))) {
+              conflicts.push(`replaceNamed ${k}: the act still prints a date of birth but the reader lost it`)
+              continue
+            }
+            // Lineage (condition C2): the entry keeps the chain to what it replaced, and its original listing date.
+            staged.set(k, [{ ...op.entry, no: cur[0].no, section: cur[0].section, table: cur[0].table, listedOn: op.entry.listedOn || cur[0].listedOn || "", lineage: { ...lineage, replaces: cur[0].lineage ?? { marker: "base" } } }])
+            replacements.push({ key: k, celex: act.celex, namesLost: lost, dobLost, dobBefore, dobAfter })
             stats.replaced++
             // Names the act drops from this entry (an alias retired, a spelling corrected) are explained removals for the FSF comparison.
             if (lost.length) removed.push({ key: k, names: lost })
@@ -174,7 +201,7 @@ export function applyAct(state, act, meta) {
   }
   if (conflicts.length) return { ...stats, conflicts }
   state.map = staged
-  return { ...stats, removed, conflicts: [] }
+  return { ...stats, removed, replacements, conflicts: [] }
 }
 
 export const entriesOf = (state) => [...state.map.values()].flat()

@@ -446,3 +446,49 @@ test("act: a goods list printed as numbered points (CAS numbers) is not read as 
   assert.equal(mixed.ops[0].entries.length, 2)
   assert.deepEqual(mixed.notNames, [])
 })
+
+test("replaceNamed C2/C3: the replaced entry keeps its chain and listing date; a lost date of birth refuses the act", () => {
+  const base = { regime: "R", annex: "I", section: "P", no: "1", table: 0, names: ["Ali HASSAN", "Ali H"], dob: ["1.1.1970"], listedOn: "2015-03-02", lineage: { celex: "OLD", marker: "act", ojDate: "2015-03-02" } }
+  const op = (dob, text) => ({ op: "replaceNamed", regime: "R", annex: "I", section: "P", oldName: "Ali HASSAN", entry: { regime: "R", annex: "I", no: "", section: "P", names: ["Ali HASSAN", "Ali H"], dob, listedOn: "" }, text })
+  const act = (o) => ({ celex: "NEW", ojDate: "2026-12-22", newer: true, ops: [o] })
+  // C2: lineage points back to the replaced entry, the original listing date survives
+  const s = stateFrom([{ ...base }])
+  const r = applyAct(s, act(op(["1.1.1970"], "Ali HASSAN (alias Ali H). Date of birth: 1.1.1970.")), null)
+  assert.deepEqual(r.conflicts, [])
+  const e = entriesOf(s)[0]
+  assert.equal(e.lineage.celex, "NEW")
+  assert.equal(e.lineage.replaces.celex, "OLD")
+  assert.equal(e.listedOn, "2015-03-02")
+  assert.deepEqual(r.replacements.map((x) => [x.celex, x.dobBefore, x.dobAfter]), [["NEW", ["1.1.1970"], ["1.1.1970"]]])
+  // a base entry with no act marker is recorded as the base
+  const s0 = stateFrom([{ ...base, lineage: null }])
+  applyAct(s0, act(op(["1.1.1970"], "Ali HASSAN (alias Ali H). Date of birth: 1.1.1970.")), null)
+  assert.deepEqual(entriesOf(s0)[0].lineage.replaces, { marker: "base" })
+  // C3: the replacement has no date of birth at all: refused, state untouched
+  const lost = stateFrom([{ ...base }])
+  const rl = applyAct(lost, act(op([], "Ali HASSAN (alias Ali H).")), null)
+  assert.match(rl.conflicts[0], /drops the date of birth/)
+  assert.equal(entriesOf(lost)[0].lineage.celex, "OLD")
+  // C3: the act still prints the old date but the reader returned another: refused
+  const parsed = stateFrom([{ ...base }])
+  const rp = applyAct(parsed, act(op(["2.2.1971"], "Ali HASSAN (alias Ali H). Date of birth: 1.1.1970; 2.2.1971.")), null)
+  assert.match(rp.conflicts[0], /still prints a date of birth/)
+  // C3: a corrected date (old one no longer printed, new one present) applies and is recorded
+  const fixed = stateFrom([{ ...base }])
+  const rf = applyAct(fixed, act(op(["1.1.1971"], "Ali HASSAN (alias Ali H). Date of birth: 1.1.1971.")), null)
+  assert.deepEqual([rf.conflicts, rf.replacements[0].dobLost], [[], ["1.1.1970", "1970"]])
+})
+
+test("deleteNamed C9: an entry with no section (881/2002) is deleted under any heading; a newer act with no match is refused, not silently skipped", () => {
+  const e = (section, names) => ({ regime: "2002R0881", annex: "I", section, no: "n:" + names[0], names, table: 0 })
+  const op = { op: "deleteNamed", regime: "2002R0881", annex: "I", section: "P", names: ["Gone PERSON"] }
+  const s = stateFrom([e("", ["Gone PERSON"]), e("", ["Other PERSON"])])
+  const r = applyAct(s, { celex: "C", newer: true, ops: [op] }, null)
+  assert.deepEqual([r.conflicts, r.deleted], [[], 1])
+  assert.deepEqual(entriesOf(s).map((x) => x.names[0]), ["Other PERSON"])
+  // a section that DOES differ still does not match (a different table)
+  const t = stateFrom([e("E", ["Gone PERSON"])])
+  assert.equal(applyAct(t, { celex: "C", newer: true, ops: [op] }, null).conflicts.length, 1)
+  // the person is not there at all and the act is newer: refused
+  assert.equal(applyAct(stateFrom([]), { celex: "C", newer: true, ops: [op] }, null).conflicts.length, 1)
+})
