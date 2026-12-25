@@ -15,6 +15,8 @@ function setup(added) {
   const remote = join(d, "remote.git")
   assert.equal(spawnSync("git", ["init", "-q", "--bare", "-b", "main", remote]).status, 0)
   mkdirSync(join(d, "build"))
+  mkdirSync(join(d, "keep", "oj-check"), { recursive: true })
+  writeFileSync(join(d, "keep", "oj-check", "state.json"), JSON.stringify({ fsfFileDate: "2099-01-01", readActs: {}, seen: {} }))
   writeFileSync(join(d, "build", "report.json"), JSON.stringify({ snapshotSha256: "e".repeat(64), added }))
   const run = (env = {}) => spawnSync("bash", [PUSH], { encoding: "utf8", env: { ...process.env, SUPPLEMENT_REMOTE: remote, OJ_KEEP: join(d, "keep"), OJ_BUILD: join(d, "build"), SUPPLEMENT_TODAY: "2099-03-02", SUPPLEMENT_NOW: "2099-03-02T06:00:00.000Z", ...env } })
   return { d, remote, run }
@@ -74,7 +76,8 @@ test("push: out/ wiped (no local previous) still keeps the rows the clone holds,
   assert.equal(run().status, 0)
   // The act leaves report.added and the box's state is wiped; the remote copy is the only previous.
   writeFileSync(join(d, "build", "report.json"), JSON.stringify({ snapshotSha256: "e".repeat(64), added: [row({})] }))
-  rmSync(join(d, "keep"), { recursive: true })
+  rmSync(join(d, "keep", "supplement"), { recursive: true })
+  rmSync(join(d, "keep", "supplement-repo"), { recursive: true })
   const r = run({ SUPPLEMENT_TODAY: "2099-03-03" })
   assert.equal(r.status, 0, r.stderr)
   assert.equal(JSON.parse(remoteFile(remote, "supplement.json")).rows.length, 2, "Olga SIDOROVA kept")

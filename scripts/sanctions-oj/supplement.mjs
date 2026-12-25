@@ -2,7 +2,10 @@
 // Official Journal supplement (plan 2026-12-25-sanctions-oj-supplement): the additive rows the apps screen until the EU FSF file
 // carries the names. Built from report.json's `added` list after build.mjs and oj-check.mjs, green or red.
 //
-//   node scripts/sanctions-oj/supplement.mjs [--build DIR] [--state DIR] [--today YYYY-MM-DD] [--suppress FILE] [--previous-fallback FILE]
+//   node scripts/sanctions-oj/supplement.mjs [--build DIR] [--state DIR] [--today YYYY-MM-DD] [--suppress FILE] [--previous-fallback FILE] [--fsf-date YYYY-MM-DD]
+//   --fsf-date: the FSF file date the apps screen with; default <state>/oj-check/state.json fsfFileDate (a missing or invalid one
+//     stops the run). NEW rows come only from entries dated on or after it (an act the apps' FSF already carries is not a new
+//     addition); rows already in the file are never filtered by it, so moving the date can never remove one.
 //   --suppress: the private repo's suppress.json: [{"id":"oj:…","reason":"…","on":"YYYY-MM-DD","by":"founder"}] (plain id strings
 //     and {"ids":[…]} also work); absent file = none.
 //   --previous-fallback: the clone's supplement.json (already fast-forwarded). Used as `previous` only when the local
@@ -25,7 +28,7 @@ import { fileURLToPath } from "node:url"
 import { normaliseName } from "./normalise.mjs"
 import { expandNames, isJunkName } from "./variants.mjs"
 
-export const WINDOW_DAYS = 30 // an act older than this on first sight is not a "recent addition" (the FSF carries it)
+export const WINDOW_DAYS = 30 // an act older than this on first sight is not a "recent addition" (upper bound next to the FSF file date)
 export const KEEP_DAYS = 90
 export const RETIRED_DAYS = 365 // a tombstone older than this is forgotten (the build's `added` list never reaches back that far)
 export const MAX_ROWS = 2000
@@ -54,12 +57,13 @@ export const rowsSha256 = (rows) =>
   `sha256:${createHash("sha256").update([...new Set(rows.map((r) => `${r.id}|${normaliseName(r.name)}`))].sort().join("\n"), "utf8").digest("hex")}`
 
 /**
- * @param {{added: object[], previous?: {rows: object[]}|null, suppress?: Iterable<string>, retired?: Record<string,string>, today: string, buildSha256: string, now?: string}} p
+ * @param {{added: object[], previous?: {rows: object[]}|null, suppress?: Iterable<string>, retired?: Record<string,string>, today: string, buildSha256: string, fsfFileDate: string, now?: string}} p
  * @returns {{file: object, counts: object, retired: Record<string,string>}} counts: rows, newRows, droppedJunk, nameless, aged, suppressed, invalid
  */
-export function buildSupplement({ added, previous = null, suppress = [], retired = {}, today, buildSha256, now }) {
+export function buildSupplement({ added, previous = null, suppress = [], retired = {}, today, buildSha256, fsfFileDate, now }) {
   // The apps need a non-empty buildSha256: without the build's hash there is nothing to publish.
   if (typeof buildSha256 !== "string" || !buildSha256) throw new Error("refusing to publish: the build gave no snapshotSha256")
+  if (!isDay(fsfFileDate)) throw new Error("refusing to publish: no valid FSF file date")
   const counts = { rows: 0, newRows: 0, droppedJunk: 0, nameless: 0, aged: 0, suppressed: 0, invalid: 0 }
   // Rows carried forward are checked like new ones: a bad row in the stored copy must not poison the file.
   const prevRows = (previous?.rows ?? []).filter((r) => validRow(r) || (counts.invalid++, false))
@@ -98,8 +102,10 @@ export function buildSupplement({ added, previous = null, suppress = [], retired
     const id = `oj:${part(a.celex)}:${part(a.regime)}:${part(a.annex)}:${part(a.section)}:${part(a.no)}:${h8}`
     if (out.has(id)) continue // the same entry printed twice in one build
     const ojDate = dayOf(a.ojDate)
-    // An act older than the window is skipped unless an earlier run already took it: a first run must not load months of history.
-    if (ojDate && days(ojDate, today) > WINDOW_DAYS && !prevIds.has(id)) continue
+    // A NEW row needs an act dated on or after the FSF file date (the same inclusive test as oj-check's inWindow: the FSF the apps
+    // screen with carries older acts) and within the window (a first run must not load months of history). An id an earlier
+    // run already took skips both, so its status still updates and a later FSF date never removes it.
+    if (!prevIds.has(id) && ojDate && (ojDate < fsfFileDate || days(ojDate, today) > WINDOW_DAYS)) continue
     if (skip(id)) continue // retired (aged out or suppressed earlier) or suppressed now
     const firstSeen = firstSeenOf.get(id) ?? today
     const rows = [...kept.values()].map((name) => ({ id, name, celex: a.celex, ojDate, firstSeen, regime: a.regime, annex: a.annex, status: a.status === "applied" ? "applied" : "held" }))
@@ -129,7 +135,7 @@ export function buildSupplement({ added, previous = null, suppress = [], retired
   if (rows.length > MAX_ROWS) throw new Error(`refusing to publish: ${rows.length} rows is over the ${MAX_ROWS} cap`)
   counts.rows = rows.length
   counts.newRows = rows.filter((r) => !prevIds.has(r.id)).length
-  return { file: { v: 1, builtAt: now ?? new Date().toISOString(), buildSha256, rows }, counts, retired: gone }
+  return { file: { v: 1, builtAt: now ?? new Date().toISOString(), buildSha256, fsfFileDate, rows }, counts, retired: gone }
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
@@ -140,6 +146,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const TODAY = arg("--today", new Date().toISOString().slice(0, 10))
   const SUPPRESS = arg("--suppress", null)
   const FALLBACK = arg("--previous-fallback", null)
+  const FSF_ARG = arg("--fsf-date", null)
   const NOW = arg("--now", undefined) // fixes builtAt for tests
   const summaryPath = join(BUILD, "supplement.json")
   // A summary from an earlier day must never be read as today's: clear it first, and leave {ok:false} when nothing is built.
@@ -162,6 +169,9 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const report = await json(join(BUILD, "report.json"), null)
   if (!report || !Array.isArray(report.added)) await die("no report.json with an added list (the build crashed or predates the check)")
   if (typeof report.snapshotSha256 !== "string" || !report.snapshotSha256) await die("report.json has no snapshotSha256: nothing to publish")
+  // The FSF file date the box's OJ check works from (the apps' FSF is at or near it). Without it nothing is published.
+  const fsfFileDate = FSF_ARG ?? (await json(join(STATE, "oj-check", "state.json"), null))?.fsfFileDate
+  if (!isDay(fsfFileDate)) await die("no valid FSF file date (--fsf-date, or fsfFileDate in <state>/oj-check/state.json)")
   const dir = join(STATE, "supplement")
   const path = join(dir, "supplement.json")
   // The local copy when there is one; else the clone's (fast-forwarded by supplement-push.sh); else the first run. A file that exists
@@ -177,7 +187,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   if (!ids || ids.includes(null)) await die("suppress.json: expected an array of ids or of {id,…} objects")
   let res
   try {
-    res = buildSupplement({ added: report.added, previous, suppress: ids, retired, today: TODAY, buildSha256: report.snapshotSha256, now: NOW })
+    res = buildSupplement({ added: report.added, previous, suppress: ids, retired, today: TODAY, buildSha256: report.snapshotSha256, fsfFileDate, now: NOW })
   } catch (e) {
     await die(e.message)
   }
