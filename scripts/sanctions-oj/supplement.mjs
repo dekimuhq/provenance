@@ -1,0 +1,196 @@
+#!/usr/bin/env node
+// Official Journal supplement (plan 2026-12-25-sanctions-oj-supplement): the additive rows the apps screen until the EU FSF file
+// carries the names. Built from report.json's `added` list after build.mjs and oj-check.mjs, green or red.
+//
+//   node scripts/sanctions-oj/supplement.mjs [--build DIR] [--state DIR] [--today YYYY-MM-DD] [--suppress FILE] [--previous-fallback FILE]
+//   --suppress: the private repo's suppress.json: [{"id":"oj:…","reason":"…","on":"YYYY-MM-DD","by":"founder"}] (plain id strings
+//     and {"ids":[…]} also work); absent file = none.
+//   --previous-fallback: the clone's supplement.json (already fast-forwarded). Used as `previous` only when the local
+//     <state>/supplement/supplement.json is missing, so a wiped out/ never removes rows by absence.
+//
+// Out: <state>/supplement/supplement.json (names; stays on this box until supplement-push.sh sends it to the PRIVATE repo
+//      dekimuhq/sanctions-supplement), <state>/supplement/retired.json (id -> date, local only) and <build>/supplement.json
+//      (counts + rowsSha256 only, for record.mjs: no name ever reaches git; {ok:false,error} when nothing could be built).
+//
+// Additive only. The box never looks at the FSF file date or at oj-check's readActs: that is the apps' job (a row leaves the apps'
+// view only once the FSF carries every name of it). A row leaves THIS file only at firstSeen + 90 days or by founder suppress,
+// never because it is absent from today's `added` (an act dropping out of report.added keeps its rows). An id that left that way is
+// retired (tombstone): it is never added again.
+// Row = one name of one entry; rows of one entry share the id `oj:<celex>:<regime>:<annex>:<section>:<no>:<h8>`, h8 = first 8 hex of
+// sha256 over the entry's sorted, de-duplicated normalised names joined by "\n".
+import { createHash } from "node:crypto"
+import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises"
+import { dirname, join } from "node:path"
+import { fileURLToPath } from "node:url"
+import { normaliseName } from "./normalise.mjs"
+import { expandNames, isJunkName } from "./variants.mjs"
+
+export const WINDOW_DAYS = 30 // an act older than this on first sight is not a "recent addition" (the FSF carries it)
+export const KEEP_DAYS = 90
+export const RETIRED_DAYS = 365 // a tombstone older than this is forgotten (the build's `added` list never reaches back that far)
+export const MAX_ROWS = 2000
+export const MIN_NAME = 3 // normalised length, as the apps refuse shorter names
+const DAY = 86_400_000
+const DATE = /^\d{4}-\d{2}-\d{2}$/
+const isDay = (d) => typeof d === "string" && DATE.test(d) && !Number.isNaN(Date.parse(d)) && new Date(Date.parse(d)).toISOString().slice(0, 10) === d
+const days = (from, to) => Math.round((Date.parse(to) - Date.parse(from)) / DAY) // whole days from -> to, both YYYY-MM-DD
+
+// Cellar may hand over a datetime ("2026-12-20T00:00:00Z"): the day is its first 10 characters. Anything else is "no date".
+const dayOf = (d) => (typeof d === "string" && isDay(d.slice(0, 10)) && (d.length === 10 || /^[T ]/.test(d[10])) ? d.slice(0, 10) : null)
+const text = (s) => typeof s === "string" && s.trim().length > 0
+
+// The apps' row schema (@dekimuhq/sanctions OjSupplementSchema): a row failing it would make the apps refuse the WHOLE file.
+export const validRow = (r) =>
+  !!r &&
+  typeof r.id === "string" && /^oj:\S+$/.test(r.id) &&
+  typeof r.name === "string" && normaliseName(r.name).length >= MIN_NAME &&
+  text(r.celex) && text(r.regime) && text(r.annex) &&
+  (r.ojDate === null || isDay(r.ojDate)) &&
+  isDay(r.firstSeen) &&
+  (r.status === "applied" || r.status === "held")
+
+/** Same as the package's supplementRowsSha256: sha256 over the sorted, unique `id|normaliseName(name)` lines. */
+export const rowsSha256 = (rows) =>
+  `sha256:${createHash("sha256").update([...new Set(rows.map((r) => `${r.id}|${normaliseName(r.name)}`))].sort().join("\n"), "utf8").digest("hex")}`
+
+/**
+ * @param {{added: object[], previous?: {rows: object[]}|null, suppress?: Iterable<string>, retired?: Record<string,string>, today: string, buildSha256: string, now?: string}} p
+ * @returns {{file: object, counts: object, retired: Record<string,string>}} counts: rows, newRows, droppedJunk, nameless, aged, suppressed, invalid
+ */
+export function buildSupplement({ added, previous = null, suppress = [], retired = {}, today, buildSha256, now }) {
+  // The apps need a non-empty buildSha256: without the build's hash there is nothing to publish.
+  if (typeof buildSha256 !== "string" || !buildSha256) throw new Error("refusing to publish: the build gave no snapshotSha256")
+  const counts = { rows: 0, newRows: 0, droppedJunk: 0, nameless: 0, aged: 0, suppressed: 0, invalid: 0 }
+  // Rows carried forward are checked like new ones: a bad row in the stored copy must not poison the file.
+  const prevRows = (previous?.rows ?? []).filter((r) => validRow(r) || (counts.invalid++, false))
+  const out = new Map() // id -> rows
+  const fresh = new Set() // ids today's `added` list produced
+  const gone = { ...retired } // tombstones: id -> date it left
+  // A row leaves at firstSeen + 90 days, and an act still in `added` must not bring it back the next day.
+  const aged = new Set(prevRows.filter((r) => days(r.firstSeen, today) >= KEEP_DAYS).map((r) => r.id))
+  for (const id of aged) gone[id] ??= today
+  const prevIds = new Set(prevRows.map((r) => r.id).filter((id) => !aged.has(id)))
+  const suppressed = new Set(suppress)
+  const suppressedHit = new Set()
+  const firstSeenOf = new Map(prevRows.map((r) => [r.id, r.firstSeen]))
+  const skip = (id) => {
+    if (suppressed.has(id)) suppressedHit.add(id)
+    return !!gone[id] || suppressed.has(id)
+  }
+
+  for (const a of added) {
+    if (!a.freeze || a.inBase === true) continue // freeze annexes only; a replaceAll reprint of what the base already carries
+    const person = a.section === "P"
+    const kept = new Map() // normalised -> first original spelling
+    let junk = 0
+    for (const n of expandNames(a.names, { person })) {
+      const norm = normaliseName(n)
+      if (isJunkName(n) || norm.length < MIN_NAME) junk++
+      else if (!kept.has(norm)) kept.set(norm, n)
+    }
+    counts.droppedJunk += junk
+    if (!kept.size) {
+      counts.nameless++
+      continue
+    }
+    const h8 = createHash("sha256").update([...kept.keys()].sort().join("\n")).digest("hex").slice(0, 8)
+    const part = (x) => String(x ?? "").replace(/\s+/g, "_") // an id must have no whitespace (the apps' schema)
+    const id = `oj:${part(a.celex)}:${part(a.regime)}:${part(a.annex)}:${part(a.section)}:${part(a.no)}:${h8}`
+    if (out.has(id)) continue // the same entry printed twice in one build
+    const ojDate = dayOf(a.ojDate)
+    // An act older than the window is skipped unless an earlier run already took it: a first run must not load months of history.
+    if (ojDate && days(ojDate, today) > WINDOW_DAYS && !prevIds.has(id)) continue
+    if (skip(id)) continue // retired (aged out or suppressed earlier) or suppressed now
+    const firstSeen = firstSeenOf.get(id) ?? today
+    const rows = [...kept.values()].map((name) => ({ id, name, celex: a.celex, ojDate, firstSeen, regime: a.regime, annex: a.annex, status: a.status === "applied" ? "applied" : "held" }))
+    const good = rows.filter(validRow)
+    counts.invalid += rows.length - good.length
+    if (!good.length) continue
+    fresh.add(id)
+    out.set(id, good)
+  }
+  // Rows of an earlier run stay unless they aged out (above) or were suppressed: absence from today's list is not removal. An id
+  // today's list produced again keeps its rows from today (same names by construction, since the id hashes them).
+  for (const r of prevRows) {
+    if (aged.has(r.id) || fresh.has(r.id) || gone[r.id]) continue
+    if (suppressed.has(r.id)) {
+      suppressedHit.add(r.id)
+      continue
+    }
+    if (!out.has(r.id)) out.set(r.id, [])
+    out.get(r.id).push(r)
+  }
+  for (const id of suppressedHit) gone[id] ??= today
+  for (const [id, d] of Object.entries(gone)) if (isDay(d) && days(d, today) > RETIRED_DAYS) delete gone[id]
+  counts.aged = aged.size
+  counts.suppressed = suppressedHit.size
+
+  const rows = [...out.values()].flat().sort((x, y) => (x.id < y.id ? -1 : x.id > y.id ? 1 : x.name < y.name ? -1 : x.name > y.name ? 1 : 0))
+  if (rows.length > MAX_ROWS) throw new Error(`refusing to publish: ${rows.length} rows is over the ${MAX_ROWS} cap`)
+  counts.rows = rows.length
+  counts.newRows = rows.filter((r) => !prevIds.has(r.id)).length
+  return { file: { v: 1, builtAt: now ?? new Date().toISOString(), buildSha256, rows }, counts, retired: gone }
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  const HERE = dirname(fileURLToPath(import.meta.url))
+  const arg = (n, d) => (process.argv.includes(n) ? process.argv[process.argv.indexOf(n) + 1] : d)
+  const BUILD = arg("--build", join(HERE, "../../out/sanctions-oj/build"))
+  const STATE = arg("--state", join(HERE, "../../out/sanctions-oj/keep"))
+  const TODAY = arg("--today", new Date().toISOString().slice(0, 10))
+  const SUPPRESS = arg("--suppress", null)
+  const FALLBACK = arg("--previous-fallback", null)
+  const NOW = arg("--now", undefined) // fixes builtAt for tests
+  const summaryPath = join(BUILD, "supplement.json")
+  // A summary from an earlier day must never be read as today's: clear it first, and leave {ok:false} when nothing is built.
+  await rm(summaryPath, { force: true })
+  const die = async (m) => {
+    console.error(`supplement: ${m}`)
+    await mkdir(BUILD, { recursive: true }).then(() => writeFile(summaryPath, JSON.stringify({ ok: false, error: m.slice(0, 200) }) + "\n")).catch(() => {})
+    process.exit(1)
+  }
+  if (!DATE.test(TODAY)) await die(`--today ${TODAY}: expected YYYY-MM-DD`)
+  const json = async (p, d) => {
+    const t = await readFile(p, "utf8").catch(async (e) => (e.code === "ENOENT" ? null : await die(`${p}: ${e.message}`)))
+    if (t === null) return d
+    try {
+      return JSON.parse(t)
+    } catch {
+      return await die(`${p} is not valid JSON`)
+    }
+  }
+  const report = await json(join(BUILD, "report.json"), null)
+  if (!report || !Array.isArray(report.added)) await die("no report.json with an added list (the build crashed or predates the check)")
+  if (typeof report.snapshotSha256 !== "string" || !report.snapshotSha256) await die("report.json has no snapshotSha256: nothing to publish")
+  const dir = join(STATE, "supplement")
+  const path = join(dir, "supplement.json")
+  // The local copy when there is one; else the clone's (fast-forwarded by supplement-push.sh); else the first run. A file that exists
+  // but does not parse stops the run, never starts over.
+  let previous = await json(path, null)
+  if (!previous && FALLBACK) previous = await json(FALLBACK, null)
+  if (previous && !Array.isArray(previous.rows)) await die("the stored supplement has no rows array")
+  const retired = await json(join(dir, "retired.json"), {})
+  if (!retired || typeof retired !== "object" || Array.isArray(retired)) await die("retired.json: expected an object of id -> date")
+  const sup = SUPPRESS ? await json(SUPPRESS, []) : [] // an absent suppress.json is []
+  const list = Array.isArray(sup) ? sup : sup?.ids
+  const ids = Array.isArray(list) ? list.map((x) => (typeof x === "string" ? x : typeof x?.id === "string" ? x.id : null)) : null
+  if (!ids || ids.includes(null)) await die("suppress.json: expected an array of ids or of {id,…} objects")
+  let res
+  try {
+    res = buildSupplement({ added: report.added, previous, suppress: ids, retired, today: TODAY, buildSha256: report.snapshotSha256, now: NOW })
+  } catch (e) {
+    await die(e.message)
+  }
+  if (previous?.builtAt && res.file.builtAt < previous.builtAt) await die("builtAt older than the stored copy")
+  const write = async (p, body) => {
+    await writeFile(p + ".tmp", body)
+    await rename(p + ".tmp", p)
+  }
+  await mkdir(dir, { recursive: true })
+  await write(join(dir, "retired.json"), JSON.stringify(res.retired, null, 1) + "\n")
+  await write(path, JSON.stringify(res.file, null, 1) + "\n")
+  // Counts and the rows' hash only: this is what record.mjs puts in the public manifest.
+  const summary = { ok: true, ...res.counts, rowsSha256: rowsSha256(res.file.rows) }
+  await writeFile(summaryPath, JSON.stringify(summary) + "\n")
+  console.log(JSON.stringify(summary))
+}

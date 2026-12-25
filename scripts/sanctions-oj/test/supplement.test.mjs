@@ -1,0 +1,231 @@
+import assert from "node:assert/strict"
+import { spawnSync } from "node:child_process"
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
+import test from "node:test"
+import { buildSupplement, rowsSha256 } from "../supplement.mjs"
+
+const TODAY = "2099-03-01"
+const ago = (n) => new Date(Date.parse(TODAY) - n * 86_400_000).toISOString().slice(0, 10)
+const add = (o) => ({ celex: "32099R0010", ojDate: ago(2), op: "add", regime: "2014R0269", annex: "I", section: "P", no: "1", names: ["Ivan PETROV"], dob: null, listedOn: null, freeze: true, status: "applied", ...o })
+const run = (p) => buildSupplement({ today: TODAY, buildSha256: "abc", now: "2099-03-01T06:00:00.000Z", ...p })
+const names = (r) => r.file.rows.map((x) => x.name)
+
+test("freeze only: a non-freeze annex row is excluded", () => {
+  const r = run({ added: [add({}), add({ no: "2", names: ["Trade RESTRICTION"], freeze: false })] })
+  assert.deepEqual(names(r), ["Ivan PETROV"])
+})
+
+test("30-day window: 31 days old is excluded unless already in previous; a null ojDate is included", () => {
+  const old = add({ ojDate: ago(31), no: "2", names: ["Olga SIDOROVA"] })
+  const edge = add({ ojDate: ago(30), no: "3", names: ["Pavel KOVALEV"] })
+  const nodate = add({ ojDate: null, no: "4", names: ["Dmitri ORLOV"] })
+  const first = run({ added: [old, edge, nodate] })
+  assert.deepEqual(names(first).sort(), ["Dmitri ORLOV", "Pavel KOVALEV"])
+  const again = run({ added: [old], previous: { rows: [{ id: `oj:32099R0010:2014R0269:I:P:2:${hashOf(old)}`, name: "Olga SIDOROVA", firstSeen: ago(5), celex: "32099R0010", ojDate: ago(31), regime: "2014R0269", annex: "I", status: "applied" }] } })
+  assert.deepEqual(names(again), ["Olga SIDOROVA"])
+})
+const hashOf = (a) => run({ added: [{ ...a, ojDate: ago(1) }] }).file.rows[0].id.split(":").pop()
+
+test("readActs is not an input: the function takes no oj-check state, an entry an act printed is a row", () => {
+  assert.equal(run({ added: [add({})], readActs: { "32099R0010": { on: TODAY } } }).file.rows.length, 1)
+})
+
+test("replaceAll inBase: true is excluded, false is included", () => {
+  const r = run({ added: [add({ op: "replaceAll", inBase: true, names: ["Known PERSON"] }), add({ op: "replaceAll", inBase: false, no: "2", names: ["Fresh PERSON"] })] })
+  assert.deepEqual(names(r), ["Fresh PERSON"])
+})
+
+test("names expanded: spelling variants are rows, junk and short names are dropped and counted", () => {
+  const r = run({ added: [add({ names: ["Alexander (Alexandr) BASTRYKIN", "a.k.a.", "Li"] })] })
+  assert.deepEqual(names(r).sort(), ["Alexander (Alexandr) BASTRYKIN", "Alexander BASTRYKIN", "Alexandr BASTRYKIN"].sort())
+  assert.ok(r.counts.droppedJunk >= 2)
+  assert.equal(new Set(r.file.rows.map((x) => x.id)).size, 1, "all names of one entry share one id")
+})
+
+test("an entry with no usable name is counted as nameless, not a row", () => {
+  const r = run({ added: [add({ names: ["a.k.a.", "Ab"] })] })
+  assert.equal(r.file.rows.length, 0)
+  assert.equal(r.counts.nameless, 1)
+})
+
+test("id hash: same key + different names differ; the same entry on two days is the same id", () => {
+  const a = run({ added: [add({ names: ["Ivan PETROV"] })] }).file.rows[0].id
+  const b = run({ added: [add({ names: ["Boris SMIRNOV"] })] }).file.rows[0].id
+  assert.notEqual(a, b)
+  const later = buildSupplement({ today: "2099-03-02", added: [add({ names: ["Ivan PETROV"] })], buildSha256: "x" }).file.rows[0].id
+  assert.equal(a, later)
+  assert.match(a, /^oj:32099R0010:2014R0269:I:P:1:[0-9a-f]{8}$/)
+  // normalised: a legal form or case difference does not change the hash
+  assert.equal(run({ added: [add({ names: ["ivan   petrov"] })] }).file.rows[0].id, a)
+})
+
+test("never removed by absence: a previous row not in today's added is kept, with its firstSeen and status", () => {
+  const prev = { id: "oj:32099R0001:2014R0269:I:P:9:deadbeef", name: "Gone FROM-LIST", firstSeen: ago(40), celex: "32099R0001", ojDate: ago(45), regime: "2014R0269", annex: "I", status: "held" }
+  const r = run({ added: [], previous: { rows: [prev] } })
+  assert.deepEqual(r.file.rows, [prev])
+  assert.equal(r.counts.newRows, 0)
+})
+
+test("90-day age-out: firstSeen 91 days ago leaves, 89 stays; an act still listed does not bring it back", () => {
+  const mk = (n, no) => ({ id: `oj:32099R0010:2014R0269:I:P:${no}:00000000`, name: "Old ENTRY", firstSeen: ago(n), celex: "32099R0010", ojDate: ago(n), regime: "2014R0269", annex: "I", status: "applied" })
+  const r = run({ added: [], previous: { rows: [mk(91, 1), mk(89, 2)] } })
+  assert.deepEqual(r.file.rows.map((x) => x.id.split(":")[5]), ["2"])
+  assert.equal(r.counts.aged, 1)
+  const a = add({ names: ["Ivan PETROV"], ojDate: null })
+  const id = hashOf(a)
+  const stale = { id: `oj:32099R0010:2014R0269:I:P:1:${id}`, name: "Ivan PETROV", firstSeen: ago(90), celex: "32099R0010", ojDate: null, regime: "2014R0269", annex: "I", status: "applied" }
+  assert.equal(run({ added: [a], previous: { rows: [stale] } }).file.rows.length, 0)
+})
+
+test("suppress: a suppressed id is excluded and counted, from added and from previous", () => {
+  const first = run({ added: [add({}), add({ no: "2", names: ["Olga SIDOROVA"] })] })
+  const [x, y] = [...new Set(first.file.rows.map((r) => r.id))]
+  const r = run({ added: [add({})], previous: first.file, suppress: [x, y] })
+  assert.equal(r.file.rows.length, 0)
+  assert.equal(r.counts.suppressed, 2)
+})
+
+test("cap: 2,001 rows throws 'refusing to publish'", () => {
+  const added = Array.from({ length: 2001 }, (_, i) => add({ no: String(i), names: [`Person${String(i).padStart(4, "0")} UNIQUE`] }))
+  assert.throws(() => run({ added }), /refusing to publish/)
+  assert.equal(run({ added: added.slice(0, 2000) }).file.rows.length, 2000)
+})
+
+test("firstSeen is kept from previous; status follows today's list; a new row gets today", () => {
+  const first = buildSupplement({ today: ago(3), added: [add({ status: "held" })], buildSha256: "x" })
+  assert.equal(first.file.rows[0].firstSeen, ago(3))
+  const r = run({ added: [add({ status: "applied" }), add({ no: "2", names: ["Olga SIDOROVA"] })], previous: first.file })
+  const byName = Object.fromEntries(r.file.rows.map((x) => [x.name, x]))
+  assert.equal(byName["Ivan PETROV"].firstSeen, ago(3))
+  assert.equal(byName["Ivan PETROV"].status, "applied")
+  assert.equal(byName["Olga SIDOROVA"].firstSeen, TODAY)
+  assert.equal(r.counts.newRows, 1)
+})
+
+test("min length: a 2-character normalised name is dropped, and a legal form does not count toward the length", () => {
+  assert.equal(run({ added: [add({ names: ["Li"] })] }).file.rows.length, 0)
+  assert.equal(run({ added: [add({ names: ["Li Holding Ltd"] })] }).file.rows.length, 0, "normalises to 'li'")
+  assert.equal(run({ added: [add({ names: ["Lee"] })] }).file.rows.length, 1)
+})
+
+test("file shape: v1, builtAt, a non-empty buildSha256, rows sorted; no build hash means nothing is published", () => {
+  const r = run({ added: [add({})] })
+  assert.deepEqual(Object.keys(r.file), ["v", "builtAt", "buildSha256", "rows"])
+  assert.equal(r.file.v, 1)
+  assert.equal(r.file.buildSha256, "abc")
+  assert.deepEqual(Object.keys(r.file.rows[0]).sort(), ["annex", "celex", "firstSeen", "id", "name", "ojDate", "regime", "status"])
+  assert.throws(() => run({ added: [add({})], buildSha256: null }), /refusing to publish/)
+  assert.throws(() => run({ added: [add({})], buildSha256: "" }), /refusing to publish/)
+})
+
+test("retired: an id aged out is never re-added (null ojDate, act still in added), and a suppressed id stays gone when unsuppressed", () => {
+  const a = add({ ojDate: null })
+  const id = hashOf(a)
+  const old = { id: `oj:32099R0010:2014R0269:I:P:1:${id}`, name: "Ivan PETROV", firstSeen: ago(90), celex: "32099R0010", ojDate: null, regime: "2014R0269", annex: "I", status: "applied" }
+  const day1 = run({ added: [a], previous: { rows: [old] } })
+  assert.equal(day1.file.rows.length, 0)
+  assert.equal(day1.counts.aged, 1)
+  assert.equal(day1.retired[old.id], TODAY)
+  const day2 = run({ added: [a], previous: day1.file, retired: day1.retired })
+  assert.equal(day2.file.rows.length, 0, "not re-added with a fresh firstSeen")
+  const first = run({ added: [add({ no: "2", names: ["Olga SIDOROVA"] })] })
+  const sid = first.file.rows[0].id
+  const s1 = run({ added: [add({ no: "2", names: ["Olga SIDOROVA"] })], previous: first.file, suppress: [sid] })
+  assert.equal(s1.retired[sid], TODAY)
+  const s2 = run({ added: [add({ no: "2", names: ["Olga SIDOROVA"] })], previous: s1.file, retired: s1.retired, suppress: [] })
+  assert.equal(s2.file.rows.length, 0, "taking it off suppress.json does not bring it back")
+})
+
+test("validation: an invalid row is dropped and counted, new or carried; a datetime ojDate becomes its day; whitespace in an id component is replaced", () => {
+  const good = { id: "oj:32099R0001:2014R0269:I:P:9:deadbeef", name: "Gone FROM-LIST", firstSeen: ago(10), celex: "32099R0001", ojDate: ago(12), regime: "2014R0269", annex: "I", status: "held" }
+  const prev = { rows: [good, { ...good, id: "oj:has space:1", name: "Space ID" }, { ...good, id: "oj:32099R0001:x:y:z:1:00000000", name: "Bad Date", ojDate: `${ago(12)}T00:00:00Z` }, { ...good, id: "oj:a:b:c:d:2:00000000", name: "Ab" }, { ...good, id: "oj:a:b:c:d:3:00000000", name: "Bad Status", status: "pending" }] }
+  const r = run({ added: [add({ ojDate: `${ago(2)}T10:00:00Z`, no: "1 bis" })], previous: prev })
+  assert.deepEqual(r.file.rows.map((x) => x.name).sort(), ["Gone FROM-LIST", "Ivan PETROV"])
+  assert.equal(r.counts.invalid, 4)
+  const mine = r.file.rows.find((x) => x.name === "Ivan PETROV")
+  assert.equal(mine.ojDate, ago(2))
+  assert.match(mine.id, /^oj:32099R0010:2014R0269:I:P:1_bis:[0-9a-f]{8}$/)
+  assert.ok(r.file.rows.every((x) => /^oj:\S+$/.test(x.id)))
+  assert.equal(run({ added: [add({ ojDate: "last Tuesday" })] }).file.rows[0].ojDate, null)
+})
+
+test("rowsSha256 is the package's supplementRowsSha256: sorted unique id|normalised name, prefixed sha256:", () => {
+  const rows = [{ id: "oj:b", name: "Zed ALPHA" }, { id: "oj:a", name: "Ivan PETROV" }, { id: "oj:a", name: "petrov ivan" }]
+  assert.match(rowsSha256(rows), /^sha256:[0-9a-f]{64}$/)
+  assert.equal(rowsSha256(rows), rowsSha256([...rows].reverse()))
+  assert.equal(rowsSha256(rows), rowsSha256([rows[0], rows[1]]), "duplicates by normalised name collapse")
+})
+
+function cliSetup(report) {
+  const d = mkdtempSync(join(tmpdir(), "sup-"))
+  mkdirSync(join(d, "build"))
+  writeFileSync(join(d, "build", "report.json"), JSON.stringify(report))
+  const cli = (...x) => spawnSync("node", [new URL("../supplement.mjs", import.meta.url).pathname, "--build", join(d, "build"), "--state", join(d, "keep"), "--today", TODAY, ...x], { encoding: "utf8" })
+  const summary = () => JSON.parse(readFileSync(join(d, "build", "supplement.json"), "utf8"))
+  return { d, cli, summary }
+}
+
+test("cli: writes the state copy (names) and a build summary with counts and rowsSha256 only; a corrupt previous stops the run", () => {
+  const { d, cli, summary } = cliSetup({ snapshotSha256: "f".repeat(64), added: [add({})] })
+  const r = cli()
+  assert.equal(r.status, 0, r.stderr)
+  const file = JSON.parse(readFileSync(join(d, "keep", "supplement", "supplement.json"), "utf8"))
+  assert.equal(file.buildSha256, "f".repeat(64))
+  assert.ok(!readFileSync(join(d, "build", "supplement.json"), "utf8").includes("PETROV"), "the summary that reaches git carries no name")
+  assert.equal(summary().rows, 1)
+  assert.equal(summary().rowsSha256, rowsSha256(file.rows))
+  assert.equal(cli("--suppress", join(d, "none.json")).status, 0, "an absent suppress.json is []")
+  writeFileSync(join(d, "keep", "supplement", "supplement.json"), "{nope")
+  assert.equal(cli().status, 1)
+  assert.equal(readFileSync(join(d, "keep", "supplement", "supplement.json"), "utf8"), "{nope", "left untouched")
+})
+
+test("cli: a failed run leaves {ok:false,error} in the build summary and clears yesterday's; a build without snapshotSha256 publishes nothing", () => {
+  const { d, cli, summary } = cliSetup({ snapshotSha256: "f".repeat(64), added: [add({})] })
+  assert.equal(cli().status, 0)
+  assert.equal(summary().ok, true)
+  writeFileSync(join(d, "build", "report.json"), JSON.stringify({ added: [add({})] }))
+  const before = readFileSync(join(d, "keep", "supplement", "supplement.json"), "utf8")
+  const r = cli()
+  assert.equal(r.status, 1)
+  assert.equal(summary().ok, false)
+  assert.match(summary().error, /snapshotSha256/)
+  assert.equal(readFileSync(join(d, "keep", "supplement", "supplement.json"), "utf8"), before, "the stored copy is untouched")
+  writeFileSync(join(d, "build", "report.json"), "{}")
+  assert.equal(cli().status, 1)
+  assert.equal(summary().ok, false)
+})
+
+test("cli: with no local previous (out/ wiped) the fallback copy is the previous: a row whose act left added is kept", () => {
+  const { d, cli, summary } = cliSetup({ snapshotSha256: "f".repeat(64), added: [] })
+  const row = { id: "oj:32099R0001:2014R0269:I:P:9:deadbeef", name: "Gone FROM-LIST", firstSeen: ago(20), celex: "32099R0001", ojDate: ago(25), regime: "2014R0269", annex: "I", status: "held" }
+  writeFileSync(join(d, "clone.json"), JSON.stringify({ v: 1, builtAt: "2026-01-01T00:00:00.000Z", buildSha256: "x", rows: [row] }))
+  const without = cli()
+  assert.equal(without.status, 0, without.stderr)
+  assert.equal(summary().rows, 0, "no fallback given: removed by absence is exactly what the fallback prevents")
+  rmSync(join(d, "keep"), { recursive: true })
+  const r = cli("--previous-fallback", join(d, "clone.json"))
+  assert.equal(r.status, 0, r.stderr)
+  assert.deepEqual(JSON.parse(readFileSync(join(d, "keep", "supplement", "supplement.json"), "utf8")).rows, [row])
+  // The local copy wins once it exists.
+  writeFileSync(join(d, "clone.json"), "{garbage")
+  assert.equal(cli("--previous-fallback", join(d, "clone.json")).status, 0, "an unreadable fallback is not even read")
+})
+
+test("cli: suppress.json as the private repo documents it ([{id,reason,on,by}]), plain ids, and {ids}", () => {
+  const { d, cli, summary } = cliSetup({ snapshotSha256: "f".repeat(64), added: [add({}), add({ no: "2", names: ["Olga SIDOROVA"] }), add({ no: "3", names: ["Pavel KOVALEV"] })] })
+  assert.equal(cli().status, 0)
+  const ids = [...new Set(JSON.parse(readFileSync(join(d, "keep", "supplement", "supplement.json"), "utf8")).rows.map((r) => r.id))]
+  writeFileSync(join(d, "s.json"), JSON.stringify([{ id: ids[0], reason: "cleared", on: "2099-02-01", by: "founder" }, ids[1]]))
+  assert.equal(cli("--suppress", join(d, "s.json")).status, 0)
+  assert.equal(summary().suppressed, 2)
+  assert.equal(summary().rows, 1)
+  writeFileSync(join(d, "s.json"), JSON.stringify({ ids: [ids[2]] }))
+  assert.equal(cli("--suppress", join(d, "s.json")).status, 0)
+  assert.equal(summary().suppressed, 1)
+  writeFileSync(join(d, "s.json"), JSON.stringify([{ reason: "no id" }]))
+  assert.equal(cli("--suppress", join(d, "s.json")).status, 1)
+  assert.equal(summary().ok, false)
+})

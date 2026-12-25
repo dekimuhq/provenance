@@ -29,6 +29,16 @@ node scripts/publish.mjs         # keep only licence-checked sources in out/ (wh
 
 Needs Node 22 or newer. No dependencies.
 
+## Sanctions OJ supplement
+
+`scripts/sanctions-oj/supplement.mjs` runs on minipc-1 after the daily route 2 build and the OJ check (`deploy/run.sh`). It turns the build's `added` list into `supplement.json`: additive rows (one per name, ids `oj:<celex>:<regime>:<annex>:<section>:<no>:<h8>`) that the apps screen until the EU FSF file carries the names. It never removes or hides an FSF entry.
+
+- Included: asset-freeze annexes only; acts published in the last 30 days, or already in the file; `replaceAll` entries the base consolidation does not already carry (`inBase: false`). Names are expanded like route 2's (`variants.mjs`) and normalised like `@dekimuhq/sanctions` (`normalise.mjs`); names under 3 characters are dropped.
+- Kept: a row leaves only 90 days after `firstSeen`, or when the founder lists its id in `suppress.json` in the private repo. Absence from a later build removes nothing.
+- Refused: more than 2,000 rows.
+- `deploy/supplement-push.sh` keeps a clone in `out/sanctions-oj/keep/supplement-repo`, builds with the clone's `suppress.json`, and commits `supplement: YYYY-MM-DD (N rows)` to the private repo `dekimuhq/sanctions-supplement` with the deploy key `~/.ssh/sanctions-supplement-deploy`. A failed push is logged and never fails the build.
+- The names stay on that box and in the private repo. The public manifest row gets `supplement: {rows, sha256}` only.
+
 ## Scope
 
 Two kinds of source. Open-reuse sources (EU, government and public-register data) have `licenceChecked: true`, with the terms' URL and the date we read them, and their bytes are republished. Everything else is `licenceChecked: false`: fetched and hashed, bytes not republished. That covers the vendor data processing agreements (copyrighted) and the California data broker CSV (it lists contact names and emails). For those, the published hash is the evidence: anyone holding a copy of the page can check it against the manifest.
