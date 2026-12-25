@@ -28,6 +28,10 @@ node scripts/sanctions-oj/build.mjs --refresh --prev out/sanctions-oj/keep/repor
 # Daily OJ check (ruling 2026-12-25-sanctions-fsf-file-date-lag-review): each asset-freeze entry the Journal added after the
 # FSF file date, listed once in out/sanctions-oj/keep/oj-check/ (names stay here; the manifest row carries counts only).
 node scripts/sanctions-oj/oj-check.mjs || b=$?
+# OJ supplement: the rows the apps screen until the FSF file carries them, built here and pushed to the PRIVATE repo
+# dekimuhq/sanctions-supplement. Names stay in out/ and that repo; the manifest row gets a count and a hash. A failure is
+# logged (journal) and never fails the build or the fetch: the apps page when the supplement goes stale.
+bash deploy/supplement-push.sh || echo "supplement-push failed (exit $?): the apps' supplement is not refreshed today" >&2
 node scripts/sanctions-oj/record.mjs || b=$?
 [ "$rc" = 0 ] && rc=$b
 

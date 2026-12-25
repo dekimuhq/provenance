@@ -42,6 +42,9 @@ const row = {
 // Daily OJ check (oj-check.mjs): counts and CELEX numbers only. Names never go into git.
 const oj = JSON.parse((await readFile(join(BUILD, "oj-check.json"), "utf8").catch(() => null)) ?? "null")
 if (oj) row.ojCheck = oj.ok ? { new: oj.new, acts: oj.acts, unread: oj.unread, fsfFileDate: oj.fsfFileDate } : { ok: false }
+// OJ supplement (supplement.mjs): row count and the file's hash, never a name. {ok:false} when the supplement could not be built.
+const sup = JSON.parse((await readFile(join(BUILD, "supplement.json"), "utf8").catch(() => null)) ?? "null")
+if (sup) row.supplement = sup.ok ? { rows: sup.rows, sha256: sup.sha256 } : { ok: false }
 if (ok && row.changed) {
   await mkdir(KEEP, { recursive: true })
   for (const f of ["snapshot.json", "lineage.jsonl", "report.json", "deletions.jsonl"]) {

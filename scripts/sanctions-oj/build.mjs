@@ -15,6 +15,7 @@ import { parseAct } from "./act.mjs"
 import { actNewer, applyAct, entriesOf, keyOf, stateFrom } from "./layer.mjs"
 import { parseRegime } from "./parse.mjs"
 import { expandNames, isJunkName } from "./variants.mjs"
+import { normaliseName } from "./normalise.mjs"
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const arg = (n, d) => (process.argv.includes(n) ? process.argv[process.argv.indexOf(n) + 1] : d)
@@ -137,6 +138,14 @@ for (const [id, b] of Object.entries(base)) {
     else problems.push(`${msg}; add it to knownUnparsedAnnexes in regimes.json only after comparing it with the FSF`)
   }
   const stats = { added: 0, replaced: 0, deleted: 0, already: 0, acts: [] }
+  // Every screenable (expanded, non-junk) normalised name of this regime's base consolidation: supplement.mjs uses it to skip the
+  // entries a replaceAll act merely reprints (inBase), so only entries the base does not carry become supplement rows.
+  let baseNames = null
+  const screened = (names, person) => expandNames(names, { person }).filter((n) => !isJunkName(n)).map(normaliseName).filter(Boolean)
+  const inBase = (names, person) => {
+    baseNames ??= new Set(b.parsed.entries.flatMap((x) => screened(x.names, x.section === "P")))
+    return screened(names, person).every((n) => baseNames.has(n))
+  }
   const mine = acts
     .filter((a) => a.targets.includes(id) || a.ops.some((o) => o.regime === id))
     .filter((a) => (a.ojDate ?? a.listedDate) > new Date(new Date(consDate(b.r)).getTime() - 31 * DAY).toISOString().slice(0, 10))
@@ -147,7 +156,7 @@ for (const [id, b] of Object.entries(base)) {
     for (const o of a.ops) {
       if (o.regime !== id || (known.other.has(o.annex) && !inScope.has(o.annex))) continue
       const es = o.op === "replaceNamed" ? [o.entry] : ["add", "replace", "replaceAll"].includes(o.op) ? o.entries ?? [] : []
-      const rows = es.map((e) => ({ celex: a.celex, ojDate: meta[a.celex]?.ojDate ?? a.ojDate ?? a.listedDate, op: o.op, regime: id, annex: o.annex, section: e.section || o.section || "", no: e.no, names: e.names, dob: e.dob ?? null, listedOn: e.listedOn || null, freeze: !nonFreezeAnnexes[`${id}|${o.annex}`], status: "held" }))
+      const rows = es.map((e) => ({ celex: a.celex, ojDate: meta[a.celex]?.ojDate ?? a.ojDate ?? a.listedDate, op: o.op, regime: id, annex: o.annex, section: e.section || o.section || "", no: e.no, names: e.names, dob: e.dob ?? null, listedOn: e.listedOn || null, freeze: !nonFreezeAnnexes[`${id}|${o.annex}`], status: "held", ...(o.op === "replaceAll" && { inBase: inBase(e.names, (e.section || o.section) === "P") }) }))
       rowsOf.set(o, rows)
       added.push(...rows)
     }

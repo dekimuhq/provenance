@@ -53,3 +53,13 @@ test("record: the OJ check summary goes into the row as counts and CELEX only", 
   const r = JSON.parse(readFileSync(join(d, "m.jsonl"), "utf8").trim())
   assert.deepEqual(r.ojCheck, { new: 2, acts: ["32099R0010"], unread: [], fsfFileDate: "2099-01-01" })
 })
+
+test("record: the supplement summary goes into the row as a row count and a hash, nothing else", () => {
+  const d = mkdtempSync(join(tmpdir(), "rec-"))
+  mkdirSync(join(d, "build"), { recursive: true })
+  const sha256 = "a".repeat(64)
+  writeFileSync(join(d, "build", "supplement.json"), JSON.stringify({ ok: true, rows: 4, newRows: 1, droppedJunk: 2, nameless: 0, aged: 0, suppressed: 0, sha256 }))
+  run(d, { snap: JSON.stringify({ fetchedAt: "2099-01-10", entries: [] }) })
+  const r = JSON.parse(readFileSync(join(d, "m.jsonl"), "utf8").trim())
+  assert.deepEqual(r.supplement, { rows: 4, sha256 })
+})

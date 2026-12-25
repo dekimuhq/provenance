@@ -133,3 +133,22 @@ test("a CAS-numbered batch on a person-list annex is held back (red), never drop
   assert.equal(r.status, 1)
   assert.match(r.stderr, /32099R0009.*CAS-numbered list on person annex I/)
 })
+
+test("replaceAll rows carry inBase: an entry the consolidation already prints is true, a new one false; the snapshot is unchanged by the flag", () => {
+  const dir = setup({ entries: 100 })
+  const pp = (t, c = "oj-normal") => `<p class="${c}">${t}</p>`
+  const item = (no, n) => `<table><tbody><tr><td></td><td>${pp(`${no}.`)}</td><td><span>${n}</span></td></tr></tbody></table>`
+  const act = `<html><body>${pp("COUNCIL IMPLEMENTING REGULATION (EU) 2099/9 of 2 January 2099", "oj-doc-ti")}${pp("implementing Regulation (EU) No 1/2099", "oj-doc-ti")}
+${pp("The list of persons in Annex I to Regulation (EU) No 1/2099 is set out in the Annex to this Regulation.")}${pp("2.1.2099")}
+<div id="anx_1">${pp("ANNEX", "oj-doc-ti")}${pp("A. Natural persons", "oj-ti-grseq-1")}${item(1, "Person Number1, born 1.1.1970")}${item(101, "Brand NEWPERSON, born 2.2.1980")}</div></body></html>`
+  mkdirSync(join(dir, "acts"), { recursive: true })
+  writeFileSync(join(dir, "acts", "32099R0009.xhtml"), act)
+  writeFileSync(join(dir, "acts.json"), JSON.stringify([{ celex: "32099R0009", date: "2099-01-02", title: "x" }]))
+  writeFileSync(join(dir, "act-meta.json"), JSON.stringify({ "32099R0001": { ojDate: "2099-01-01", effective: "2099-01-01", eli: null }, "32099R0009": { ojDate: "2099-01-02", effective: "2099-01-02", eli: null } }))
+  run(dir, ["--today", "2099-01-05"]) // may be refused (the new list drops 99 entries): the report is written either way
+  const added = JSON.parse(readFileSync(join(dir, "build", "report.json"), "utf8")).added
+  const by = Object.fromEntries(added.filter((r) => r.op === "replaceAll").map((r) => [r.names[0], r.inBase]))
+  assert.equal(by["Person Number1"], true)
+  assert.equal(by["Brand NEWPERSON"], false)
+  assert.ok(added.every((r) => r.op === "replaceAll" || !("inBase" in r)), "only replaceAll rows carry the flag")
+})
