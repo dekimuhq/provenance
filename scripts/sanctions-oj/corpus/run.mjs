@@ -214,6 +214,27 @@ for (const id of [...fsfNames.keys()].sort()) {
   if (c.by === "name") census.byName++
   else { censusCover[id] = c; census[c.by === "fuzzy" ? "fuzzy" : "none"].push(id) }
 }
+// Person test (business-legal re-read 25-12, N1): "covered by name" counts one shared name, and a shared generic alias would hide a lost
+// entity. An entity passes when a covering entry holds its first-listed name or its longest Latin name, or shares at least half of its
+// Latin names. Every failure is read against the Journal by hand; the by-name figure above stays next to it.
+const isLatin = (n) => /^[\p{Script=Latin}\p{N}\p{P}\p{Z}]+$/u.test(n)
+const person = { tested: 0, pass: 0, fail: [] }
+const personFailCover = {}
+for (const id of [...fsfNames.keys()].sort()) {
+  const c = cover(id)
+  if (c.by !== "name") continue
+  const raw = fsfNames.get(id).filter((n) => normaliseName(n))
+  const latin = [...new Set(raw.filter(isLatin).map(normaliseName))]
+  const first = normaliseName(raw[0])
+  const longest = normaliseName([...raw.filter(isLatin)].sort((a, b) => b.length - a.length)[0] ?? raw[0])
+  const ok = c.entries.some((e) => {
+    const have = new Set((r2Names.get(e) ?? []).map(normaliseName))
+    return have.has(first) || have.has(longest) || latin.filter((n) => have.has(n)).length * 2 >= latin.length
+  })
+  person.tested++
+  if (ok) person.pass++
+  else { person.fail.push(id); personFailCover[id] = c.entries }
+}
 const stats = { fsfRows: fsf.entries.length, fsfEntities: fsfNames.size, r2Rows: r2.entries.length, r2Entries: r2Names.size, r2NonLatinRows: r2.entries.filter((e) => /[^\u0000-\u024f\u1e00-\u1eff\s\p{P}\p{N}]/u.test(e.name)).length, fsfNonLatinRows: fsf.entries.filter((e) => /[^\u0000-\u024f\u1e00-\u1eff\s\p{P}\p{N}]/u.test(e.name)).length }
 const idsOnly = {
   meta: {
@@ -227,7 +248,7 @@ const idsOnly = {
   B: { ...tally(B), differing: B.filter((r) => r.kind === "fsfOnly" || r.kind === "r2Only").map((r) => r.q) },
   C: { ...tally(C), fsfHits: C.filter((r) => r.fsf).length, r2Hits: C.filter((r) => r.r2).length, r2Only: C.filter((r) => r.kind === "r2Only").map((r) => r.q), fsfOnly: C.filter((r) => r.kind === "fsfOnly").map((r) => r.q) },
   D: { queries: dTotal, fsfHits: D.filter((r) => r.fsf).length, r2Hits: D.filter((r) => r.r2).length, fsfOnly: dFsfOnly.length, r2Only: dR2Only.length, both: D.filter((r) => r.kind === "both").length, fsfOnlyCoverage: dCover, fsfOnlyCoverageByKind: count(Object.values(dCover).map((c) => c.by)), r2OnlyEntries: [...new Set(dR2Only.map((r) => r.r2.id))].sort() },
-  census: { ...census, fuzzyCoverage: Object.fromEntries(census.fuzzy.map((id) => [id, censusCover[id].entries])) },
+  census: { ...census, person, fuzzyCoverage: Object.fromEntries(census.fuzzy.map((id) => [id, censusCover[id].entries])) },
   r2OnlyDetail: r2OnlyDetail.map(({ q, ...d }) => ({ ...d, query: fx.C.includes(q) ? q : undefined })),
   cFsfOnly: cFsfOnly.map(({ q, ...d }) => ({ ...d, query: q })),
 }
@@ -238,6 +259,7 @@ if (arg("--names-out")) {
   const nm = (id) => fsfNames.get(id) ?? []
   const names = {
     meta: idsOnly.meta,
+    personFail: person.fail.map((id) => ({ id, programme: programmeOf.get(id) ?? "", fsfNames: nm(id), coveringEntries: personFailCover[id].map((e) => ({ id: e, names: r2Names.get(e) ?? [] })) })),
     census: Object.fromEntries([...census.fuzzy, ...census.none].map((id) => [id, { programme: programmeOf.get(id) ?? "", by: censusCover[id].by, fsfNames: nm(id), coveringEntries: censusCover[id].entries.map((e) => ({ id: e, names: r2Names.get(e) ?? [] })) }])),
     A: {
       differingEntities: aEntities.map((id) => ({ fsfId: id, programme: programmeOf.get(id) ?? "", fsfNames: nm(id), cover: aCover[id], coveringEntries: aCover[id].entries.map((e) => ({ id: e, names: r2Names.get(e) ?? [] })) })),
