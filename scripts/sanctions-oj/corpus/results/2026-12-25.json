@@ -1,0 +1,1625 @@
+{
+ "meta": {
+  "seed": 20261222,
+  "now": "2026-12-25T12:00:00.000Z",
+  "threshold": 0.85,
+  "matcherSha256": "52cf71617ebb5a7e2f94da887a3104d4b906295d05a887c04fb1850863bc7412",
+  "fsfFile": "fsf-20261216-FULL-1_1.csv",
+  "fsfSha256": "cfe604b9f657756672a38daad9cdcb70ab7e57482eaef5e723faf481ee7de5a7",
+  "fsfFileDate": "2026-12-16",
+  "snapshotSha256": "2ec3be977025ea81473c40755120cb106f4c29ef91e62a18ea68af1d1141211b",
+  "snapshotFetchedAt": "2026-12-21",
+  "fsfRows": 34406,
+  "fsfEntities": 8009,
+  "r2Rows": 34873,
+  "r2Entries": 8666,
+  "r2NonLatinRows": 14064,
+  "fsfNonLatinRows": 8210,
+  "path": "parseFsfCsv|snapshot.json → JSON round trip → parseStoredSnapshot → screenAgainst (as id.dekimu.com / aiterms read a stored list)"
+ },
+ "A": {
+  "queries": 1485,
+  "both": 1031,
+  "fsfOnly": 437,
+  "r2Only": 0,
+  "neither": 17,
+  "drawn": 300,
+  "differingEntities": 93,
+  "coverage": {
+   "EU.1013.88": {
+    "by": "name",
+    "entries": [
+     "2002R0881|I|E|n:riyadus-salikhin-reconnaissance-and-sabotage-battalion-of-chechen-martyrs-rsrsbcm"
+    ]
+   },
+   "EU.10259.82": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|P|1508"
+    ]
+   },
+   "EU.10347.27": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|E|212"
+    ]
+   },
+   "EU.10377.31": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|E|239"
+    ]
+   },
+   "EU.10538.75": {
+    "by": "name",
+    "entries": [
+     "2020R1998|I|P|62"
+    ]
+   },
+   "EU.10572.54": {
+    "by": "name",
+    "entries": [
+     "2006R0765|I|P|196"
+    ]
+   },
+   "EU.10586.19": {
+    "by": "name",
+    "entries": [
+     "2006R0765|I|P|208"
+    ]
+   },
+   "EU.10643.58": {
+    "by": "name",
+    "entries": [
+     "2006R0765|I|E|36"
+    ]
+   },
+   "EU.10781.42": {
+    "by": "name",
+    "entries": [
+     "2011R0359|I|E|43"
+    ]
+   },
+   "EU.10948.80": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|P|1636"
+    ]
+   },
+   "EU.10986.55": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|E|279"
+    ]
+   },
+   "EU.10997.23": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|E|290"
+    ]
+   },
+   "EU.11006.16": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|E|299"
+    ]
+   },
+   "EU.11035.21": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|E|321"
+    ]
+   },
+   "EU.1111.26": {
+    "by": "name",
+    "entries": [
+     "2002R0881|I|E|n:taibah-international-bosnia-offices"
+    ]
+   },
+   "EU.11219.0": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|P|1683"
+    ]
+   },
+   "EU.11239.35": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|E|338"
+    ]
+   },
+   "EU.11353.85": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|E|401"
+    ]
+   },
+   "EU.11417.20": {
+    "by": "name",
+    "entries": [
+     "2020R1998|I|P|77"
+    ]
+   },
+   "EU.11498.62": {
+    "by": "name",
+    "entries": [
+     "2020R1998|I|E|27"
+    ]
+   },
+   "EU.11680.22": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|E|458"
+    ]
+   },
+   "EU.12598.59": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|E|494"
+    ]
+   },
+   "EU.12898.86": {
+    "by": "name",
+    "entries": [
+     "2006R0765|I|P|292"
+    ]
+   },
+   "EU.12936.89": {
+    "by": "name",
+    "entries": [
+     "2006R0765|I|E|45"
+    ]
+   },
+   "EU.13421.68": {
+    "by": "name",
+    "entries": [
+     "2020R1998|I|E|34#2"
+    ]
+   },
+   "EU.13997.84": {
+    "by": "name",
+    "entries": [
+     "2014R0747|I|P|7"
+    ]
+   },
+   "EU.14585.69": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|P|2087"
+    ]
+   },
+   "EU.14698.44": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|E|885"
+    ]
+   },
+   "EU.176.58": {
+    "by": "name",
+    "entries": [
+     "2001R2580|II|E|23",
+     "2002R0881|I|E|n:al-qaida"
+    ]
+   },
+   "EU.2734.5": {
+    "by": "name",
+    "entries": [
+     "2012R0267|IX|E|161"
+    ]
+   },
+   "EU.2917.22": {
+    "by": "name",
+    "entries": [
+     "2002R0881|I|-|n:oumar-diaby"
+    ]
+   },
+   "EU.2968.89": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|E|28"
+    ]
+   },
+   "EU.3074.61": {
+    "by": "none",
+    "entries": []
+   },
+   "EU.324.39": {
+    "by": "name",
+    "entries": [
+     "2002R0881|I|-|n:bin-marwan-bilal"
+    ]
+   },
+   "EU.3298.47": {
+    "by": "name",
+    "entries": [
+     "2002R0881|I|-|n:muthanna-harith-salman-al-dari-script-original-مثنى-حارث-سلمان-الضاري"
+    ]
+   },
+   "EU.3485.81": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|E|16"
+    ]
+   },
+   "EU.3493.55": {
+    "by": "name",
+    "entries": [
+     "2012R0036|II|P|107"
+    ]
+   },
+   "EU.3502.46": {
+    "by": "name",
+    "entries": [
+     "2001R2580|II|E|1"
+    ]
+   },
+   "EU.3558.35": {
+    "by": "name",
+    "entries": [
+     "2001R2580|II|E|5"
+    ]
+   },
+   "EU.3573.18": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|E|19"
+    ]
+   },
+   "EU.3629.59": {
+    "by": "none",
+    "entries": []
+   },
+   "EU.3691.55": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|P|84"
+    ]
+   },
+   "EU.3704.3": {
+    "by": "name",
+    "entries": [
+     "2005R1183|I|P|12"
+    ]
+   },
+   "EU.3724.5": {
+    "by": "name",
+    "entries": [
+     "2002R0881|I|-|n:mohammed-salahaldin-abd-el-halim-zidane"
+    ]
+   },
+   "EU.3817.58": {
+    "by": "name",
+    "entries": [
+     "2012R0036|II|P|37"
+    ]
+   },
+   "EU.3888.30": {
+    "by": "name",
+    "entries": [
+     "2012R0267|VIII|E|33#0"
+    ]
+   },
+   "EU.3948.88": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|E|11"
+    ]
+   },
+   "EU.4027.49": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|E|25"
+    ]
+   },
+   "EU.4035.23": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|E|5"
+    ]
+   },
+   "EU.4047.51": {
+    "by": "name",
+    "entries": [
+     "2002R0881|I|-|n:hilarion-del-rosario-santos",
+     "2002R0881|I|E|n:al-qaida-in-iraq"
+    ]
+   },
+   "EU.4051.68": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|E|20"
+    ]
+   },
+   "EU.4058.17": {
+    "by": "none",
+    "entries": []
+   },
+   "EU.4100.63": {
+    "by": "name",
+    "entries": [
+     "2017R1509|XIII|E|28"
+    ]
+   },
+   "EU.4101.28": {
+    "by": "name",
+    "entries": [
+     "2017R1509|XIII|E|29"
+    ]
+   },
+   "EU.4129.41": {
+    "by": "name",
+    "entries": [
+     "2017R1509|XIII|E|44"
+    ]
+   },
+   "EU.4183.63": {
+    "by": "name",
+    "entries": [
+     "2017R1509|XIII|E|15"
+    ]
+   },
+   "EU.4222.57": {
+    "by": "name",
+    "entries": [
+     "2017R1509|XV|E|4"
+    ]
+   },
+   "EU.4271.32": {
+    "by": "name",
+    "entries": [
+     "2017R1509|XIII|P|73"
+    ]
+   },
+   "EU.4450.16": {
+    "by": "name",
+    "entries": [
+     "2017R1509|XIII|E|62"
+    ]
+   },
+   "EU.5465.65": {
+    "by": "name",
+    "entries": [
+     "2012R0036|II|P|292"
+    ]
+   },
+   "EU.5914.72": {
+    "by": "name",
+    "entries": [
+     "2019R0796|I|E|4"
+    ]
+   },
+   "EU.6050.53": {
+    "by": "name",
+    "entries": [
+     "2006R0765|I|E|4"
+    ]
+   },
+   "EU.6052.51": {
+    "by": "name",
+    "entries": [
+     "2006R0765|I|E|6"
+    ]
+   },
+   "EU.6142.91": {
+    "by": "name",
+    "entries": [
+     "2011R0359|I|E|3"
+    ]
+   },
+   "EU.6143.90": {
+    "by": "name",
+    "entries": [
+     "2011R0359|I|E|4"
+    ]
+   },
+   "EU.6259.62": {
+    "by": "name",
+    "entries": [
+     "2020R1998|I|P|13"
+    ]
+   },
+   "EU.6416.13": {
+    "by": "name",
+    "entries": [
+     "2006R0765|I|P|142"
+    ]
+   },
+   "EU.6633.69": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|P|194"
+    ]
+   },
+   "EU.6724.11": {
+    "by": "name",
+    "entries": [
+     "2006R0765|I|E|27"
+    ]
+   },
+   "EU.6875.58": {
+    "by": "name",
+    "entries": [
+     "2016R1686|I|E|2"
+    ]
+   },
+   "EU.7384.68": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|P|226"
+    ]
+   },
+   "EU.7427.66": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|P|586"
+    ]
+   },
+   "EU.7731.68": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|P|817"
+    ]
+   },
+   "EU.7895.81": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|P|934"
+    ]
+   },
+   "EU.7902.81": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|P|941"
+    ]
+   },
+   "EU.7968.83": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|P|1006"
+    ]
+   },
+   "EU.8013.53": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|P|1051"
+    ]
+   },
+   "EU.8014.52": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|P|1052"
+    ]
+   },
+   "EU.8598.39": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|E|106"
+    ]
+   },
+   "EU.888.32": {
+    "by": "name",
+    "entries": [
+     "2002R0881|I|E|n:ansar-al-islam",
+     "2016R1686|I|E|4",
+     "2016R1686|I|E|5"
+    ]
+   },
+   "EU.8937.68": {
+    "by": "name",
+    "entries": [
+     "2011R0359|I|E|8"
+    ]
+   },
+   "EU.9027.6": {
+    "by": "name",
+    "entries": [
+     "2012R0267|IX|E|2#4",
+     "2014R0269|I|E|120"
+    ]
+   },
+   "EU.9049.39": {
+    "by": "name",
+    "entries": [
+     "2013R0401|IV|E|11"
+    ]
+   },
+   "EU.9360.13": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|E|132"
+    ]
+   },
+   "EU.9533.24": {
+    "by": "name",
+    "entries": [
+     "2011R0359|I|E|22"
+    ]
+   },
+   "EU.9534.23": {
+    "by": "name",
+    "entries": [
+     "2011R0359|I|E|23"
+    ]
+   },
+   "EU.9536.21": {
+    "by": "name",
+    "entries": [
+     "2011R0359|I|E|25"
+    ]
+   },
+   "EU.9686.69": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|P|1448"
+    ]
+   },
+   "EU.9730.45": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|E|177"
+    ]
+   },
+   "EU.9752.78": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|E|187"
+    ]
+   },
+   "EU.9787.77": {
+    "by": "name",
+    "entries": [
+     "2020R1998|I|E|12"
+    ]
+   },
+   "EU.9923.91": {
+    "by": "name",
+    "entries": [
+     "2020R1998|I|E|13"
+    ]
+   },
+   "EU.9924.90": {
+    "by": "name",
+    "entries": [
+     "2020R1998|I|E|14"
+    ]
+   }
+  },
+  "coverageByKind": {
+   "name": 90,
+   "none": 3
+  },
+  "queriesDifferingByVariant": {
+   "exact": 86,
+   "upper": 86,
+   "legal": 86,
+   "reversed": 84,
+   "dropped": 95
+  },
+  "r2OnlyQueries": 0
+ },
+ "B": {
+  "queries": 13,
+  "both": 9,
+  "fsfOnly": 0,
+  "r2Only": 0,
+  "neither": 4,
+  "differing": []
+ },
+ "C": {
+  "queries": 159,
+  "both": 6,
+  "fsfOnly": [
+   "General Trading",
+   "Omar",
+   "AMD",
+   "AIG"
+  ],
+  "r2Only": [
+   "Alexander",
+   "Ahmed Ali",
+   "Sergey Ivanov",
+   "Vladimir Ivanov",
+   "AAA"
+  ],
+  "neither": 144,
+  "fsfHits": 10,
+  "r2Hits": 11
+ },
+ "D": {
+  "queries": 21252,
+  "fsfHits": 175,
+  "r2Hits": 150,
+  "fsfOnly": 55,
+  "r2Only": 30,
+  "both": 120,
+  "fsfOnlyCoverage": {
+   "EU.11092.32": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|E|71",
+     "2023R2147|I|E|1"
+    ]
+   },
+   "EU.1157.14": {
+    "by": "name",
+    "entries": [
+     "2002R0881|I|E|n:lashkar-e-tayyiba"
+    ]
+   },
+   "EU.12015.71": {
+    "by": "name",
+    "entries": [
+     "2013R0401|IV|E|22"
+    ]
+   },
+   "EU.12759.6": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|P|1901"
+    ]
+   },
+   "EU.13575.15": {
+    "by": "name",
+    "entries": [
+     "2012R0267|IX|E|118"
+    ]
+   },
+   "EU.13607.45": {
+    "by": "name",
+    "entries": [
+     "2012R0267|IX|E|166#2"
+    ]
+   },
+   "EU.13655.86": {
+    "by": "name",
+    "entries": [
+     "2012R0267|IX|E|170#6",
+     "2012R0267|VIII|E|3#0"
+    ]
+   },
+   "EU.13705.56": {
+    "by": "name",
+    "entries": [
+     "2012R0267|IX|E|169#6"
+    ]
+   },
+   "EU.13742.32": {
+    "by": "name",
+    "entries": [
+     "2012R0267|IX|E|43#2"
+    ]
+   },
+   "EU.13745.29": {
+    "by": "name",
+    "entries": [
+     "2012R0267|IX|E|69"
+    ]
+   },
+   "EU.14625.70": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|E|931"
+    ]
+   },
+   "EU.1644.40": {
+    "by": "name",
+    "entries": [
+     "2012R0267|VIII|E|4#0"
+    ]
+   },
+   "EU.1708.55": {
+    "by": "name",
+    "entries": [
+     "2012R0267|VIII|E|12#0",
+     "2012R0267|VIII|E|43#0"
+    ]
+   },
+   "EU.1773.43": {
+    "by": "name",
+    "entries": [
+     "2012R0267|VIII|E|44"
+    ]
+   },
+   "EU.1779.27": {
+    "by": "name",
+    "entries": [
+     "2012R0267|VIII|E|53"
+    ]
+   },
+   "EU.1807.55": {
+    "by": "name",
+    "entries": [
+     "2012R0267|IX|E|1#2"
+    ]
+   },
+   "EU.1860.15": {
+    "by": "name",
+    "entries": [
+     "2012R0267|VIII|E|57"
+    ]
+   },
+   "EU.2153.58": {
+    "by": "name",
+    "entries": [
+     "2012R0267|IX|E|40"
+    ]
+   },
+   "EU.2516.3": {
+    "by": "name",
+    "entries": [
+     "2012R0267|IX|E|70"
+    ]
+   },
+   "EU.2517.65": {
+    "by": "name",
+    "entries": [
+     "2012R0267|IX|E|71"
+    ]
+   },
+   "EU.2518.30": {
+    "by": "name",
+    "entries": [
+     "2012R0267|IX|E|72"
+    ]
+   },
+   "EU.2541.84": {
+    "by": "name",
+    "entries": [
+     "2012R0267|IX|E|74"
+    ]
+   },
+   "EU.2764.8": {
+    "by": "name",
+    "entries": [
+     "2012R0267|IX|E|148"
+    ]
+   },
+   "EU.2874.71": {
+    "by": "name",
+    "entries": [
+     "2002R0881|I|E|n:jemmah-anshorut-tauhid-jat"
+    ]
+   },
+   "EU.3043.93": {
+    "by": "name",
+    "entries": [
+     "2012R0036|II|E|59"
+    ]
+   },
+   "EU.3089.81": {
+    "by": "name",
+    "entries": [
+     "2002R0881|I|E|n:tehrik-e-taliban-pakistan-ttp"
+    ]
+   },
+   "EU.3319.66": {
+    "by": "name",
+    "entries": [
+     "2017R1509|XIII|E|31"
+    ]
+   },
+   "EU.3652.16": {
+    "by": "name",
+    "entries": [
+     "2005R1183|I|E|2"
+    ]
+   },
+   "EU.3689.65": {
+    "by": "name",
+    "entries": [
+     "2001R2580|II|E|17"
+    ]
+   },
+   "EU.3709.22": {
+    "by": "name",
+    "entries": [
+     "2001R2580|II|E|21"
+    ]
+   },
+   "EU.3873.10": {
+    "by": "name",
+    "entries": [
+     "2002R0881|I|E|n:mujahidin-indonesian-timur-mit",
+     "2014R0269|I|E|343"
+    ]
+   },
+   "EU.3940.77": {
+    "by": "name",
+    "entries": [
+     "2012R0267|VIII|E|9#0"
+    ]
+   },
+   "EU.3951.43": {
+    "by": "name",
+    "entries": [
+     "2012R0267|VIII|E|15#0",
+     "2012R0267|VIII|E|19#0"
+    ]
+   },
+   "EU.3952.8": {
+    "by": "name",
+    "entries": [
+     "2012R0267|VIII|E|22#0"
+    ]
+   },
+   "EU.3963.71": {
+    "by": "name",
+    "entries": [
+     "2012R0267|VIII|E|41#0",
+     "2014R0269|I|E|121"
+    ]
+   },
+   "EU.3964.36": {
+    "by": "name",
+    "entries": [
+     "2012R0267|VIII|E|43#0"
+    ]
+   },
+   "EU.3966.63": {
+    "by": "fuzzy",
+    "entries": [
+     "2012R0267|VIII|E|47"
+    ]
+   },
+   "EU.4100.63": {
+    "by": "name",
+    "entries": [
+     "2017R1509|XIII|E|28"
+    ]
+   },
+   "EU.4190.72": {
+    "by": "name",
+    "entries": [
+     "2017R1509|XIII|E|4"
+    ]
+   },
+   "EU.4196.56": {
+    "by": "name",
+    "entries": [
+     "2017R1509|XIII|E|20"
+    ]
+   },
+   "EU.4199.48": {
+    "by": "name",
+    "entries": [
+     "2017R1509|XIII|E|23"
+    ]
+   },
+   "EU.4441.46": {
+    "by": "name",
+    "entries": [
+     "2002R0881|I|E|n:khatiba-imam-al-bukhari-kib"
+    ]
+   },
+   "EU.465.95": {
+    "by": "name",
+    "entries": [
+     "2002R0881|I|E|n:islamic-movement-of-uzbekistan"
+    ]
+   },
+   "EU.6357.73": {
+    "by": "name",
+    "entries": [
+     "2006R0765|I|E|15"
+    ]
+   },
+   "EU.6359.71": {
+    "by": "name",
+    "entries": [
+     "2006R0765|I|E|13"
+    ]
+   },
+   "EU.6820.24": {
+    "by": "name",
+    "entries": [
+     "2019R1716|I|E|2"
+    ]
+   },
+   "EU.8322.50": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|E|86"
+    ]
+   },
+   "EU.8937.68": {
+    "by": "name",
+    "entries": [
+     "2011R0359|I|E|8"
+    ]
+   },
+   "EU.9728.68": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|E|175"
+    ]
+   }
+  },
+  "fsfOnlyCoverageByKind": {
+   "name": 48,
+   "fuzzy": 1
+  },
+  "r2OnlyEntries": [
+   "2001R2580|II|E|5",
+   "2002R0881|I|-|n:abd-al-baset-azzouz",
+   "2002R0881|I|E|n:islamic-international-brigade-iib",
+   "2002R0881|I|E|n:jamaat-ul-ahrar-jua",
+   "2002R0881|I|E|n:lashkar-i-jhangvi-lj",
+   "2005R1183|I|E|1",
+   "2006R0765|I|E|27",
+   "2006R0765|I|E|39",
+   "2006R0765|I|E|64",
+   "2014R0269|I|E|1730",
+   "2014R0269|I|E|1916",
+   "2014R0269|I|E|1985",
+   "2014R0269|I|E|2007",
+   "2014R0269|I|E|247",
+   "2014R0269|I|E|286",
+   "2014R0269|I|E|297",
+   "2014R0269|I|E|320",
+   "2014R0269|I|E|40",
+   "2014R0269|I|E|47",
+   "2014R0269|I|E|758",
+   "2014R0269|I|P|1671",
+   "2014R0833|XIV|E|n:npo-istina-jsc",
+   "2014R0833|XLV|E|n:htx-huobi-global-sa",
+   "2024R0287|I|E|1",
+   "2024R1485|IV|E|1",
+   "2024R2642|I|E|13",
+   "2024R2642|I|E|21",
+   "2024R2642|I|E|4"
+  ]
+ },
+ "census": {
+  "entities": 8009,
+  "byName": 7959,
+  "fuzzy": [
+   "EU.10359.91",
+   "EU.12232.30",
+   "EU.12526.84",
+   "EU.13721.95",
+   "EU.13722.94",
+   "EU.13993.88",
+   "EU.1837.58",
+   "EU.1847.59",
+   "EU.1856.95",
+   "EU.2485.80",
+   "EU.2913.65",
+   "EU.3412.82",
+   "EU.3423.48",
+   "EU.3635.6",
+   "EU.3879.91",
+   "EU.3966.63",
+   "EU.4007.47",
+   "EU.4197.21",
+   "EU.4638.88",
+   "EU.6379.9",
+   "EU.6937.92",
+   "EU.7906.77",
+   "EU.8319.74",
+   "EU.9372.77"
+  ],
+  "none": [
+   "EU.10857.41",
+   "EU.1123.54",
+   "EU.11693.85",
+   "EU.11882.38",
+   "EU.12179.84",
+   "EU.12233.29",
+   "EU.1386.79",
+   "EU.1885.36",
+   "EU.19698",
+   "EU.2082.34",
+   "EU.2551.85",
+   "EU.2628.93",
+   "EU.2744.6",
+   "EU.2780.53",
+   "EU.2807.56",
+   "EU.3047.50",
+   "EU.3056.86",
+   "EU.3074.61",
+   "EU.3504.73",
+   "EU.3520.21",
+   "EU.3629.59",
+   "EU.3802.38",
+   "EU.4058.17",
+   "EU.6241.4",
+   "EU.6955.32",
+   "EU.9135.83"
+  ],
+  "namesNotInRoute2": 15104,
+  "entitiesWithNameNotInRoute2": 3858,
+  "fuzzyCoverage": {
+   "EU.10359.91": [
+    "2014R0269|I|E|222"
+   ],
+   "EU.12232.30": [
+    "2012R0267|IX|E|11#4"
+   ],
+   "EU.12526.84": [
+    "2024R2642|I|P|15"
+   ],
+   "EU.13721.95": [
+    "2012R0036|II|P|127"
+   ],
+   "EU.13722.94": [
+    "2012R0036|II|P|127"
+   ],
+   "EU.13993.88": [
+    "2014R0747|I|P|14"
+   ],
+   "EU.1837.58": [
+    "2012R0267|VIII|E|49"
+   ],
+   "EU.1847.59": [
+    "2012R0267|VIII|E|10#0"
+   ],
+   "EU.1856.95": [
+    "2012R0267|VIII|E|50"
+   ],
+   "EU.2485.80": [
+    "2012R0036|II|P|18"
+   ],
+   "EU.2913.65": [
+    "2012R0036|II|P|90"
+   ],
+   "EU.3412.82": [
+    "2011R0101|I|E|15"
+   ],
+   "EU.3423.48": [
+    "2011R0101|I|E|34"
+   ],
+   "EU.3635.6": [
+    "2002R0881|I|-|n:muhammad-jamal-abd-al-rahim-ahmad-al-kashif",
+    "2012R0036|II|P|131",
+    "2016R1686|I|P|11"
+   ],
+   "EU.3879.91": [
+    "2012R0267|VIII|E|20#0"
+   ],
+   "EU.3966.63": [
+    "2012R0267|VIII|E|47"
+   ],
+   "EU.4007.47": [
+    "2017R1509|XIII|E|51"
+   ],
+   "EU.4197.21": [
+    "2017R1509|XIII|E|21"
+   ],
+   "EU.4638.88": [
+    "2017R2063|IV|P|17"
+   ],
+   "EU.6379.9": [
+    "2006R0765|I|P|119"
+   ],
+   "EU.6937.92": [
+    "2013R0401|IV|E|9"
+   ],
+   "EU.7906.77": [
+    "2014R0269|I|P|945"
+   ],
+   "EU.8319.74": [
+    "2014R0269|I|P|1167"
+   ],
+   "EU.9372.77": [
+    "2014R0269|I|E|143"
+   ]
+  }
+ },
+ "r2OnlyDetail": [
+  {
+   "r2": {
+    "id": "2014R0269|I|P|2087",
+    "score": 1
+   },
+   "lineage": {
+    "act": "32026R1843",
+    "ojDate": "2026-07-23",
+    "listedOn": "23.7.2026"
+   },
+   "fsfCarriesAName": true,
+   "newerThanFsfFile": false,
+   "query": "Alexander"
+  },
+  {
+   "r2": {
+    "id": "2012R0036|II|P|54",
+    "score": 0.933
+   },
+   "lineage": {
+    "act": "32025R1094",
+    "ojDate": "2025-05-28",
+    "listedOn": "14.11.2011"
+   },
+   "fsfCarriesAName": true,
+   "newerThanFsfFile": false,
+   "query": "Ahmed Ali"
+  },
+  {
+   "r2": {
+    "id": "2014R0269|I|P|776",
+    "score": 1
+   },
+   "lineage": {
+    "act": "32023R0571",
+    "ojDate": "2023-03-14",
+    "listedOn": "9.3.2022"
+   },
+   "fsfCarriesAName": true,
+   "newerThanFsfFile": false,
+   "query": "Sergey Ivanov"
+  },
+  {
+   "r2": {
+    "id": "2014R0269|I|P|474",
+    "score": 1
+   },
+   "lineage": {
+    "act": "32022R1529",
+    "ojDate": "2022-09-15",
+    "listedOn": "23.2.2022"
+   },
+   "fsfCarriesAName": true,
+   "newerThanFsfFile": false,
+   "query": "Vladimir Ivanov"
+  },
+  {
+   "r2": {
+    "id": "2002R0881|I|-|n:abd-al-baset-azzouz",
+    "score": 1
+   },
+   "lineage": {
+    "act": "32016R0307",
+    "ojDate": "2016-03-04",
+    "listedOn": null
+   },
+   "fsfCarriesAName": true,
+   "newerThanFsfFile": false,
+   "query": "AAA"
+  },
+  {
+   "r2": {
+    "id": "2002R0881|I|-|n:abd-al-baset-azzouz",
+    "score": 1
+   },
+   "lineage": {
+    "act": "32016R0307",
+    "ojDate": "2016-03-04",
+    "listedOn": null
+   },
+   "fsfCarriesAName": true,
+   "newerThanFsfFile": false
+  },
+  {
+   "r2": {
+    "id": "2002R0881|I|-|n:abd-al-baset-azzouz",
+    "score": 1
+   },
+   "lineage": {
+    "act": "32016R0307",
+    "ojDate": "2016-03-04",
+    "listedOn": null
+   },
+   "fsfCarriesAName": true,
+   "newerThanFsfFile": false,
+   "query": "AAA"
+  },
+  {
+   "r2": {
+    "id": "2014R0269|I|E|286",
+    "score": 1
+   },
+   "lineage": {
+    "act": "32025R0527",
+    "ojDate": "2025-03-15",
+    "listedOn": "18.12.2023"
+   },
+   "fsfCarriesAName": true,
+   "newerThanFsfFile": false
+  },
+  {
+   "r2": {
+    "id": "2006R0765|I|E|27",
+    "score": 1
+   },
+   "lineage": {
+    "act": "32026R0426",
+    "ojDate": "2026-02-26",
+    "listedOn": "2.12.2021"
+   },
+   "fsfCarriesAName": true,
+   "newerThanFsfFile": false
+  },
+  {
+   "r2": {
+    "id": "2014R0269|I|E|297",
+    "score": 1
+   },
+   "lineage": {
+    "act": "32026R0695",
+    "ojDate": "2026-03-14",
+    "listedOn": "18.12.2023"
+   },
+   "fsfCarriesAName": true,
+   "newerThanFsfFile": false
+  },
+  {
+   "r2": {
+    "id": "2005R1183|I|E|1",
+    "score": 1
+   },
+   "lineage": {
+    "act": "32020R1507",
+    "ojDate": "2020-10-19",
+    "listedOn": null
+   },
+   "fsfCarriesAName": true,
+   "newerThanFsfFile": false
+  },
+  {
+   "r2": {
+    "id": "2014R0269|I|E|758",
+    "score": 1
+   },
+   "lineage": {
+    "act": "32026R0509",
+    "ojDate": "2026-04-23",
+    "listedOn": "23.4.2026"
+   },
+   "fsfCarriesAName": true,
+   "newerThanFsfFile": false
+  },
+  {
+   "r2": {
+    "id": "2014R0269|I|E|1985",
+    "score": 1
+   },
+   "lineage": {
+    "act": "32026R2829",
+    "ojDate": "2026-12-17",
+    "listedOn": "17.12.2026"
+   },
+   "fsfCarriesAName": false,
+   "newerThanFsfFile": true
+  },
+  {
+   "r2": {
+    "id": "2024R2642|I|E|4",
+    "score": 1
+   },
+   "lineage": {
+    "act": "32025R0965",
+    "ojDate": "2025-05-20",
+    "listedOn": "20.5.2025"
+   },
+   "fsfCarriesAName": true,
+   "newerThanFsfFile": false
+  },
+  {
+   "r2": {
+    "id": "2014R0269|I|E|247",
+    "score": 1
+   },
+   "lineage": {
+    "act": "32024R2455",
+    "ojDate": "2024-09-13",
+    "listedOn": "28.7.2023"
+   },
+   "fsfCarriesAName": true,
+   "newerThanFsfFile": false
+  },
+  {
+   "r2": {
+    "id": "2006R0765|I|E|64",
+    "score": 1
+   },
+   "lineage": {
+    "act": "32026R2843",
+    "ojDate": "2026-12-17",
+    "listedOn": "17.12.2026’"
+   },
+   "fsfCarriesAName": false,
+   "newerThanFsfFile": true
+  },
+  {
+   "r2": {
+    "id": "2014R0269|I|P|1671",
+    "score": 1
+   },
+   "lineage": {
+    "act": "32025R1894",
+    "ojDate": "2025-09-15",
+    "listedOn": "23.2.2024"
+   },
+   "fsfCarriesAName": true,
+   "newerThanFsfFile": false
+  },
+  {
+   "r2": {
+    "id": "2024R2642|I|E|13",
+    "score": 1
+   },
+   "lineage": {
+    "act": "32025R1444",
+    "ojDate": "2025-07-15",
+    "listedOn": "15.7.2025"
+   },
+   "fsfCarriesAName": true,
+   "newerThanFsfFile": false
+  },
+  {
+   "r2": {
+    "id": "2024R2642|I|E|4",
+    "score": 1
+   },
+   "lineage": {
+    "act": "32025R0965",
+    "ojDate": "2025-05-20",
+    "listedOn": "20.5.2025"
+   },
+   "fsfCarriesAName": true,
+   "newerThanFsfFile": false
+  },
+  {
+   "r2": {
+    "id": "2024R0287|I|E|1",
+    "score": 1
+   },
+   "lineage": {
+    "act": "32025R1198",
+    "ojDate": "2025-06-12",
+    "listedOn": "12.6.2025"
+   },
+   "fsfCarriesAName": true,
+   "newerThanFsfFile": false
+  },
+  {
+   "r2": {
+    "id": "2014R0833|XLV|E|n:htx-huobi-global-sa",
+    "score": 1
+   },
+   "lineage": {
+    "act": "32026R1848",
+    "ojDate": "2026-07-23",
+    "listedOn": null
+   },
+   "fsfCarriesAName": false,
+   "newerThanFsfFile": false
+  },
+  {
+   "r2": {
+    "id": "2014R0269|I|E|40",
+    "score": 1
+   },
+   "lineage": {
+    "act": "32022R1529",
+    "ojDate": "2022-09-15",
+    "listedOn": "4.8.2017"
+   },
+   "fsfCarriesAName": true,
+   "newerThanFsfFile": false
+  },
+  {
+   "r2": {
+    "id": "2002R0881|I|E|n:islamic-international-brigade-iib",
+    "score": 1
+   },
+   "lineage": {
+    "act": "32012R0034",
+    "ojDate": "2012-01-18",
+    "listedOn": null
+   },
+   "fsfCarriesAName": true,
+   "newerThanFsfFile": false
+  },
+  {
+   "r2": {
+    "id": "2002R0881|I|E|n:jamaat-ul-ahrar-jua",
+    "score": 1
+   },
+   "lineage": {
+    "act": "32017R1251",
+    "ojDate": "2017-07-12",
+    "listedOn": null
+   },
+   "fsfCarriesAName": true,
+   "newerThanFsfFile": false
+  },
+  {
+   "r2": {
+    "id": "2002R0881|I|E|n:lashkar-i-jhangvi-lj",
+    "score": 1
+   },
+   "lineage": {
+    "act": "32026R1965",
+    "ojDate": "2026-08-27",
+    "listedOn": null
+   },
+   "fsfCarriesAName": true,
+   "newerThanFsfFile": false
+  },
+  {
+   "r2": {
+    "id": "2014R0269|I|E|2007",
+    "score": 1
+   },
+   "lineage": {
+    "act": "32026R2829",
+    "ojDate": "2026-12-17",
+    "listedOn": "17.12.2026"
+   },
+   "fsfCarriesAName": false,
+   "newerThanFsfFile": true
+  },
+  {
+   "r2": {
+    "id": "2001R2580|II|E|5",
+    "score": 1
+   },
+   "lineage": {
+    "act": "32026R1878",
+    "ojDate": "2026-07-30",
+    "listedOn": null
+   },
+   "fsfCarriesAName": true,
+   "newerThanFsfFile": false
+  },
+  {
+   "r2": {
+    "id": "2014R0833|XIV|E|n:npo-istina-jsc",
+    "score": 1
+   },
+   "lineage": {
+    "act": "32025R2033",
+    "ojDate": "2025-10-23",
+    "listedOn": "12 November 2025"
+   },
+   "fsfCarriesAName": false,
+   "newerThanFsfFile": false
+  },
+  {
+   "r2": {
+    "id": "2014R0269|I|E|320",
+    "score": 1
+   },
+   "lineage": {
+    "act": "32023R2875",
+    "ojDate": "2023-12-18",
+    "listedOn": "18.12.2023"
+   },
+   "fsfCarriesAName": true,
+   "newerThanFsfFile": false
+  },
+  {
+   "r2": {
+    "id": "2014R0269|I|E|1916",
+    "score": 1
+   },
+   "lineage": {
+    "act": "32026R2574",
+    "ojDate": "2026-11-16",
+    "listedOn": "16.11.2026"
+   },
+   "fsfCarriesAName": false,
+   "newerThanFsfFile": false
+  },
+  {
+   "r2": {
+    "id": "2024R1485|IV|E|1",
+    "score": 1
+   },
+   "lineage": {
+    "act": "32026R2193",
+    "ojDate": "2026-09-28",
+    "listedOn": "27.5.2024"
+   },
+   "fsfCarriesAName": true,
+   "newerThanFsfFile": false
+  },
+  {
+   "r2": {
+    "id": "2024R2642|I|E|21",
+    "score": 1
+   },
+   "lineage": {
+    "act": "32026R2558",
+    "ojDate": "2026-11-16",
+    "listedOn": "16.11.2026"
+   },
+   "fsfCarriesAName": true,
+   "newerThanFsfFile": false
+  },
+  {
+   "r2": {
+    "id": "2006R0765|I|E|39",
+    "score": 1
+   },
+   "lineage": {
+    "act": "32024R3177",
+    "ojDate": "2024-12-16",
+    "listedOn": "16.12.2024"
+   },
+   "fsfCarriesAName": true,
+   "newerThanFsfFile": false
+  },
+  {
+   "r2": {
+    "id": "2014R0269|I|E|47",
+    "score": 1
+   },
+   "lineage": {
+    "act": "32023R1765",
+    "ojDate": "2023-09-14",
+    "listedOn": "31.7.2018"
+   },
+   "fsfCarriesAName": true,
+   "newerThanFsfFile": false
+  },
+  {
+   "r2": {
+    "id": "2014R0269|I|E|1730",
+    "score": 1
+   },
+   "lineage": {
+    "act": "32026R2281",
+    "ojDate": "2026-10-12",
+    "listedOn": "12.10.2026"
+   },
+   "fsfCarriesAName": true,
+   "newerThanFsfFile": false
+  }
+ ],
+ "cFsfOnly": [
+  {
+   "fsf": {
+    "id": "EU.12067.11",
+    "score": 1
+   },
+   "entityCovered": {
+    "by": "name",
+    "entries": [
+     "2005R1183|Ia|P|32"
+    ]
+   },
+   "query": "General Trading"
+  },
+  {
+   "fsf": {
+    "id": "EU.3641.50",
+    "score": 0.857
+   },
+   "entityCovered": {
+    "by": "name",
+    "entries": [
+     "2005R1183|I|P|27"
+    ]
+   },
+   "query": "Omar"
+  },
+  {
+   "fsf": {
+    "id": "EU.2518.30",
+    "score": 1
+   },
+   "entityCovered": {
+    "by": "name",
+    "entries": [
+     "2012R0267|IX|E|72"
+    ]
+   },
+   "query": "AMD"
+  },
+  {
+   "fsf": {
+    "id": "EU.1644.40",
+    "score": 1
+   },
+   "entityCovered": {
+    "by": "name",
+    "entries": [
+     "2012R0267|VIII|E|4#0"
+    ]
+   },
+   "query": "AIG"
+  }
+ ]
+}

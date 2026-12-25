@@ -1,0 +1,31 @@
+{
+  "note": "Corpus B (near-match fixtures, modelled on the matcher's own test suite) and corpus C (benign names that must not be refused). Re-created 2026-12-25: the 22-12 copies lived only in a session scratchpad. Only invented or generic names, plus the public company names and given names the 22-12 report discussed.",
+  "B": [
+    "Abu Nidal Organisation", "Abu Nidal Organization Ltd", "Shahed Aviation Industries", "Shahed Aviation Industries Holding",
+    "Armorgrupp", "Armor Grupp Group", "Wagner Group", "Wagner Group Holding", "Maxima", "Maxima Software",
+    "Acme Software Ltd", "Tanaka Design Bureau", "B a n k R o s s i y a"
+  ],
+  "C": [
+    "Apple", "Google", "Microsoft", "Amazon", "Spotify", "Stripe", "Shopify", "Zara", "Inditex", "Mercadona",
+    "Telefonica", "Iberdrola", "Santander", "BBVA", "CaixaBank", "Repsol", "Seat", "Ikea", "Nokia", "Siemens",
+    "Bosch", "Nestle", "Danone", "Renault", "Volkswagen", "Airbus", "Philips", "Adidas", "Lego", "Zalando",
+    "General Trading", "Global Services", "Trading Company", "Holding Group", "International Consulting", "Consulting Services",
+    "Design Studio", "Software Solutions", "Digital Agency", "Marketing Agency", "Logistics", "Transport", "Energy Systems",
+    "Construction", "Engineering", "Import Export", "Real Estate", "Financial Services", "Capital Partners", "Ventures",
+    "Alexander", "Sergey", "Vladimir", "Mohammed", "Ahmed", "Ali", "Omar", "Hassan", "Hussein", "Ibrahim", "Maria", "Anna",
+    "John", "David", "Michael", "Daniel", "Carlos", "Jose", "Juan", "Pablo", "Elena", "Sofia", "Marta", "Laura", "Paul",
+    "Ahmed Ali", "Sergey Ivanov", "Vladimir Ivanov", "John Smith", "Maria Garcia", "Carlos Fernandez", "Juan Martinez",
+    "Anna Kowalska", "Michael Brown", "David Cohen", "Laura Rossi", "Paul Dupont", "Elena Popescu", "Marta Silva",
+    "Pablo Gonzalez", "Jose Rodriguez", "Daniel Schmidt", "Sofia Papadopoulos", "Hassan Yilmaz", "Ibrahim Demir",
+    "Acme Software SL", "Tanaka Design Bureau SL", "Northwind Traders", "Contoso Consulting", "Fabrikam Studio",
+    "Blue Harbour Media", "Green Valley Farms", "Bright Path Education", "Red Fox Coffee", "Silver Lake Partners",
+    "Olive Tree Foods", "Casa Pepa Restaurante", "Taller Mecanico Lopez", "Panaderia El Trigo", "Gestoria Moreno",
+    "Clinica Dental Sonrisa", "Estudio Juridico Vega", "Libreria La Esquina", "Ferreteria Central", "Floristeria Rosal",
+    "Bakery Nordic", "Atelier Lumiere", "Studio Pixel GmbH", "Alpine Logistics AG", "Baltic Timber OU", "Danube Software Kft",
+    "Syria Street Cafe", "Belarus Bakery", "Russia House Restaurant", "Libya Street Studio", "Korea Kitchen", "Crimea Tours",
+    "Iran Kebab House", "Sudan Textiles Market", "Myanmar Thai Spa", "Venezuela Arepas", "Cuba Libre Bar", "Mali Craft Studio",
+    "Assad Dental Clinic", "Ivanov Consulting", "Petrov Architects", "Kim Design", "Khan Legal", "Hussein Pharmacy",
+    "Ali Barber Shop", "Ahmed Taxi", "Sergey Photography", "Vladimir Bakery",
+    "AAA", "ABC", "IBM", "BMW", "SAP", "ING", "UBS", "HSBC", "AMD", "AIG", "AND", "OR", "DR", "LTD", "III", "AKA"
+  ]
+}
