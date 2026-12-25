@@ -15,8 +15,9 @@
 //      dekimuhq/sanctions-supplement), <state>/supplement/retired.json (id -> date, local only) and <build>/supplement.json
 //      (counts + rowsSha256 only, for record.mjs: no name ever reaches git; {ok:false,error} when nothing could be built).
 //
-// Additive only. The box never looks at the FSF file date or at oj-check's readActs: that is the apps' job (a row leaves the apps'
-// view only once the FSF carries every name of it). A row leaves THIS file only at firstSeen + 90 days or by founder suppress,
+// Additive only. The FSF file date (oj-check state) only gates NEW rows: an act older than it is in the FSF the apps hold. It never
+// removes a row, and oj-check's readActs is ignored. Expiry is the apps' job (a row leaves the apps' view only once the FSF carries
+// every name of it). A row leaves THIS file only at firstSeen + 90 days or by founder suppress,
 // never because it is absent from today's `added` (an act dropping out of report.added keeps its rows). An id that left that way is
 // retired (tombstone): it is never added again.
 // Row = one name of one entry; rows of one entry share the id `oj:<celex>:<regime>:<annex>:<section>:<no>:<h8>`, h8 = first 8 hex of
