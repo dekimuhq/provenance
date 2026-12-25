@@ -4,7 +4,8 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import test from "node:test"
-import { buildSupplement, rowsSha256 } from "../supplement.mjs"
+import { normaliseName } from "../normalise.mjs"
+import { buildSupplement, carriedBy, rowsSha256 } from "../supplement.mjs"
 
 const TODAY = "2099-03-01"
 const ago = (n) => new Date(Date.parse(TODAY) - n * 86_400_000).toISOString().slice(0, 10)
@@ -282,4 +283,113 @@ test("cli: the FSF date comes from the OJ check state; --fsf-date overrides; a m
   assert.equal(bad.cli().status, 1)
   assert.equal(bad.summary().ok, false)
   assert.equal(bad.cli("--fsf-date", "2099-02-20").status, 0, "the override does not need the state")
+})
+
+// Name-absence rule (FSF 16-12 gap): entries of the build's final list the FSF copy does not carry become NEW rows, from the floor on.
+const fsfOf = (...ns) => new Set(ns.map(normaliseName))
+const pe = (o) => ({ id: "2014R0269|I|P|1", celex: "32099R0005", ojDate: ago(60), regime: "2014R0269", annex: "I", section: "P", no: "1", names: ["Missing PERSON"], freeze: true, ...o })
+const gap = (pool, o = {}) => run({ added: [], gapPool: pool, gapFrom: ago(90), fsfFileDate: ago(10), fsfNames: fsfOf("Someone ELSE"), ...o })
+
+test("gap rule: a pool entry the FSF does not carry is a new row though its act is older than the FSF file date and the window", () => {
+  const r = gap([pe({}), pe({ no: "2", names: ["Carried PERSON"] })], { fsfNames: fsfOf("Carried PERSON") })
+  assert.deepEqual(names(r), ["Missing PERSON"])
+  assert.equal(r.counts.gapRows, 1)
+  assert.equal(r.file.rows[0].celex, "32099R0005")
+  assert.equal(r.file.rows[0].ojDate, ago(60))
+})
+
+test("gap rule: off without a floor, without the FSF names, and an act before the floor, a null date or a non-freeze entry are not taken", () => {
+  assert.equal(gap([pe({})], { gapFrom: null }).file.rows.length, 0)
+  assert.equal(gap([pe({})], { fsfNames: null }).file.rows.length, 0)
+  assert.equal(gap([pe({ ojDate: ago(91) })]).file.rows.length, 0, "before the floor")
+  assert.equal(gap([pe({ ojDate: ago(90) })]).file.rows.length, 1, "on the floor")
+  assert.equal(gap([pe({ ojDate: null })]).file.rows.length, 0, "no date, no floor test")
+  assert.equal(gap([pe({ freeze: false })]).file.rows.length, 0)
+})
+
+test("carriedBy: the first name, or at least half of the names; one shared alias out of many does not hide an entry", () => {
+  const F = fsfOf("Alpha ONE", "Beta TWO", "Delta FOUR")
+  const k = (...n) => n.map(normaliseName)
+  assert.equal(carriedBy(F, k("Alpha ONE", "Gamma THREE", "Epsilon FIVE")), true, "first name carried")
+  assert.equal(carriedBy(F, k("Zeta SIX", "Beta TWO", "Delta FOUR", "Eta SEVEN")), true, "half carried")
+  assert.equal(carriedBy(F, k("Zeta SIX", "Beta TWO", "Eta SEVEN")), false, "one alias of three is not enough")
+  assert.equal(carriedBy(F, k("Zeta SIX")), false)
+})
+
+test("gap rule: an entry the date rule already took is taken once; an entry in both lists with the same names is not doubled", () => {
+  const fresh = add({ ojDate: ago(1), regime: "2014R0269", annex: "I", section: "P", no: "1", names: ["Missing PERSON"] })
+  const r = gap([pe({ celex: "32099R0010", ojDate: ago(1) })], { added: [fresh], fsfFileDate: ago(10) })
+  assert.equal(r.file.rows.length, 1)
+  assert.equal(r.counts.gapRows, 0, "counted as a date row")
+})
+
+test("gap rule keeps the other filters: a junk-only entry is no row, and suppress and the tombstone still apply", () => {
+  const pool = [pe({ no: "3", names: ["a.k.a.", "Ab"] }), pe({ no: "4", names: ["Suppressed PERSON"] }), pe({ no: "5", names: ["Retired PERSON"] })]
+  const first = gap(pool)
+  const id4 = first.file.rows.find((x) => x.name === "Suppressed PERSON").id
+  const id5 = first.file.rows.find((x) => x.name === "Retired PERSON").id
+  assert.equal(first.file.rows.length, 2, "the junk-only entry gave no row")
+  const r = gap(pool, { suppress: [id4], retired: { [id5]: ago(1) } })
+  assert.equal(r.file.rows.length, 0)
+  assert.equal(r.counts.suppressed, 1)
+})
+
+test("gap rule: the app cap is never breached by the backlog: new gap entries are dropped, today's date-rule rows stay", () => {
+  const fresh = Array.from({ length: 5 }, (_, i) => add({ ojDate: ago(1), no: `f${i}`, names: [`Fresh PERSON${String.fromCharCode(65 + i)}`] }))
+  const backlog = Array.from({ length: 2100 }, (_, i) => pe({ no: `g${i}`, names: [`Backlog PERSON${i}X`] }))
+  const r = gap(backlog, { added: fresh })
+  assert.equal(r.file.rows.length, 2000)
+  assert.equal(r.counts.gapRows, 1995)
+  assert.equal(r.counts.gapDropped, 105)
+  assert.equal(names(r).filter((n) => n.startsWith("Fresh")).length, 5)
+})
+
+test("gap rule is additive: a gap row stays when the FSF later carries it, ages out at 90 days, and is never re-added after", () => {
+  const first = gap([pe({})])
+  assert.equal(first.file.rows.length, 1)
+  const carried = gap([pe({})], { previous: first.file, fsfNames: fsfOf("Missing PERSON") })
+  assert.equal(carried.file.rows.length, 1, "the apps expire it; this file keeps it")
+  assert.equal(carried.counts.gapRows, 0, "only NEW ids count")
+  const later = new Date(Date.parse(TODAY) + 91 * 86_400_000).toISOString().slice(0, 10)
+  const aged = buildSupplement({ added: [], gapPool: [pe({})], gapFrom: ago(90), previous: first.file, today: later, buildSha256: "abc", fsfFileDate: ago(10), fsfNames: fsfOf("Other"), retired: {} })
+  assert.equal(aged.file.rows.length, 0, "aged out and tombstoned, not re-added from the pool")
+})
+
+test("fsfNameSet: whole name, else first+middle+last, normalised like the apps; a BOM and CRLF are fine", async () => {
+  const { fsfNameSet } = await import("../fsf-names.mjs")
+  const csv = '\uFEFFEntity_LogicalId;NameAlias_WholeName;NameAlias_FirstName;NameAlias_MiddleName;NameAlias_LastName\r\n1;"Acme, Ltd.";;;\r\n2;;Ivan;Ivanovich;PETROV\r\n3;;;;\r\n'
+  const { names, rows } = fsfNameSet(csv)
+  assert.equal(rows, 3)
+  assert.deepEqual([...names].sort(), [normaliseName("Acme Ltd"), normaliseName("Ivan Ivanovich PETROV")].sort())
+})
+
+test("cli: floor + FSF copy named for the file date + gap-pool.json switch the rule on; each missing one leaves it off and says so", () => {
+  const rep = { snapshotSha256: "f".repeat(64), added: [] }
+  const { d, cli, summary } = cliSetup(rep, "2099-02-20")
+  const fsfDir = join(d, "fsf")
+  mkdirSync(fsfDir)
+  writeFileSync(join(d, "build", "gap-pool.json"), JSON.stringify([pe({ ojDate: "2099-01-15", names: ["Gap PERSON"] })]))
+  const args = ["--fsf-dir", fsfDir, "--gap-from", "2099-01-01"]
+  assert.equal(cli("--fsf-dir", fsfDir).status, 0)
+  assert.match(summary().gapRule, /^off: no --gap-from/)
+  assert.equal(cli(...args).status, 0)
+  assert.match(summary().gapRule, /^off: no FSF copy/)
+  writeFileSync(join(fsfDir, "fsf-20990220-FULL-1_1.csv"), "NameAlias_WholeName\nX\n")
+  assert.equal(cli(...args).status, 0)
+  assert.match(summary().gapRule, /^off: fsf-20990220.*does not read as an FSF file/)
+  const lines = ["Entity_LogicalId;NameAlias_WholeName"]
+  for (let i = 0; i < 10_000; i++) lines.push(`${i};Listed Name Number${i}`)
+  writeFileSync(join(fsfDir, "fsf-20990220-FULL-1_1.csv"), lines.join("\n"))
+  const r = cli(...args)
+  assert.equal(r.status, 0, r.stderr)
+  assert.equal(summary().rows, 1)
+  assert.equal(summary().gapRows, 1)
+  assert.match(summary().gapRule, /^on from 2099-01-01: fsf-20990220-FULL-1_1\.csv sha256:[0-9a-f]{64}$/)
+  assert.ok(!JSON.stringify(summary()).includes("Gap PERSON"), "the summary carries no name")
+  assert.equal(cli(...args, "--fsf-date", "2099-03-01").status, 0)
+  assert.match(summary().gapRule, /^off: no FSF copy/, "a copy of another date is not used")
+  writeFileSync(join(d, "build", "gap-pool.json"), "{}")
+  assert.equal(cli(...args, "--fsf-date", "2099-02-20").status, 0)
+  assert.match(summary().gapRule, /^off: the build wrote no gap-pool/)
+  assert.equal(cli("--gap-from", "soon").status, 1)
 })
