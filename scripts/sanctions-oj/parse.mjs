@@ -28,6 +28,10 @@ const numberOf = (cell, parent) => {
 const ALIAS_LEAD = /\s*\(?\s*(?:alias(?:es)?|a\.k\.a\.?|f\.k\.a\.?|n\.k\.a\.?|aka|also known as)\b\s*:?/i
 const STOP = /\s+(?:Name \(original script\)|Name in original script|Title:|Date of birth|Date of designation|Date of UN designation|Designation:|Address|Other information|Place of birth|Nationality|National identification|Passport|DOB:|POB:|Born\b|Grounds|Position|Reasons|Registration|Place of registration|Function:|Original script:|Designation\b|Registered company|Listed pursuant|Passport|Gender|Sex)/i
 const DOB = /(?:DOB|Date of birth(?:\/place of birth)?)\s*(?:\([^)]*\))?\s*:?\s*([^;]+)/i
+// An "Alias: A, B" / "a.k.a.: A" line printed in the Identifying-information column (2018/1542, 2019/796: no names column carries it). The next data label ends the list.
+const INFO_ALIAS = /(?:^|[\s(])(?:alias(?:es)?|a\.k\.a\.?|f\.k\.a\.?|also known as)\s*:\s*(.+)$/i
+const INFO_LABEL_ONLY = /^\s*(?:alias(?:es)?|a\.k\.a\.?|f\.k\.a\.?|also known as)\s*:\s*$/i
+const INFO_STOP = /\b(?:Place of|Address|Gender|Dates? of|Nationality|Passport|National (?:ID|identification)|Registration|Function|Other information|Tax|Location|Website|Phone|Telephone|E-?mail|Title|Country|Designation|Rank|Position|Registered|Number|Identification|DOB|POB)\b/
 const LABELLED = /^(alias(?:es)?|a\.k\.a\.?|f\.k\.a\.?|also known as|name \(original script\)|original script|name in original script)\s*:\s*(.+)$/i
 
 const MARKS = /[▼►◄][A-Z]?\d*/g
@@ -221,13 +225,24 @@ export function tableEntries(it, ctx, out, heading = "") {
     const names = [...new Set([...(lead ? [lead[2]] : []), ...paras, ...joined].flatMap(explodeName))]
     if (!names.length) continue
     const info = iInfo >= 0 ? r[iInfo]?.paras ?? [] : []
+    // Appended after the numbering source (names[0]), so entry ids do not move.
+    const infoNames = info.flatMap((p0, i) => {
+      // "Alias:" alone in a paragraph, the list in the next one (2019/796 Emennet Pasargad).
+      const p = INFO_LABEL_ONLY.test(p0) ? `${p0} ${info[i + 1] ?? ""}` : p0
+      const m = p.match(INFO_ALIAS)
+      if (!m) return []
+      const cut = m[1].search(INFO_STOP)
+      const list = cut >= 0 ? m[1].slice(0, cut) : m[1]
+      const quoted = [...list.matchAll(/[‘“]([^’”]{2,80})[’”]/g)].map((q) => q[1].trim()) // ‘A’, ‘B’: every quoted span is a name
+      return quoted.length ? quoted.flatMap(explodeName) : explodeName(list)
+    })
     out.push({
       regime: ctx.regime,
       annex: ctx.annex,
       table: ctx.table,
       section,
       no: num ? num.no : nameId(names[0], seen),
-      names,
+      names: infoNames.length ? [...new Set([...names, ...infoNames])] : names,
       dob: info.flatMap((p) => (p.match(DOB) ? [p.match(DOB)[1].trim()] : [])),
       listedOn: iDate >= 0 ? r[iDate]?.text ?? "" : "",
       lineage: ctx.lineage,

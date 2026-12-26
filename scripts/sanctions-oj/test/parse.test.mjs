@@ -517,3 +517,23 @@ test("deleteNamed C9: an entry with no section (881/2002) is deleted under any h
   // the person is not there at all and the act is newer: refused
   assert.equal(applyAct(stateFrom([]), { celex: "C", newer: true, ops: [op] }, null).conflicts.length, 1)
 })
+
+test("table layout: 'Alias:' / 'a.k.a.:' lines in the Identifying-information column are names (2018/1542, 2019/796)", () => {
+  const html = annex({
+    persons: row("6.", "Anatoliy CHEPIGA", "a.k.a.: Ruslan BOSHIROV"),
+    entities: row("6.", "Emennet Pasargad", ["Alias: Anzu Team, Holy Souls, Haywire Kitten", "Place of registration: Iran"]) + row("7.", "Plain Co", "Address: 1 Main St; Alias of nothing") + row("8.", "Other Co", "DOB: 1.1.1970 Alias: Late Co Gender: male"),
+  })
+  const { entries } = parseRegime(html, { regime: "2019R0796" })
+  const names = entries.map((e) => e.names)
+  assert.deepEqual(names[0], ["Anatoliy CHEPIGA", "Ruslan BOSHIROV"])
+  // the list stays one string here, like the flow path; variants.mjs splits it into the names the FSF prints separately
+  assert.deepEqual(names[1], ["Emennet Pasargad", "Anzu Team, Holy Souls, Haywire Kitten"])
+  for (const n of ["Anzu Team", "Holy Souls", "Haywire Kitten"]) assert.ok(expandNames(names[1]).includes(n), n)
+  assert.deepEqual(names[2], ["Plain Co"]) // no label with a colon: nothing read (negative control)
+  assert.deepEqual(names[3], ["Other Co", "Late Co"]) // the list ends at the next data label
+  assert.equal(entries[1].no, "6") // numbering untouched
+  const sep = parseRegime(annex({ persons: "", entities: row("6.", "Split Label Ltd", ["Alias:", "One Name, Two Name", "Place of registration: Iran"]) }), { regime: "2019R0796" }).entries[0].names
+  assert.deepEqual(sep, ["Split Label Ltd", "One Name, Two Name"]) // label and list in two paragraphs
+  const q = parseRegime(annex({ persons: row("20.", "Some PERSON", "a.k.a.: ‘Bentley’, ‘Alex Konor’ DOB: 30.1.1983 POB: USSR"), entities: "" }), { regime: "2019R0796" }).entries[0].names
+  assert.deepEqual(q, ["Some PERSON", "Bentley", "Alex Konor"]) // quoted spans split, the list ends at DOB
+})
