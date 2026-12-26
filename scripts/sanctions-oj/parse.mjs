@@ -181,7 +181,7 @@ export function tableEntries(it, ctx, out, heading = "") {
   }
   const hdr = it.rows[hdrAt].map(head)
   const nameCols = hdr.flatMap((h, i) => (NAME_COL.test(h) ? [i] : []))
-  tableProbe.fn?.({ regime: ctx.regime, annex: ctx.annex, found: true, hdr, nameCols })
+  tableProbe.fn?.({ regime: ctx.regime, annex: ctx.annex, found: true, hdr, nameCols, rows: it.rows.slice(hdrAt + 1) })
   const iInfo = hdr.findIndex((h) => INFO_COL.test(h))
   const iDate = hdr.findIndex((h) => DATE_COL.test(h))
   const numCol = nameCols[0] > 0 && !hdr[0].trim() ? 0 : -1

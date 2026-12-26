@@ -1,0 +1,349 @@
+{
+ "ranOn": "2026-12-26",
+ "consolidations": {
+  "read": 47,
+  "missing": 0
+ },
+ "acts": {
+  "read": 263,
+  "missing": 2,
+  "unsupportedInstructions": {
+   "instruction text without a data table or readable deletion": 40,
+   "ANNEX section without a recognised operation": 6,
+   "pair under an instruction that also deletes/adds, or old entry not closed": 4,
+   "identifying-data amendment without a readable replaced entry": 1,
+   "instruction not recognised": 6,
+   "no ANNEX section (regulation text amended, not an annex list)": 24,
+   "deletion sentence not recognised": 15,
+   "annex amended in the article text, no ANNEX section": 3,
+   "'is replaced by the following' without a quoted old entry": 3,
+   "data table without parsable entries": 1,
+   "replacement entry not read after 'is replaced by the following'": 1
+  }
+ },
+ "tables": 298,
+ "documentsWithATable": {
+  "consolidations": 30,
+  "acts": 141
+ },
+ "unreadColumnCells": {
+  "Reasons": {
+   "cells": 11455,
+   "aliasMarkerHits": 186
+  },
+  "Number": {
+   "cells": 1781,
+   "aliasMarkerHits": 0
+  },
+  "Reasons for listing": {
+   "cells": 860,
+   "aliasMarkerHits": 27
+  },
+  "Statement of Reasons": {
+   "cells": 553,
+   "aliasMarkerHits": 12
+  },
+  "Statement of reasons": {
+   "cells": 207,
+   "aliasMarkerHits": 4
+  },
+  "Location": {
+   "cells": 132,
+   "aliasMarkerHits": 0
+  },
+  "Other information": {
+   "cells": 99,
+   "aliasMarkerHits": 2
+  },
+  "Grounds for designation": {
+   "cells": 54,
+   "aliasMarkerHits": 14
+  },
+  "Entry into force": {
+   "cells": 46,
+   "aliasMarkerHits": 0
+  },
+  "Grounds for inclusion": {
+   "cells": 28,
+   "aliasMarkerHits": 0
+  },
+  "Grounds": {
+   "cells": 27,
+   "aliasMarkerHits": 0
+  },
+  "Place of registration": {
+   "cells": 4,
+   "aliasMarkerHits": 0
+  },
+  "Grounds for listing": {
+   "cells": 0,
+   "aliasMarkerHits": 0
+  }
+ },
+ "signatures": [
+  {
+   "signature": "header: (blank)[blank] | Name[name] | Identifying information[info] | Reasons[other] | Date of listing[date]",
+   "tables": 139,
+   "nameColumns": 1,
+   "annexes": 13,
+   "from": "acts+cons"
+  },
+  {
+   "signature": "header: (blank)[blank] | Name[name] | Identifying information[info] | Statement of Reasons[other] | Date of listing[date]",
+   "tables": 43,
+   "nameColumns": 1,
+   "annexes": 5,
+   "from": "acts+cons"
+  },
+  {
+   "signature": "header: (blank)[blank] | Names (Transliteration into Latin script)[name] | Names[name] | Identifying information[info] | Reasons for listing[other] | Date of listing[date]",
+   "tables": 29,
+   "nameColumns": 2,
+   "annexes": 2,
+   "from": "acts+cons"
+  },
+  {
+   "signature": "header: (blank)[blank] | Name[name] | Identifying information[info] | Statement of reasons[other] | Date of listing[date]",
+   "tables": 17,
+   "nameColumns": 1,
+   "annexes": 6,
+   "from": "acts+cons"
+  },
+  {
+   "signature": "header: (blank)[blank] | Name[name] | Grounds for inclusion[other] | Date of application[date]",
+   "tables": 11,
+   "nameColumns": 1,
+   "annexes": 3,
+   "from": "acts"
+  },
+  {
+   "signature": "header: Number[other] | Name[name] | Identifying Information[info] | Date of listing[date]",
+   "tables": 9,
+   "nameColumns": 1,
+   "annexes": 2,
+   "from": "acts"
+  },
+  {
+   "signature": "header: (blank)[blank] | Name[name] | Identifying information[info] | Reasons for listing[other] | Date of listing[date]",
+   "tables": 7,
+   "nameColumns": 1,
+   "annexes": 2,
+   "from": "acts+cons"
+  },
+  {
+   "signature": "header: Name of the legal person, entity or body[name] | Entry into force[other]",
+   "tables": 4,
+   "nameColumns": 1,
+   "annexes": 1,
+   "from": "cons"
+  },
+  {
+   "signature": "header: (blank)[blank] | Name (Transliteration into Latin script)[name] | Name[name] | Identifying information[info] | Reasons for listing[other] | Date of listing[date]",
+   "tables": 4,
+   "nameColumns": 2,
+   "annexes": 1,
+   "from": "acts+cons"
+  },
+  {
+   "signature": "header: (blank)[blank] | Name[name] | Identifying Information[info] | Statement of reasons[other] | Date of listing[date]",
+   "tables": 3,
+   "nameColumns": 1,
+   "annexes": 1,
+   "from": "acts"
+  },
+  {
+   "signature": "header: (blank)[blank] | Names (Transliteration of Belarusian spelling) (Transliteration of Russian spelling)[name] | Names (Belarusian spelling) (Russian spelling)[name] | Identifying information[info] | Reasons for listing[other] | Date of listing[date]",
+   "tables": 2,
+   "nameColumns": 2,
+   "annexes": 1,
+   "from": "cons"
+  },
+  {
+   "signature": "header: Name of the legal person, entity or body[name] | Date of application[date]",
+   "tables": 2,
+   "nameColumns": 1,
+   "annexes": 2,
+   "from": "cons"
+  },
+  {
+   "signature": "header: (blank)[blank] | Name[name] | Alias[name] | Identifying information[info] | Date of UN designation[date] | Statement of reasons[other]",
+   "tables": 2,
+   "nameColumns": 2,
+   "annexes": 1,
+   "from": "acts+cons"
+  },
+  {
+   "signature": "header: (blank)[blank] | Name (and possible aliases)[name] | Alias[name] | Identifying information[info] | Date of designation[date] | Reasons[other]",
+   "tables": 2,
+   "nameColumns": 2,
+   "annexes": 1,
+   "from": "cons"
+  },
+  {
+   "signature": "header: (blank)[blank] | Name (and possible aliases)[name] | Alias[name] | Location[other] | Date of designation[date] | Reasons[other]",
+   "tables": 2,
+   "nameColumns": 2,
+   "annexes": 1,
+   "from": "cons"
+  },
+  {
+   "signature": "header: (blank)[blank] | Name[name] | Alias[name] | Identifying information[info] | Date of designation[date] | Reasons[other]",
+   "tables": 2,
+   "nameColumns": 2,
+   "annexes": 1,
+   "from": "acts+cons"
+  },
+  {
+   "signature": "header: Name[name] | Identifying information[info] | Grounds for designation[other] | Date of listing[date]",
+   "tables": 2,
+   "nameColumns": 1,
+   "annexes": 1,
+   "from": "cons"
+  },
+  {
+   "signature": "header: (blank)[blank] | Name[name] | Identifying information[info] | Grounds for designation[other] | Date of listing[date]",
+   "tables": 2,
+   "nameColumns": 1,
+   "annexes": 1,
+   "from": "acts"
+  },
+  {
+   "signature": "header: Number[other] | Name[name] | Location[other]",
+   "tables": 2,
+   "nameColumns": 1,
+   "annexes": 1,
+   "from": "acts"
+  },
+  {
+   "signature": "header: (blank)[blank] | Name (and possible aliases)[name] | Identifying information[info] | Reasons[other]",
+   "tables": 1,
+   "nameColumns": 1,
+   "annexes": 1,
+   "from": "cons"
+  },
+  {
+   "signature": "header: (blank)[blank] | Name[name] | Identifying information[info] | Grounds[other]",
+   "tables": 1,
+   "nameColumns": 1,
+   "annexes": 1,
+   "from": "cons"
+  },
+  {
+   "signature": "header: (blank)[blank] | Name[name] | Identifying information (date and place of birth (d.o.b. and p.o.b.), passport /ID card number, etc.)[info] | Grounds for listing[other] | Date of designation[date]",
+   "tables": 1,
+   "nameColumns": 1,
+   "annexes": 1,
+   "from": "cons"
+  },
+  {
+   "signature": "header: (blank)[blank] | Name of the legal person, entity or body[name] | Entry into force[other]",
+   "tables": 1,
+   "nameColumns": 1,
+   "annexes": 1,
+   "from": "cons"
+  },
+  {
+   "signature": "header: Name of listed legal person, entity or body[name] | Place of registration[other] | Entry into force[other]",
+   "tables": 1,
+   "nameColumns": 1,
+   "annexes": 1,
+   "from": "cons"
+  },
+  {
+   "signature": "header: (blank)[blank] | Name[name] | Identifying information[info] | Grounds for designation[other]",
+   "tables": 1,
+   "nameColumns": 1,
+   "annexes": 1,
+   "from": "cons"
+  },
+  {
+   "signature": "NO-HEADER: CN code[other] | Description[other]",
+   "tables": 1,
+   "nameColumns": 0,
+   "annexes": 1,
+   "from": "cons"
+  },
+  {
+   "signature": "header: (blank)[blank] | Name[name] | Alias[name] | Location[other] | Date of UN designation[date] | Other information[other]",
+   "tables": 1,
+   "nameColumns": 2,
+   "annexes": 1,
+   "from": "cons"
+  },
+  {
+   "signature": "header: (blank)[blank] | Name (and possible aliases)[name] | Identifying information[info] | Date of designation[date] | Reasons[other]",
+   "tables": 1,
+   "nameColumns": 1,
+   "annexes": 1,
+   "from": "cons"
+  },
+  {
+   "signature": "header: (blank)[blank] | Name (and possible aliases)[name] | Location[other] | Date of designation[date] | Reasons[other]",
+   "tables": 1,
+   "nameColumns": 1,
+   "annexes": 1,
+   "from": "cons"
+  },
+  {
+   "signature": "header: (blank)[blank] | Names (Transliteration into Latin script)[name] | Name[name] | Identifying information[info] | Reasons for listing[other] | Date of listing[date]",
+   "tables": 1,
+   "nameColumns": 2,
+   "annexes": 1,
+   "from": "acts"
+  },
+  {
+   "signature": "header: Number[other] | Name[name] | Identifying information[info] | Date of listing[date]",
+   "tables": 1,
+   "nameColumns": 1,
+   "annexes": 1,
+   "from": "acts"
+  },
+  {
+   "signature": "header: (blank)[blank] | Name[name] | Alias[name] | Identifying information[info] | Date of designation[date] | Statement of Reasons[other]",
+   "tables": 1,
+   "nameColumns": 2,
+   "annexes": 1,
+   "from": "acts"
+  },
+  {
+   "signature": "header: (blank)[blank] | Name[name] | Alias[name] | Location[other] | Date of designation[date] | Other information[other]",
+   "tables": 1,
+   "nameColumns": 2,
+   "annexes": 1,
+   "from": "acts"
+  }
+ ],
+ "columns": {
+  "blank: (blank)": 276,
+  "date: Date of listing": 259,
+  "info: Identifying information": 258,
+  "name: Name": 251,
+  "other: Reasons": 148,
+  "other: Statement of Reasons": 44,
+  "other: Reasons for listing": 43,
+  "name: Names (Transliteration into Latin script)": 30,
+  "name: Names": 29,
+  "other: Statement of reasons": 22,
+  "date: Date of application": 13,
+  "other: Number": 12,
+  "info: Identifying Information": 12,
+  "date: Date of designation": 11,
+  "name: Alias": 11,
+  "other: Grounds for inclusion": 11,
+  "name: Name of the legal person, entity or body": 7,
+  "name: Name (and possible aliases)": 7,
+  "other: Location": 7,
+  "other: Entry into force": 6,
+  "other: Grounds for designation": 5,
+  "name: Name (Transliteration into Latin script)": 4,
+  "date: Date of UN designation": 3,
+  "name: Names (Transliteration of Belarusian spelling) (Transliteration of Russian spelling)": 2,
+  "name: Names (Belarusian spelling) (Russian spelling)": 2,
+  "other: Other information": 2,
+  "other: Grounds": 1,
+  "info: Identifying information (date and place of birth (d.o.b. and p.o.b.), passport /ID card number, etc.)": 1,
+  "other: Grounds for listing": 1,
+  "name: Name of listed legal person, entity or body": 1,
+  "other: Place of registration": 1
+ }
+}

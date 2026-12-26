@@ -24,7 +24,25 @@ const norm = (h) => h.replace(/\s+/g, " ").trim()
 // signature = the header row as read: "Names[name] | Identifying information[info] | ..."
 const sigs = new Map()
 let source = ""
-tableProbe.fn = ({ regime, annex, found, hdr, nameCols }) => {
+// N7-b (business-legal 26 Dec): the cells of every column no rule reads, searched for alias markers. A count, never the text.
+const ALIAS_MARK = /a\.?k\.?a\b|f\.?k\.?a\b|\balias\b|also known as|formerly known as|\bnee\b/i
+const unreadCells = new Map() // "header text" -> { cells, aliasMarkerHits }
+const docsWithTable = new Set()
+let doc = ""
+tableProbe.fn = ({ regime, annex, found, hdr, nameCols, rows = [] }) => {
+  if (found) {
+    docsWithTable.add(doc)
+    hdr.forEach((h, i) => {
+      if (columnKind(h) !== "other") return
+      const u = unreadCells.get(norm(h)) ?? { cells: 0, aliasMarkerHits: 0 }
+      for (const r of rows) {
+        if (r.mark || !r[i]) continue
+        u.cells++
+        if (ALIAS_MARK.test(r[i].text ?? "")) u.aliasMarkerHits++
+      }
+      unreadCells.set(norm(h), u)
+    })
+  }
   const cells = hdr.map((h) => `${norm(h) || "(blank)"}[${columnKind(h)}]`)
   const key = `${found ? "header" : "NO-HEADER"}: ${cells.join(" | ")}`
   const s = sigs.get(key) ?? { tables: 0, found, nameCols: nameCols.length, where: new Set(), from: new Set() }
@@ -43,6 +61,7 @@ for (const r of regimes) {
     continue
   }
   source = "cons"
+  doc = `cons:${r.consolidation}`
   parseRegime(html, { regime: r.base.slice(1) })
   consRead++
 }
@@ -58,6 +77,7 @@ for (const a of actList) {
     continue
   }
   source = "acts"
+  doc = `act:${a.celex}`
   const p = parseAct(html, { celex: a.celex })
   for (const u of p.unsupported ?? []) unsupported.set(u.reason, (unsupported.get(u.reason) ?? 0) + 1)
   actsRead++
@@ -82,6 +102,8 @@ const result = {
   consolidations: { read: consRead, missing: consMissing },
   acts: { read: actsRead, missing: actsMissing, unsupportedInstructions: Object.fromEntries(unsupported) },
   tables: rows.reduce((n, r) => n + r.tables, 0),
+  documentsWithATable: { consolidations: [...docsWithTable].filter((d) => d.startsWith("cons:")).length, acts: [...docsWithTable].filter((d) => d.startsWith("act:")).length },
+  unreadColumnCells: Object.fromEntries([...unreadCells].sort((a, b) => b[1].cells - a[1].cells)),
   signatures: rows,
   columns: Object.fromEntries([...cellKinds].sort((a, b) => b[1] - a[1])),
 }
