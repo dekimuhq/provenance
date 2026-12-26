@@ -26,6 +26,22 @@ test("names: aliases, script tags and numbered parts become separate names", () 
   assert.equal(splitHead("Al Rashid Trust (alias (a) Al-Rasheed Trust, (b) Al Rasheed Trust). Address: Pakistan.").aliases.length, 2)
 })
 
+test("names: a bare label ('Korean name:') is not a name", () => {
+  assert.deepEqual(explodeName("Korean name:"), [])
+})
+
+test("table layout: a separate Alias column (2017/1509 Annex XV) is read as names, without an a.k.a. label", () => {
+  const h = `<tr>${cell("")}${cell("Name (and possible aliases)")}${cell("Alias")}${cell("Identifying information")}${cell("Date of designation")}${cell("Reasons")}</tr>`
+  const r = (no, name, alias) => `<tr>${cell(no)}${cell(name)}${cell(...[].concat(alias))}${cell("DOB: 1.1.1970")}${cell("31.5.2024")}${cell("reason")}</tr>`
+  const html = `<html><body><div id="anx_XV"><p class="title-annex-1">ANNEX XV</p><p class="title-annex-2">List of persons, entities and bodies referred to in Article 34</p>
+<p class="title-gr-seq-level-1">A. Natural persons</p><table>${h}${r("38.", "KIM Chol Sok", "Sok Kha; Lee Un-Kang; Steven Lee")}${r("39.", "RIM Yong Hyok", "Abu Rim")}${r("40.", "NOBODY ZED", "")}</table></div></body></html>`
+  const { entries } = parseRegime(html, { regime: "2017R1509" })
+  assert.deepEqual(entries.map((e) => e.no), ["38", "39", "40"])
+  assert.deepEqual(entries[0].names, ["KIM Chol Sok", "Sok Kha", "Lee Un-Kang", "Steven Lee"])
+  assert.deepEqual(entries[1].names, ["RIM Yong Hyok", "Abu Rim"])
+  assert.deepEqual(entries[2].names, ["NOBODY ZED"])
+})
+
 test("table layout: persons and entities restart numbering, sections kept apart, lineage from markers", () => {
   const html = annex({
     persons: mark("▼M1", "32024R0001") + row("1.", ["Ana PEREZ", "a.k.a. Anita PEREZ"]) + row("2.", "Bob ROE"),
