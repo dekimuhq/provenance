@@ -56,10 +56,13 @@ const ALIAS_SEP = /\s*[,;(]?\s*\b(?:(?:good|low) quality\s+)?(?:alias(?:es)?|a\.
 const LANG_TAG = /\(\s*(?:Russian|Cyrillic|Belarusian|Arabic|Farsi|Persian|Korean|Chinese|Hebrew|Greek|Georgian|Armenian|Ukrainian|Hindi|Urdu|Pashto|[A-Z][a-z]+ (?:script|spelling)|original script|name in original script|in original script)\s*:?\s*([^()]*)\)/gi
 const PREFIX = /^(?:russian|ukrainian|belarusian|arabic|farsi|persian|korean|chinese|cyrillic|married name|maiden name|original script|name in original script|name \(original script\)|name|names?)\s*:\s*/i
 
+const SLUG_MAX = 150
+
 /** Entry id for an unnumbered entry: the primary name, so it survives re-numbering between consolidations. A repeat in one annex/table gets "#2", "#3". */
 export const nameId = (name, seen) => {
   const slug = name.normalize("NFKD").replace(/\p{M}+/gu, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "")
-  const base = `n:${slug}`
+  // id and aiterms refuse entry ids over 256 characters; this leaves room for the CELEX|annex|table prefix.
+  const base = `n:${[...slug].slice(0, SLUG_MAX).join("").replace(/-+$/, "")}`
   const n = (seen.get(base) ?? 0) + 1
   seen.set(base, n)
   return n === 1 ? base : `${base}#${n}`
