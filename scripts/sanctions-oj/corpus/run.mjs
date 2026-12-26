@@ -84,7 +84,9 @@ for (const r of body) {
 // Every regulation an FSF entity carries (N2 ii): one tuple per distinct (type, number, dates, programme, CELEX) over every "<Table>_Regulation_*"
 // column group of the entity's rows (entity, name alias, address, birth date, ...). Entity_Regulation_Programme alone hid second regimes.
 const regCols = [...new Set(head.filter((h) => /_Regulation_NumberTitle$/.test(h)).map((h) => h.replace(/_NumberTitle$/, "")))]
-const celexOf = (url) => /CELEX:([0-9A-Z]+)/.exec(url ?? "")?.[1] ?? null
+const celexOf = (url) => /CELEX(?::|%3A)([0-9A-Z]+)/i.exec(url ?? "")?.[1]?.toUpperCase() ?? null
+// The FSF's own "type" is amendment | regulation | repealing and never says Decision; the CELEX letter does (3YYYYR… regulation, 3YYYYD… decision).
+const instrumentOf = (celex) => ({ R: "regulation", D: "decision" })[/^\d(\d{4})([A-Z])/.exec(celex ?? "")?.[2]] ?? null
 const regsOf = new Map() // id -> Map(key -> reg)
 for (const r of body) {
   const id = (r[iRef] ?? "").trim() || (r[iLog] ?? "").trim()
@@ -93,7 +95,7 @@ for (const r of body) {
     const g = (f) => (r[col(`${p}_${f}`)] ?? "").trim()
     const number = g("NumberTitle")
     if (!number) continue
-    const reg = { type: g("Type") || null, organisation: g("OrganisationType") || null, number, programme: g("Programme") || null, celex: celexOf(g("PublicationUrl")), publicationDate: g("PublicationDate") || null, entryIntoForce: g("EntryIntoForceDate") || null }
+    const reg = { type: g("Type") || null, organisation: g("OrganisationType") || null, number, programme: g("Programme") || null, celex: celexOf(g("PublicationUrl")), instrument: instrumentOf(celexOf(g("PublicationUrl"))), publicationDate: g("PublicationDate") || null, entryIntoForce: g("EntryIntoForceDate") || null }
     const key = JSON.stringify(reg)
     ;(regsOf.get(id) ?? regsOf.set(id, new Map()).get(id)).set(key, reg)
   }
@@ -279,7 +281,7 @@ const stats = { fsfRows: fsf.entries.length, fsfEntities: fsfNames.size, r2Rows:
 const idsOnly = {
   meta: {
     seed: SEED, now: new Date(NOW).toISOString(), threshold: 0.85,
-    matcherSha256: sha(readFileSync(resolve(need("--matcher")))),
+    matcherSha256: sha(readFileSync(resolve(need("--matcher")))), harnessSha256: sha(readFileSync(fileURLToPath(import.meta.url))),
     fsfFile: need("--fsf").split("/").pop(), fsfSha256: sha(fsfBytes), fsfFileDate: fsfDate,
     snapshotSha256: sha(r2Bytes), snapshotFetchedAt: r2Raw.fetchedAt, ...stats,
     path: "parseFsfCsv|snapshot.json → JSON round trip → parseStoredSnapshot → screenAgainst (as id.dekimu.com / aiterms read a stored list)",
@@ -293,7 +295,10 @@ const idsOnly = {
   cFsfOnly: cFsfOnly.map(({ q, ...d }) => ({ ...d, query: q })),
 }
 function count(a) { const o = {}; for (const x of a) o[x] = (o[x] ?? 0) + 1; return o }
-writeFileSync(need("--out"), JSON.stringify(idsOnly, null, 1) + "\n")
+// Ids of unnumbered route-2 entries are name slugs ("2002R0881|I|-|n:oumar-diaby"): in the committed file they are replaced by a short hash of
+// the slug, so the file holds no names. --names-out keeps the real ids, and the same hash maps one to the other.
+export const publicIds = (text) => text.replace(/\|n:([^"]*)"/g, (_, slug) => `|n:h${sha(slug).slice(0, 10)}"`)
+writeFileSync(need("--out"), publicIds(JSON.stringify(idsOnly, null, 1)) + "\n")
 
 if (arg("--names-out")) {
   const nm = (id) => fsfNames.get(id) ?? []
