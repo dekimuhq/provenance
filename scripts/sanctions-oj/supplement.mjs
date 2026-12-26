@@ -46,7 +46,7 @@ import { expandNames, isJunkName } from "./variants.mjs"
 export const WINDOW_DAYS = 30 // an act older than this on first sight is not a "recent addition" (upper bound next to the FSF file date)
 export const KEEP_DAYS = 90
 export const RETIRED_DAYS = 365 // a tombstone older than this is forgotten (the build's `added` list never reaches back that far)
-export const MAX_ROWS = 2000
+export const MAX_ROWS = 3000
 export const GAP_RESERVE = 300 // rows the name-absence rule never takes: date-rule rows of the next acts need room (they cannot be dropped)
 export const MIN_FSF_NAMES = 10_000 // a copy with fewer distinct names is not an FSF file (the 16-12 copy has ~30,000): the rule stays off
 export const MIN_NAME = 3 // normalised length, as the apps refuse shorter names
@@ -76,7 +76,7 @@ export const rowsSha256 = (rows) =>
 /**
  * "The FSF carries this entry": it holds the entry's first screened name, or at least half of its screened names. Looser ("any one
  * name") would let a shared generic alias hide a whole entry; stricter ("every name") takes nearly every old entry, because the
- * variant spellings we add are rarely printed by the FSF (4,597 rows against the apps' cap of 2,000 on the 25-12 build).
+ * variant spellings we add are rarely printed by the FSF (4,597 rows against an apps cap of 2,000 on the 25-12 build; 3,000 since @dekimuhq/sanctions 0.8.0).
  * Business-legal's person test (re-read 25-12, N1) is the model.
  */
 export const carriedBy = (fsfNames, keys) => fsfNames.has(keys[0]) || keys.filter((n) => fsfNames.has(n)).length * 2 >= keys.length

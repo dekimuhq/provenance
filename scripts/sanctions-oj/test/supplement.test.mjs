@@ -5,7 +5,9 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import test from "node:test"
 import { normaliseName } from "../normalise.mjs"
-import { buildSupplement, carriedBy, rowsSha256 } from "../supplement.mjs"
+import { buildSupplement, carriedBy, GAP_RESERVE, MAX_ROWS, rowsSha256 } from "../supplement.mjs"
+
+const FILL = MAX_ROWS - GAP_RESERVE // the line the name-absence rule fills to
 
 const TODAY = "2099-03-01"
 const ago = (n) => new Date(Date.parse(TODAY) - n * 86_400_000).toISOString().slice(0, 10)
@@ -88,10 +90,10 @@ test("suppress: a suppressed id is excluded and counted, from added and from pre
   assert.equal(r.counts.suppressed, 2)
 })
 
-test("cap: 2,001 rows throws 'refusing to publish'", () => {
-  const added = Array.from({ length: 2001 }, (_, i) => add({ no: String(i), names: [`Person${String(i).padStart(4, "0")} UNIQUE`] }))
+test("cap: one row over the cap throws 'refusing to publish'", () => {
+  const added = Array.from({ length: MAX_ROWS + 1 }, (_, i) => add({ no: String(i), names: [`Person${String(i).padStart(4, "0")} UNIQUE`] }))
   assert.throws(() => run({ added }), /refusing to publish/)
-  assert.equal(run({ added: added.slice(0, 2000) }).file.rows.length, 2000)
+  assert.equal(run({ added: added.slice(0, MAX_ROWS) }).file.rows.length, MAX_ROWS)
 })
 
 test("firstSeen is kept from previous; status follows today's list; a new row gets today", () => {
@@ -336,10 +338,10 @@ test("gap rule keeps the other filters: a junk-only entry is no row, and suppres
 
 test("gap rule: the app cap is never breached by the backlog: new gap entries are dropped, today's date-rule rows stay", () => {
   const fresh = Array.from({ length: 5 }, (_, i) => add({ ojDate: ago(1), no: `f${i}`, names: [`Fresh PERSON${String.fromCharCode(65 + i)}`] }))
-  const backlog = Array.from({ length: 2100 }, (_, i) => pe({ no: `g${i}`, names: [`Backlog PERSON${i}X`] }))
+  const backlog = Array.from({ length: MAX_ROWS + 100 }, (_, i) => pe({ no: `g${i}`, names: [`Backlog PERSON${i}X`] }))
   const r = gap(backlog, { added: fresh })
-  assert.equal(r.file.rows.length, 1700, "filled to the cap minus the reserve, not to the brim")
-  assert.equal(r.counts.gapRows, 1695)
+  assert.equal(r.file.rows.length, FILL, "filled to the cap minus the reserve, not to the brim")
+  assert.equal(r.counts.gapRows, FILL - 5)
   assert.equal(r.counts.gapDropped, 405)
   assert.equal(names(r).filter((n) => n.startsWith("Fresh")).length, 5)
 })
@@ -360,7 +362,7 @@ test("gap rule is additive: a gap row stays when the FSF later carries it; it do
 
 test("gap rule: over the line the OLDEST acts are held back first", () => {
   const mk = (i, ojDate) => pe({ no: `${ojDate === ago(80) ? "a" : "z"}${i}`, ojDate, names: [`Backlog PERSON${i}X`] }) // ids sort the other way round from age
-  const pool = [...Array.from({ length: 1000 }, (_, i) => mk(i, ago(80))), ...Array.from({ length: 1000 }, (_, i) => mk(2000 + i, ago(5)))]
+  const pool = [...Array.from({ length: 1500 }, (_, i) => mk(i, ago(80))), ...Array.from({ length: 1500 }, (_, i) => mk(2000 + i, ago(5)))]
   const r = gap(pool)
   const dates = new Set(r.file.rows.map((x) => x.ojDate))
   assert.ok(dates.has(ago(5)), "the newer listings are kept")
@@ -408,12 +410,12 @@ test("cli: floor + FSF copy named for the file date + gap-pool.json switch the r
 })
 
 test("gap rule: the next day's date-rule rows still fit after a full backlog day (the reserve), and nothing is thrown", () => {
-  const backlog = Array.from({ length: 2100 }, (_, i) => pe({ no: `g${i}`, names: [`Backlog PERSON${i}X`] }))
+  const backlog = Array.from({ length: MAX_ROWS + 100 }, (_, i) => pe({ no: `g${i}`, names: [`Backlog PERSON${i}X`] }))
   const day1 = gap(backlog)
   const fresh = Array.from({ length: 250 }, (_, i) => add({ ojDate: ago(0), no: `n${i}`, names: [`Newact PERSON${i}Y`] }))
   const day2 = gap(backlog, { added: fresh, previous: day1.file })
   assert.equal(names(day2).filter((n) => n.startsWith("Newact")).length, 250)
-  assert.ok(day2.file.rows.length <= 2000)
+  assert.ok(day2.file.rows.length <= MAX_ROWS)
 })
 
 test("gap rule: an entry already carried, suppressed or retired under ANOTHER id spelling (same regime, annex and names) is not taken again", () => {
@@ -441,25 +443,25 @@ test("gap rule: a day the rule cannot run (no FSF copy yet) ages and tombstones 
 })
 
 test("gap rule: when exempt rows (past 90 days, still not in the FSF) fill the file, a big new act evicts the OLDEST of them, not tombstoned, instead of the publish being refused", () => {
-  const pool = Array.from({ length: 1700 }, (_, i) => pe({ no: `${i < 850 ? "a" : "z"}${i}`, ojDate: i < 850 ? ago(120) : ago(100), names: [`Backlog PERSON${i}X`] }))
+  const pool = Array.from({ length: FILL }, (_, i) => pe({ no: `${i < FILL / 2 ? "a" : "z"}${i}`, ojDate: i < FILL / 2 ? ago(120) : ago(100), names: [`Backlog PERSON${i}X`] }))
   const old = ago(95)
   const day1 = buildSupplement({ added: [], gapPool: pool, gapFrom: ago(200), fsfNames: fsfOf("Other"), today: old, buildSha256: "abc", fsfFileDate: ago(150) })
-  assert.equal(day1.file.rows.length, 1700)
+  assert.equal(day1.file.rows.length, FILL)
   const fresh = Array.from({ length: 600 }, (_, i) => add({ ojDate: ago(0), no: `n${i}`, names: [`Newact PERSON${i}Y`] }))
   const day2 = buildSupplement({ added: fresh, gapPool: pool, gapFrom: ago(200), fsfNames: fsfOf("Other"), previous: day1.file, today: TODAY, buildSha256: "abc", fsfFileDate: ago(10) })
   assert.equal(day2.file.rows.filter((x) => x.name.startsWith("Newact")).length, 600, "the new act is published whole")
-  assert.equal(day2.file.rows.length, 2000)
+  assert.equal(day2.file.rows.length, MAX_ROWS)
   assert.equal(day2.counts.gapEvicted, 300)
   assert.deepEqual(day2.retired, {}, "evicted entries are not tombstoned")
-  assert.equal(day2.file.rows.filter((x) => x.ojDate === ago(120)).length, 550, "the 300 oldest went first")
+  assert.equal(day2.file.rows.filter((x) => x.ojDate === ago(120)).length, FILL / 2 - 300, "the 300 oldest went first")
   // the same overflow on a day the rule cannot run (no FSF copy yet)
   const down = buildSupplement({ added: fresh, gapPool: pool, gapFrom: ago(200), fsfNames: null, previous: day1.file, today: TODAY, buildSha256: "abc", fsfFileDate: ago(10) })
-  assert.equal(down.file.rows.length, 2000)
+  assert.equal(down.file.rows.length, MAX_ROWS)
   assert.deepEqual(down.retired, {})
 })
 
 test("gap rule: rows still inside their 90 days are never evicted, the overflow is refused loudly as before", () => {
-  const first = Array.from({ length: 1700 }, (_, i) => add({ ojDate: ago(2), no: `a${i}`, names: [`Actone PERSON${i}X`] }))
+  const first = Array.from({ length: FILL }, (_, i) => add({ ojDate: ago(2), no: `a${i}`, names: [`Actone PERSON${i}X`] }))
   const day1 = run({ added: first, fsfFileDate: ago(10) })
   const fresh = Array.from({ length: 600 }, (_, i) => add({ ojDate: ago(0), no: `n${i}`, names: [`Newact PERSON${i}Y`] }))
   assert.throws(() => run({ added: [...first, ...fresh], previous: day1.file, fsfFileDate: ago(10) }), /refusing to publish/)
