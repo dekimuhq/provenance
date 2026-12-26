@@ -138,8 +138,13 @@ export function expandNames(names, { person = false, derived = null } = {}) {
 const LOOKALIKE = { а: "a", с: "c", е: "e", о: "o", р: "p", х: "x", у: "y", і: "i", к: "k", м: "m", т: "t", в: "b", н: "h" }
 const JUNK_TOKENS = new Set(
   ("and or the of for a an to in by aka alt dr mr mrs ms sr jr ii iii iv third second first initials initial born nee name names alias " +
-    "also known as formerly fka nka ltd llc jsc ooo oao zao ao pao pjsc ojsc cjsc co inc sa ag gmbh sl srl bv nv oy ab plc llp lp sas sarl kg ohg slu ltda пao зao").split(" "),
+    "also known as formerly fka nka ltd llc jsc ooo oao zao ao pao pjsc ojsc cjsc co inc sa ag gmbh sl srl bv nv oy ab plc llp lp sas sarl kg ohg slu ltda пao зao " +
+    // Labels the Journal prints next to a name: "(Farsi spelling)", "(spelling in Burmese)", "Russian: …" (N7, 26 Dec: "spelling", "Russian:" and
+    // "Ukrainian:" were in the live supplement as names). A name made only of these is a label.
+    "spelling script russian ukrainian belarusian farsi persian korean chinese arabic cyrillic burmese hebrew greek georgian armenian hindi urdu pashto").split(" "),
 )
+// Russian legal-form words (the Latin lookalike "Aкционерное общество" is what the Journal prints in places): the same test, lookalikes folded.
+for (const w of "акционерное общество ограниченной ответственностью публичное открытое закрытое".split(" ")) JUNK_TOKENS.add([...w].map((c) => LOOKALIKE[c] ?? c).join(""))
 export function isJunkName(name) {
   const toks = name
     .replace(/\p{Cf}/gu, "")

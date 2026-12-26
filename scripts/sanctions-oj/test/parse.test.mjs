@@ -42,6 +42,15 @@ test("table layout: a separate Alias column (2017/1509 Annex XV) is read as name
   assert.deepEqual(entries[2].names, ["NOBODY ZED"])
 })
 
+test("table layout: an amendment marker inside a header cell does not hide a names column (2020/1998 Annex I '►M2 Names ◄')", () => {
+  const h = `<tr>${cell("")}${cell("►M2 Names (Transliteration into Latin script) ◄")}${cell("►M2 Names ◄")}${cell("Identifying information")}${cell("Reasons for listing")}${cell("Date of listing")}</tr>`
+  const r = (no, latin, script) => `<tr>${cell(no)}${cell(latin)}${cell(script)}${cell("DOB: 1.1.1970")}${cell("reason")}${cell("2.3.2021")}</tr>`
+  const html = `<html><body><div id="anx_I"><p class="title-annex-1">ANNEX I</p><p class="title-annex-2">List of persons, entities and bodies referred to in Article 2</p>
+<p class="title-gr-seq-level-1">A. Natural persons</p><table>${h}${r("1.", "WANG Junzheng", "王君正")}</table></div></body></html>`
+  const { entries } = parseRegime(html, { regime: "2020R1998" })
+  assert.deepEqual(entries[0].names, ["WANG Junzheng", "王君正"])
+})
+
 test("table layout: persons and entities restart numbering, sections kept apart, lineage from markers", () => {
   const html = annex({
     persons: mark("▼M1", "32024R0001") + row("1.", ["Ana PEREZ", "a.k.a. Anita PEREZ"]) + row("2.", "Bob ROE"),
