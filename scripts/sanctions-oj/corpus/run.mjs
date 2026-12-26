@@ -219,6 +219,8 @@ for (const id of [...fsfNames.keys()].sort()) {
 // Latin names. Every failure is read against the Journal by hand; the by-name figure above stays next to it.
 const isLatin = (n) => /^[\p{Script=Latin}\p{N}\p{P}\p{Z}]+$/u.test(n)
 const person = { tested: 0, pass: 0, fail: [] }
+const progRegimes = {}
+const regimeOf = (entryId) => entryId.split("|")[0]
 const personFailCover = {}
 for (const id of [...fsfNames.keys()].sort()) {
   const c = cover(id)
@@ -234,6 +236,20 @@ for (const id of [...fsfNames.keys()].sort()) {
   person.tested++
   if (ok) person.pass++
   else { person.fail.push(id); personFailCover[id] = c.entries }
+  if (ok) { // regime table learned from the entities that pass the name test: programme -> regime -> how many entities
+    const t = (progRegimes[programmeOf.get(id) ?? ""] ??= {})
+    for (const r of new Set(c.entries.map(regimeOf))) t[r] = (t[r] ?? 0) + 1
+  }
+}
+// Programme and regime match (business-legal N1, 26-12): a covering entry whose regime is one the FSF programme never shows among
+// the entities that pass is the signature of a coincidental cover. "match" = some covering entry sits in a regime seen for the
+// programme in at least 3 passing entities. The table is learned from this run's data, not hand-written; the figures are in the results.
+const MIN_REGIME_SUPPORT = 3
+person.regimeMatch = { match: [], mismatch: [], minSupport: MIN_REGIME_SUPPORT }
+for (const id of person.fail) {
+  const t = progRegimes[programmeOf.get(id) ?? ""] ?? {}
+  const hit = personFailCover[id].some((e) => (t[regimeOf(e)] ?? 0) >= MIN_REGIME_SUPPORT)
+  person.regimeMatch[hit ? "match" : "mismatch"].push(id)
 }
 const stats = { fsfRows: fsf.entries.length, fsfEntities: fsfNames.size, r2Rows: r2.entries.length, r2Entries: r2Names.size, r2NonLatinRows: r2.entries.filter((e) => /[^\u0000-\u024f\u1e00-\u1eff\s\p{P}\p{N}]/u.test(e.name)).length, fsfNonLatinRows: fsf.entries.filter((e) => /[^\u0000-\u024f\u1e00-\u1eff\s\p{P}\p{N}]/u.test(e.name)).length }
 const idsOnly = {
@@ -259,7 +275,7 @@ if (arg("--names-out")) {
   const nm = (id) => fsfNames.get(id) ?? []
   const names = {
     meta: idsOnly.meta,
-    personFail: person.fail.map((id) => ({ id, programme: programmeOf.get(id) ?? "", fsfNames: nm(id), coveringEntries: personFailCover[id].map((e) => ({ id: e, names: r2Names.get(e) ?? [] })) })),
+    personFail: person.fail.map((id) => ({ id, programme: programmeOf.get(id) ?? "", regimeMatch: person.regimeMatch.match.includes(id), fsfNames: nm(id), coveringEntries: personFailCover[id].map((e) => ({ id: e, names: r2Names.get(e) ?? [] })) })),
     census: Object.fromEntries([...census.fuzzy, ...census.none].map((id) => [id, { programme: programmeOf.get(id) ?? "", by: censusCover[id].by, fsfNames: nm(id), coveringEntries: censusCover[id].entries.map((e) => ({ id: e, names: r2Names.get(e) ?? [] })) }])),
     A: {
       differingEntities: aEntities.map((id) => ({ fsfId: id, programme: programmeOf.get(id) ?? "", fsfNames: nm(id), cover: aCover[id], coveringEntries: aCover[id].entries.map((e) => ({ id: e, names: r2Names.get(e) ?? [] })) })),
