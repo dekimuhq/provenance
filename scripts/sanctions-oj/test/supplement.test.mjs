@@ -319,12 +319,12 @@ test("gap rule: off without a floor, without the FSF names, and an act before th
   assert.equal(gap([pe({ freeze: false })]).file.rows.length, 0)
 })
 
-test("carriedBy: the first name, or more than half of the names; one shared alias out of many does not hide an entry", () => {
+test("carriedBy: only the first name counts; other names, however many, do not hide an entry", () => {
   const F = fsfOf("Alpha ONE", "Beta TWO", "Delta FOUR")
   const k = (...n) => n.map(normaliseName)
   assert.equal(carriedBy(F, k("Alpha ONE", "Gamma THREE", "Epsilon FIVE")), true, "first name carried")
   assert.equal(carriedBy(F, k("Zeta SIX", "Beta TWO", "Delta FOUR", "Eta SEVEN")), false, "exactly half is not enough")
-  assert.equal(carriedBy(F, k("Zeta SIX", "Beta TWO", "Delta FOUR")), true, "more than half carried")
+  assert.equal(carriedBy(F, k("Zeta SIX", "Beta TWO", "Delta FOUR")), false, "first name missing, most others present")
   assert.equal(carriedBy(F, k("Zeta SIX", "Beta TWO", "Eta SEVEN")), false, "one alias of three is not enough")
   assert.equal(carriedBy(F, k("Zeta SIX")), false)
 })
