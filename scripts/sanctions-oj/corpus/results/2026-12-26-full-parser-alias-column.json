@@ -1,0 +1,3522 @@
+{
+ "meta": {
+  "seed": 20261222,
+  "now": "2026-12-25T12:00:00.000Z",
+  "threshold": 0.85,
+  "matcherSha256": "52cf71617ebb5a7e2f94da887a3104d4b906295d05a887c04fb1850863bc7412",
+  "fsfFile": "fsf-20261216-FULL-1_1.csv",
+  "fsfSha256": "cfe604b9f657756672a38daad9cdcb70ab7e57482eaef5e723faf481ee7de5a7",
+  "fsfFileDate": "2026-12-16",
+  "snapshotSha256": "f0d40f57867c53776ff42485dfc32848c9242e22eb11aa8698b5aa5b87c3bb01",
+  "snapshotFetchedAt": "2026-12-21",
+  "fsfRows": 34406,
+  "fsfEntities": 8009,
+  "r2Rows": 35157,
+  "r2Entries": 8666,
+  "r2NonLatinRows": 14065,
+  "fsfNonLatinRows": 8210,
+  "path": "parseFsfCsv|snapshot.json → JSON round trip → parseStoredSnapshot → screenAgainst (as id.dekimu.com / aiterms read a stored list)"
+ },
+ "A": {
+  "queries": 1485,
+  "both": 1044,
+  "fsfOnly": 424,
+  "r2Only": 0,
+  "neither": 17,
+  "drawn": 300,
+  "differingEntities": 90,
+  "coverage": {
+   "EU.1013.88": {
+    "by": "name",
+    "entries": [
+     "2002R0881|I|E|n:riyadus-salikhin-reconnaissance-and-sabotage-battalion-of-chechen-martyrs-rsrsbcm"
+    ]
+   },
+   "EU.10259.82": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|P|1508"
+    ]
+   },
+   "EU.10347.27": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|E|212"
+    ]
+   },
+   "EU.10377.31": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|E|239"
+    ]
+   },
+   "EU.10538.75": {
+    "by": "name",
+    "entries": [
+     "2020R1998|I|P|62"
+    ]
+   },
+   "EU.10572.54": {
+    "by": "name",
+    "entries": [
+     "2006R0765|I|P|196"
+    ]
+   },
+   "EU.10586.19": {
+    "by": "name",
+    "entries": [
+     "2006R0765|I|P|208"
+    ]
+   },
+   "EU.10643.58": {
+    "by": "name",
+    "entries": [
+     "2006R0765|I|E|36"
+    ]
+   },
+   "EU.10781.42": {
+    "by": "name",
+    "entries": [
+     "2011R0359|I|E|43"
+    ]
+   },
+   "EU.10948.80": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|P|1636"
+    ]
+   },
+   "EU.10986.55": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|E|279"
+    ]
+   },
+   "EU.10997.23": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|E|290"
+    ]
+   },
+   "EU.11006.16": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|E|299"
+    ]
+   },
+   "EU.11035.21": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|E|321"
+    ]
+   },
+   "EU.1111.26": {
+    "by": "name",
+    "entries": [
+     "2002R0881|I|E|n:taibah-international-bosnia-offices"
+    ]
+   },
+   "EU.11219.0": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|P|1683"
+    ]
+   },
+   "EU.11239.35": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|E|338"
+    ]
+   },
+   "EU.11353.85": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|E|401"
+    ]
+   },
+   "EU.11417.20": {
+    "by": "name",
+    "entries": [
+     "2020R1998|I|P|77"
+    ]
+   },
+   "EU.11498.62": {
+    "by": "name",
+    "entries": [
+     "2020R1998|I|E|27"
+    ]
+   },
+   "EU.11680.22": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|E|458"
+    ]
+   },
+   "EU.12598.59": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|E|494"
+    ]
+   },
+   "EU.12898.86": {
+    "by": "name",
+    "entries": [
+     "2006R0765|I|P|292"
+    ]
+   },
+   "EU.12936.89": {
+    "by": "name",
+    "entries": [
+     "2006R0765|I|E|45"
+    ]
+   },
+   "EU.13421.68": {
+    "by": "name",
+    "entries": [
+     "2020R1998|I|E|34#2"
+    ]
+   },
+   "EU.13997.84": {
+    "by": "name",
+    "entries": [
+     "2014R0747|I|P|7"
+    ]
+   },
+   "EU.14585.69": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|P|2087"
+    ]
+   },
+   "EU.14698.44": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|E|885"
+    ]
+   },
+   "EU.176.58": {
+    "by": "name",
+    "entries": [
+     "2001R2580|II|E|23",
+     "2002R0881|I|E|n:al-qaida"
+    ]
+   },
+   "EU.2734.5": {
+    "by": "name",
+    "entries": [
+     "2012R0267|IX|E|161"
+    ]
+   },
+   "EU.2917.22": {
+    "by": "name",
+    "entries": [
+     "2002R0881|I|-|n:oumar-diaby"
+    ]
+   },
+   "EU.2968.89": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|E|28"
+    ]
+   },
+   "EU.3074.61": {
+    "by": "none",
+    "entries": []
+   },
+   "EU.324.39": {
+    "by": "name",
+    "entries": [
+     "2002R0881|I|-|n:bin-marwan-bilal"
+    ]
+   },
+   "EU.3298.47": {
+    "by": "name",
+    "entries": [
+     "2002R0881|I|-|n:muthanna-harith-salman-al-dari-script-original-مثنى-حارث-سلمان-الضاري"
+    ]
+   },
+   "EU.3485.81": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|E|16"
+    ]
+   },
+   "EU.3493.55": {
+    "by": "name",
+    "entries": [
+     "2012R0036|II|P|107"
+    ]
+   },
+   "EU.3502.46": {
+    "by": "name",
+    "entries": [
+     "2001R2580|II|E|1"
+    ]
+   },
+   "EU.3558.35": {
+    "by": "name",
+    "entries": [
+     "2001R2580|II|E|5"
+    ]
+   },
+   "EU.3573.18": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|E|19"
+    ]
+   },
+   "EU.3629.59": {
+    "by": "none",
+    "entries": []
+   },
+   "EU.3691.55": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|P|84"
+    ]
+   },
+   "EU.3704.3": {
+    "by": "name",
+    "entries": [
+     "2005R1183|I|P|12"
+    ]
+   },
+   "EU.3724.5": {
+    "by": "name",
+    "entries": [
+     "2002R0881|I|-|n:mohammed-salahaldin-abd-el-halim-zidane"
+    ]
+   },
+   "EU.3817.58": {
+    "by": "name",
+    "entries": [
+     "2012R0036|II|P|37"
+    ]
+   },
+   "EU.3888.30": {
+    "by": "name",
+    "entries": [
+     "2012R0267|VIII|E|33#0"
+    ]
+   },
+   "EU.3948.88": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|E|11"
+    ]
+   },
+   "EU.4027.49": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|E|25"
+    ]
+   },
+   "EU.4035.23": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|E|5"
+    ]
+   },
+   "EU.4047.51": {
+    "by": "name",
+    "entries": [
+     "2002R0881|I|-|n:hilarion-del-rosario-santos",
+     "2002R0881|I|E|n:al-qaida-in-iraq"
+    ]
+   },
+   "EU.4051.68": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|E|20"
+    ]
+   },
+   "EU.4058.17": {
+    "by": "none",
+    "entries": []
+   },
+   "EU.4100.63": {
+    "by": "name",
+    "entries": [
+     "2017R1509|XIII|E|28"
+    ]
+   },
+   "EU.4101.28": {
+    "by": "name",
+    "entries": [
+     "2017R1509|XIII|E|29"
+    ]
+   },
+   "EU.4129.41": {
+    "by": "name",
+    "entries": [
+     "2017R1509|XIII|E|44"
+    ]
+   },
+   "EU.4222.57": {
+    "by": "name",
+    "entries": [
+     "2017R1509|XV|E|4"
+    ]
+   },
+   "EU.5465.65": {
+    "by": "name",
+    "entries": [
+     "2012R0036|II|P|292"
+    ]
+   },
+   "EU.5914.72": {
+    "by": "name",
+    "entries": [
+     "2019R0796|I|E|4"
+    ]
+   },
+   "EU.6050.53": {
+    "by": "name",
+    "entries": [
+     "2006R0765|I|E|4"
+    ]
+   },
+   "EU.6052.51": {
+    "by": "name",
+    "entries": [
+     "2006R0765|I|E|6"
+    ]
+   },
+   "EU.6142.91": {
+    "by": "name",
+    "entries": [
+     "2011R0359|I|E|3"
+    ]
+   },
+   "EU.6143.90": {
+    "by": "name",
+    "entries": [
+     "2011R0359|I|E|4"
+    ]
+   },
+   "EU.6259.62": {
+    "by": "name",
+    "entries": [
+     "2020R1998|I|P|13"
+    ]
+   },
+   "EU.6416.13": {
+    "by": "name",
+    "entries": [
+     "2006R0765|I|P|142"
+    ]
+   },
+   "EU.6633.69": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|P|194"
+    ]
+   },
+   "EU.6724.11": {
+    "by": "name",
+    "entries": [
+     "2006R0765|I|E|27"
+    ]
+   },
+   "EU.6875.58": {
+    "by": "name",
+    "entries": [
+     "2016R1686|I|E|2"
+    ]
+   },
+   "EU.7384.68": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|P|226"
+    ]
+   },
+   "EU.7427.66": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|P|586"
+    ]
+   },
+   "EU.7731.68": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|P|817"
+    ]
+   },
+   "EU.7895.81": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|P|934"
+    ]
+   },
+   "EU.7902.81": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|P|941"
+    ]
+   },
+   "EU.7968.83": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|P|1006"
+    ]
+   },
+   "EU.8013.53": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|P|1051"
+    ]
+   },
+   "EU.8014.52": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|P|1052"
+    ]
+   },
+   "EU.8598.39": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|E|106"
+    ]
+   },
+   "EU.888.32": {
+    "by": "name",
+    "entries": [
+     "2002R0881|I|E|n:ansar-al-islam",
+     "2016R1686|I|E|4",
+     "2016R1686|I|E|5"
+    ]
+   },
+   "EU.8937.68": {
+    "by": "name",
+    "entries": [
+     "2011R0359|I|E|8"
+    ]
+   },
+   "EU.9027.6": {
+    "by": "name",
+    "entries": [
+     "2012R0267|IX|E|2#4",
+     "2014R0269|I|E|120"
+    ]
+   },
+   "EU.9049.39": {
+    "by": "name",
+    "entries": [
+     "2013R0401|IV|E|11"
+    ]
+   },
+   "EU.9360.13": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|E|132"
+    ]
+   },
+   "EU.9533.24": {
+    "by": "name",
+    "entries": [
+     "2011R0359|I|E|22"
+    ]
+   },
+   "EU.9534.23": {
+    "by": "name",
+    "entries": [
+     "2011R0359|I|E|23"
+    ]
+   },
+   "EU.9536.21": {
+    "by": "name",
+    "entries": [
+     "2011R0359|I|E|25"
+    ]
+   },
+   "EU.9686.69": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|P|1448"
+    ]
+   },
+   "EU.9730.45": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|E|177"
+    ]
+   },
+   "EU.9752.78": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|E|187"
+    ]
+   },
+   "EU.9787.77": {
+    "by": "name",
+    "entries": [
+     "2020R1998|I|E|12"
+    ]
+   },
+   "EU.9923.91": {
+    "by": "name",
+    "entries": [
+     "2020R1998|I|E|13"
+    ]
+   },
+   "EU.9924.90": {
+    "by": "name",
+    "entries": [
+     "2020R1998|I|E|14"
+    ]
+   }
+  },
+  "coverageByKind": {
+   "name": 87,
+   "none": 3
+  },
+  "queriesDifferingByVariant": {
+   "exact": 83,
+   "upper": 83,
+   "legal": 83,
+   "reversed": 81,
+   "dropped": 94
+  },
+  "r2OnlyQueries": 0
+ },
+ "B": {
+  "queries": 13,
+  "both": 9,
+  "fsfOnly": 0,
+  "r2Only": 0,
+  "neither": 4,
+  "differing": []
+ },
+ "C": {
+  "queries": 159,
+  "both": 6,
+  "fsfOnly": [
+   "General Trading",
+   "Omar",
+   "AMD",
+   "AIG"
+  ],
+  "r2Only": [
+   "Alexander",
+   "Ahmed Ali",
+   "Sergey Ivanov",
+   "Vladimir Ivanov",
+   "AAA"
+  ],
+  "neither": 144,
+  "fsfHits": 10,
+  "r2Hits": 11
+ },
+ "D": {
+  "acronymBrackets": {
+   "queries": 51,
+   "entities": 45,
+   "printedInBrackets": 27,
+   "rows": [
+    {
+     "acronym": "AIG",
+     "fsfId": "EU.1644.40",
+     "coverBy": "name",
+     "printedInBrackets": false
+    },
+    {
+     "acronym": "AMD",
+     "fsfId": "EU.2518.30",
+     "coverBy": "name",
+     "printedInBrackets": true
+    },
+    {
+     "acronym": "BAL",
+     "fsfId": "EU.3652.16",
+     "coverBy": "name",
+     "printedInBrackets": true
+    },
+    {
+     "acronym": "BRC",
+     "fsfId": "EU.13745.29",
+     "coverBy": "name",
+     "printedInBrackets": true
+    },
+    {
+     "acronym": "CIC",
+     "fsfId": "EU.2764.8",
+     "coverBy": "name",
+     "printedInBrackets": false
+    },
+    {
+     "acronym": "CLM",
+     "fsfId": "EU.12015.71",
+     "coverBy": "name",
+     "printedInBrackets": true
+    },
+    {
+     "acronym": "CRL",
+     "fsfId": "EU.2764.8",
+     "coverBy": "name",
+     "printedInBrackets": true
+    },
+    {
+     "acronym": "CSE",
+     "fsfId": "EU.6820.24",
+     "coverBy": "name",
+     "printedInBrackets": false
+    },
+    {
+     "acronym": "DIO",
+     "fsfId": "EU.3940.77",
+     "coverBy": "name",
+     "printedInBrackets": true
+    },
+    {
+     "acronym": "DIS",
+     "fsfId": "EU.11092.32",
+     "coverBy": "name",
+     "printedInBrackets": false
+    },
+    {
+     "acronym": "ECI",
+     "fsfId": "EU.2541.84",
+     "coverBy": "name",
+     "printedInBrackets": true
+    },
+    {
+     "acronym": "EID",
+     "fsfId": "EU.3043.93",
+     "coverBy": "name",
+     "printedInBrackets": true
+    },
+    {
+     "acronym": "EIH",
+     "fsfId": "EU.13742.32",
+     "coverBy": "name",
+     "printedInBrackets": true
+    },
+    {
+     "acronym": "ES",
+     "fsfId": "EU.1708.55",
+     "coverBy": "name",
+     "printedInBrackets": false
+    },
+    {
+     "acronym": "EX",
+     "fsfId": "EU.1708.55",
+     "coverBy": "name",
+     "printedInBrackets": false
+    },
+    {
+     "acronym": "FIF",
+     "fsfId": "EU.1157.14",
+     "coverBy": "name",
+     "printedInBrackets": true
+    },
+    {
+     "acronym": "FIG",
+     "fsfId": "EU.3951.43",
+     "coverBy": "name",
+     "printedInBrackets": false
+    },
+    {
+     "acronym": "IAP",
+     "fsfId": "EU.2517.65",
+     "coverBy": "name",
+     "printedInBrackets": true
+    },
+    {
+     "acronym": "ICI",
+     "fsfId": "EU.2764.8",
+     "coverBy": "name",
+     "printedInBrackets": false
+    },
+    {
+     "acronym": "IED",
+     "fsfId": "EU.3043.93",
+     "coverBy": "name",
+     "printedInBrackets": true
+    },
+    {
+     "acronym": "IFI",
+     "fsfId": "EU.1157.14",
+     "coverBy": "name",
+     "printedInBrackets": false
+    },
+    {
+     "acronym": "IFP",
+     "fsfId": "EU.3951.43",
+     "coverBy": "name",
+     "printedInBrackets": true
+    },
+    {
+     "acronym": "IRZ",
+     "fsfId": "EU.14625.70",
+     "coverBy": "name",
+     "printedInBrackets": false
+    },
+    {
+     "acronym": "JAT",
+     "fsfId": "EU.2874.71",
+     "coverBy": "name",
+     "printedInBrackets": true
+    },
+    {
+     "acronym": "JIP",
+     "fsfId": "EU.3689.65",
+     "coverBy": "name",
+     "printedInBrackets": false
+    },
+    {
+     "acronym": "KEC",
+     "fsfId": "EU.3952.8",
+     "coverBy": "name",
+     "printedInBrackets": false
+    },
+    {
+     "acronym": "KIB",
+     "fsfId": "EU.4441.46",
+     "coverBy": "name",
+     "printedInBrackets": true
+    },
+    {
+     "acronym": "LEF",
+     "fsfId": "EU.8937.68",
+     "coverBy": "name",
+     "printedInBrackets": true
+    },
+    {
+     "acronym": "MAZ",
+     "fsfId": "EU.6359.71",
+     "coverBy": "name",
+     "printedInBrackets": true
+    },
+    {
+     "acronym": "MIB",
+     "fsfId": "EU.3873.10",
+     "coverBy": "name",
+     "printedInBrackets": true
+    },
+    {
+     "acronym": "MIU",
+     "fsfId": "EU.465.95",
+     "coverBy": "name",
+     "printedInBrackets": false
+    },
+    {
+     "acronym": "NDC",
+     "fsfId": "EU.13575.15",
+     "coverBy": "name",
+     "printedInBrackets": true
+    },
+    {
+     "acronym": "NNK",
+     "fsfId": "EU.6357.73",
+     "coverBy": "name",
+     "printedInBrackets": false
+    },
+    {
+     "acronym": "OLI",
+     "fsfId": "EU.1807.55",
+     "coverBy": "name",
+     "printedInBrackets": false
+    },
+    {
+     "acronym": "OMM",
+     "fsfId": "EU.4196.56",
+     "coverBy": "name",
+     "printedInBrackets": true
+    },
+    {
+     "acronym": "ONF",
+     "fsfId": "EU.9728.68",
+     "coverBy": "name",
+     "printedInBrackets": true
+    },
+    {
+     "acronym": "PRE",
+     "fsfId": "EU.13607.45",
+     "coverBy": "name",
+     "printedInBrackets": false
+    },
+    {
+     "acronym": "QAI",
+     "fsfId": "EU.3963.71",
+     "coverBy": "name",
+     "printedInBrackets": false
+    },
+    {
+     "acronym": "SEP",
+     "fsfId": "EU.1773.43",
+     "coverBy": "name",
+     "printedInBrackets": true
+    },
+    {
+     "acronym": "SIG",
+     "fsfId": "EU.1779.27",
+     "coverBy": "name",
+     "printedInBrackets": false
+    },
+    {
+     "acronym": "SIM",
+     "fsfId": "EU.12759.6",
+     "coverBy": "name",
+     "printedInBrackets": false
+    },
+    {
+     "acronym": "SL",
+     "fsfId": "EU.3709.22",
+     "coverBy": "name",
+     "printedInBrackets": false
+    },
+    {
+     "acronym": "SPM",
+     "fsfId": "EU.3964.36",
+     "coverBy": "name",
+     "printedInBrackets": false
+    },
+    {
+     "acronym": "SPO",
+     "fsfId": "EU.2153.58",
+     "coverBy": "name",
+     "printedInBrackets": false
+    },
+    {
+     "acronym": "SSA",
+     "fsfId": "EU.13705.56",
+     "coverBy": "name",
+     "printedInBrackets": true
+    },
+    {
+     "acronym": "SSL",
+     "fsfId": "EU.13655.86",
+     "coverBy": "name",
+     "printedInBrackets": true
+    },
+    {
+     "acronym": "SSM",
+     "fsfId": "EU.3966.63",
+     "coverBy": "fuzzy",
+     "printedInBrackets": false
+    },
+    {
+     "acronym": "TSS",
+     "fsfId": "EU.2516.3",
+     "coverBy": "name",
+     "printedInBrackets": true
+    },
+    {
+     "acronym": "TTP",
+     "fsfId": "EU.3089.81",
+     "coverBy": "name",
+     "printedInBrackets": true
+    },
+    {
+     "acronym": "UAZ",
+     "fsfId": "EU.8322.50",
+     "coverBy": "name",
+     "printedInBrackets": true
+    },
+    {
+     "acronym": "YMI",
+     "fsfId": "EU.1860.15",
+     "coverBy": "name",
+     "printedInBrackets": false
+    }
+   ]
+  },
+  "queries": 21252,
+  "fsfHits": 175,
+  "r2Hits": 154,
+  "fsfOnly": 51,
+  "r2Only": 30,
+  "both": 124,
+  "fsfOnlyCoverage": {
+   "EU.11092.32": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|E|71",
+     "2023R2147|I|E|1"
+    ]
+   },
+   "EU.1157.14": {
+    "by": "name",
+    "entries": [
+     "2002R0881|I|E|n:lashkar-e-tayyiba"
+    ]
+   },
+   "EU.12015.71": {
+    "by": "name",
+    "entries": [
+     "2013R0401|IV|E|22"
+    ]
+   },
+   "EU.12759.6": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|P|1901"
+    ]
+   },
+   "EU.13575.15": {
+    "by": "name",
+    "entries": [
+     "2012R0267|IX|E|118"
+    ]
+   },
+   "EU.13607.45": {
+    "by": "name",
+    "entries": [
+     "2012R0267|IX|E|166#2"
+    ]
+   },
+   "EU.13655.86": {
+    "by": "name",
+    "entries": [
+     "2012R0267|IX|E|170#6",
+     "2012R0267|VIII|E|3#0"
+    ]
+   },
+   "EU.13705.56": {
+    "by": "name",
+    "entries": [
+     "2012R0267|IX|E|169#6"
+    ]
+   },
+   "EU.13742.32": {
+    "by": "name",
+    "entries": [
+     "2012R0267|IX|E|43#2"
+    ]
+   },
+   "EU.13745.29": {
+    "by": "name",
+    "entries": [
+     "2012R0267|IX|E|69"
+    ]
+   },
+   "EU.14625.70": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|E|931"
+    ]
+   },
+   "EU.1644.40": {
+    "by": "name",
+    "entries": [
+     "2012R0267|VIII|E|4#0"
+    ]
+   },
+   "EU.1708.55": {
+    "by": "name",
+    "entries": [
+     "2012R0267|VIII|E|12#0",
+     "2012R0267|VIII|E|43#0"
+    ]
+   },
+   "EU.1773.43": {
+    "by": "name",
+    "entries": [
+     "2012R0267|VIII|E|44"
+    ]
+   },
+   "EU.1779.27": {
+    "by": "name",
+    "entries": [
+     "2012R0267|VIII|E|53"
+    ]
+   },
+   "EU.1807.55": {
+    "by": "name",
+    "entries": [
+     "2012R0267|IX|E|1#2"
+    ]
+   },
+   "EU.1860.15": {
+    "by": "name",
+    "entries": [
+     "2012R0267|VIII|E|57"
+    ]
+   },
+   "EU.2153.58": {
+    "by": "name",
+    "entries": [
+     "2012R0267|IX|E|40"
+    ]
+   },
+   "EU.2516.3": {
+    "by": "name",
+    "entries": [
+     "2012R0267|IX|E|70"
+    ]
+   },
+   "EU.2517.65": {
+    "by": "name",
+    "entries": [
+     "2012R0267|IX|E|71"
+    ]
+   },
+   "EU.2518.30": {
+    "by": "name",
+    "entries": [
+     "2012R0267|IX|E|72"
+    ]
+   },
+   "EU.2541.84": {
+    "by": "name",
+    "entries": [
+     "2012R0267|IX|E|74"
+    ]
+   },
+   "EU.2764.8": {
+    "by": "name",
+    "entries": [
+     "2012R0267|IX|E|148"
+    ]
+   },
+   "EU.2874.71": {
+    "by": "name",
+    "entries": [
+     "2002R0881|I|E|n:jemmah-anshorut-tauhid-jat"
+    ]
+   },
+   "EU.3043.93": {
+    "by": "name",
+    "entries": [
+     "2012R0036|II|E|59"
+    ]
+   },
+   "EU.3089.81": {
+    "by": "name",
+    "entries": [
+     "2002R0881|I|E|n:tehrik-e-taliban-pakistan-ttp"
+    ]
+   },
+   "EU.3652.16": {
+    "by": "name",
+    "entries": [
+     "2005R1183|I|E|2"
+    ]
+   },
+   "EU.3689.65": {
+    "by": "name",
+    "entries": [
+     "2001R2580|II|E|17"
+    ]
+   },
+   "EU.3709.22": {
+    "by": "name",
+    "entries": [
+     "2001R2580|II|E|21"
+    ]
+   },
+   "EU.3873.10": {
+    "by": "name",
+    "entries": [
+     "2002R0881|I|E|n:mujahidin-indonesian-timur-mit",
+     "2014R0269|I|E|343"
+    ]
+   },
+   "EU.3940.77": {
+    "by": "name",
+    "entries": [
+     "2012R0267|VIII|E|9#0"
+    ]
+   },
+   "EU.3951.43": {
+    "by": "name",
+    "entries": [
+     "2012R0267|VIII|E|15#0",
+     "2012R0267|VIII|E|19#0"
+    ]
+   },
+   "EU.3952.8": {
+    "by": "name",
+    "entries": [
+     "2012R0267|VIII|E|22#0"
+    ]
+   },
+   "EU.3963.71": {
+    "by": "name",
+    "entries": [
+     "2012R0267|VIII|E|41#0",
+     "2014R0269|I|E|121"
+    ]
+   },
+   "EU.3964.36": {
+    "by": "name",
+    "entries": [
+     "2012R0267|VIII|E|43#0"
+    ]
+   },
+   "EU.3966.63": {
+    "by": "fuzzy",
+    "entries": [
+     "2012R0267|VIII|E|47"
+    ]
+   },
+   "EU.4196.56": {
+    "by": "name",
+    "entries": [
+     "2017R1509|XIII|E|20"
+    ]
+   },
+   "EU.4441.46": {
+    "by": "name",
+    "entries": [
+     "2002R0881|I|E|n:khatiba-imam-al-bukhari-kib"
+    ]
+   },
+   "EU.465.95": {
+    "by": "name",
+    "entries": [
+     "2002R0881|I|E|n:islamic-movement-of-uzbekistan"
+    ]
+   },
+   "EU.6357.73": {
+    "by": "name",
+    "entries": [
+     "2006R0765|I|E|15"
+    ]
+   },
+   "EU.6359.71": {
+    "by": "name",
+    "entries": [
+     "2006R0765|I|E|13"
+    ]
+   },
+   "EU.6820.24": {
+    "by": "name",
+    "entries": [
+     "2019R1716|I|E|2"
+    ]
+   },
+   "EU.8322.50": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|E|86"
+    ]
+   },
+   "EU.8937.68": {
+    "by": "name",
+    "entries": [
+     "2011R0359|I|E|8"
+    ]
+   },
+   "EU.9728.68": {
+    "by": "name",
+    "entries": [
+     "2014R0269|I|E|175"
+    ]
+   }
+  },
+  "fsfOnlyCoverageByKind": {
+   "name": 44,
+   "fuzzy": 1
+  },
+  "r2OnlyEntries": [
+   "2001R2580|II|E|5",
+   "2002R0881|I|-|n:abd-al-baset-azzouz",
+   "2002R0881|I|E|n:islamic-international-brigade-iib",
+   "2002R0881|I|E|n:jamaat-ul-ahrar-jua",
+   "2002R0881|I|E|n:lashkar-i-jhangvi-lj",
+   "2005R1183|I|E|1",
+   "2006R0765|I|E|27",
+   "2006R0765|I|E|39",
+   "2006R0765|I|E|64",
+   "2014R0269|I|E|1730",
+   "2014R0269|I|E|1916",
+   "2014R0269|I|E|1985",
+   "2014R0269|I|E|2007",
+   "2014R0269|I|E|247",
+   "2014R0269|I|E|286",
+   "2014R0269|I|E|297",
+   "2014R0269|I|E|320",
+   "2014R0269|I|E|40",
+   "2014R0269|I|E|47",
+   "2014R0269|I|E|758",
+   "2014R0269|I|P|1671",
+   "2014R0833|XIV|E|n:npo-istina-jsc",
+   "2014R0833|XLV|E|n:htx-huobi-global-sa",
+   "2024R0287|I|E|1",
+   "2024R1485|IV|E|1",
+   "2024R2642|I|E|13",
+   "2024R2642|I|E|21",
+   "2024R2642|I|E|4"
+  ]
+ },
+ "census": {
+  "entities": 8009,
+  "byName": 7959,
+  "fuzzy": [
+   "EU.10359.91",
+   "EU.12232.30",
+   "EU.12526.84",
+   "EU.13721.95",
+   "EU.13722.94",
+   "EU.13993.88",
+   "EU.1837.58",
+   "EU.1847.59",
+   "EU.1856.95",
+   "EU.2485.80",
+   "EU.2913.65",
+   "EU.3056.86",
+   "EU.3412.82",
+   "EU.3423.48",
+   "EU.3635.6",
+   "EU.3879.91",
+   "EU.3966.63",
+   "EU.4007.47",
+   "EU.4197.21",
+   "EU.4638.88",
+   "EU.6379.9",
+   "EU.6937.92",
+   "EU.7906.77",
+   "EU.8319.74",
+   "EU.9372.77"
+  ],
+  "none": [
+   "EU.10857.41",
+   "EU.1123.54",
+   "EU.11693.85",
+   "EU.11882.38",
+   "EU.12179.84",
+   "EU.12233.29",
+   "EU.1386.79",
+   "EU.1885.36",
+   "EU.19698",
+   "EU.2082.34",
+   "EU.2551.85",
+   "EU.2628.93",
+   "EU.2744.6",
+   "EU.2780.53",
+   "EU.2807.56",
+   "EU.3047.50",
+   "EU.3074.61",
+   "EU.3504.73",
+   "EU.3520.21",
+   "EU.3629.59",
+   "EU.3802.38",
+   "EU.4058.17",
+   "EU.6241.4",
+   "EU.6955.32",
+   "EU.9135.83"
+  ],
+  "namesNotInRoute2": 14859,
+  "entitiesWithNameNotInRoute2": 3766,
+  "regulations": {
+   "EU.10359.91": [
+    {
+     "type": "amendment",
+     "organisation": "council",
+     "number": "2023/1216 (OJ L159 I)",
+     "programme": "UKR",
+     "celex": "32023R1216",
+     "publicationDate": "2023-06-23",
+     "entryIntoForce": "2023-06-23"
+    }
+   ],
+   "EU.10857.41": [
+    {
+     "type": "amendment",
+     "organisation": "council",
+     "number": "2023/2793 (OJ L11122023)",
+     "programme": "IRN",
+     "celex": null,
+     "publicationDate": "2023-12-11",
+     "entryIntoForce": "2023-12-11"
+    },
+    {
+     "type": "amendment",
+     "organisation": "council",
+     "number": "2024/1971 (OJ L16072024)",
+     "programme": "IRN",
+     "celex": null,
+     "publicationDate": "2024-07-17",
+     "entryIntoForce": "2024-07-16"
+    }
+   ],
+   "EU.1123.54": [
+    {
+     "type": "amendment",
+     "organisation": "commission",
+     "number": "979/2004 (OJ L180)",
+     "programme": "IRQ",
+     "celex": null,
+     "publicationDate": "2004-05-15",
+     "entryIntoForce": "2004-05-14"
+    },
+    {
+     "type": "amendment",
+     "organisation": "commission",
+     "number": "785/2006 (OJ L138)",
+     "programme": "IRQ",
+     "celex": null,
+     "publicationDate": "2006-05-25",
+     "entryIntoForce": "2006-05-23"
+    }
+   ],
+   "EU.11693.85": [
+    {
+     "type": "amendment",
+     "organisation": "council",
+     "number": "2024/1604 (OJ L31052024)",
+     "programme": "IRN",
+     "celex": null,
+     "publicationDate": "2024-05-31",
+     "entryIntoForce": "2024-05-31"
+    },
+    {
+     "type": "amendment",
+     "organisation": "council",
+     "number": "2024/90388 (OJ L11072024)",
+     "programme": "IRN",
+     "celex": null,
+     "publicationDate": "2024-07-11",
+     "entryIntoForce": "2024-07-11"
+    }
+   ],
+   "EU.11882.38": [
+    {
+     "type": "amendment",
+     "organisation": "council",
+     "number": "2024/1838 (OJ L28062023)",
+     "programme": "HAM",
+     "celex": null,
+     "publicationDate": "2024-06-28",
+     "entryIntoForce": "2024-06-28"
+    }
+   ],
+   "EU.12179.84": [
+    {
+     "type": "amendment",
+     "organisation": "council",
+     "number": "2024/2113 (OJ L 202402113)",
+     "programme": "BLR",
+     "celex": null,
+     "publicationDate": "2024-07-26",
+     "entryIntoForce": "2024-08-05"
+    },
+    {
+     "type": "amendment",
+     "organisation": "council",
+     "number": "2025/386 (OJ L25022025)",
+     "programme": "BLR",
+     "celex": null,
+     "publicationDate": "2025-02-25",
+     "entryIntoForce": "2025-02-26"
+    }
+   ],
+   "EU.12232.30": [
+    {
+     "type": "amendment",
+     "organisation": "council",
+     "number": "2024/2697 (OJL14102024)",
+     "programme": "IRN",
+     "celex": null,
+     "publicationDate": "2024-10-14",
+     "entryIntoForce": "2024-10-14"
+    }
+   ],
+   "EU.12233.29": [
+    {
+     "type": "amendment",
+     "organisation": "council",
+     "number": "2024/2697 (OJL14102024)",
+     "programme": "IRN",
+     "celex": null,
+     "publicationDate": "2024-10-14",
+     "entryIntoForce": "2024-10-14"
+    }
+   ],
+   "EU.12526.84": [
+    {
+     "type": "amendment",
+     "organisation": "council",
+     "number": "2024/3188 (OJ L16122024)",
+     "programme": "RUSDA",
+     "celex": null,
+     "publicationDate": "2024-12-16",
+     "entryIntoForce": "2024-12-16"
+    }
+   ],
+   "EU.13721.95": [
+    {
+     "type": "amendment",
+     "organisation": "council",
+     "number": "2025/1980 (OJ L202501980)",
+     "programme": "IRN",
+     "celex": null,
+     "publicationDate": "2025-09-29",
+     "entryIntoForce": "2025-09-29"
+    }
+   ],
+   "EU.13722.94": [
+    {
+     "type": "amendment",
+     "organisation": "council",
+     "number": "2025/1980 (OJ L202501980)",
+     "programme": "IRN",
+     "celex": null,
+     "publicationDate": "2025-09-29",
+     "entryIntoForce": "2025-09-29"
+    }
+   ],
+   "EU.1386.79": [
+    {
+     "type": "amendment",
+     "organisation": "commission",
+     "number": "979/2004 (OJ L180)",
+     "programme": "IRQ",
+     "celex": null,
+     "publicationDate": "2004-05-15",
+     "entryIntoForce": "2004-05-14"
+    },
+    {
+     "type": "amendment",
+     "organisation": "commission",
+     "number": "1086/2004 (OJ L207)",
+     "programme": "IRQ",
+     "celex": null,
+     "publicationDate": "2004-06-10",
+     "entryIntoForce": "2004-06-09"
+    }
+   ],
+   "EU.13993.88": [
+    {
+     "type": "amendment",
+     "organisation": "council",
+     "number": "2026/251 (OJ L202600251)",
+     "programme": "SDNZ",
+     "celex": null,
+     "publicationDate": "2026-01-29",
+     "entryIntoForce": "2026-01-29"
+    }
+   ],
+   "EU.1837.58": [
+    {
+     "type": "amendment",
+     "organisation": "council",
+     "number": "2023/2196 (OJ L17102023)",
+     "programme": "IRN",
+     "celex": null,
+     "publicationDate": "2023-10-17",
+     "entryIntoForce": "2023-10-18"
+    }
+   ],
+   "EU.1847.59": [
+    {
+     "type": "amendment",
+     "organisation": "council",
+     "number": "2007/242/EC (OJ L106)",
+     "programme": "IRN",
+     "celex": null,
+     "publicationDate": "2007-04-24",
+     "entryIntoForce": "2007-04-24"
+    },
+    {
+     "type": "amendment",
+     "organisation": "commission",
+     "number": "2008/475/EC (OJ L163)",
+     "programme": "IRN",
+     "celex": null,
+     "publicationDate": "2008-06-24",
+     "entryIntoForce": "2008-06-24"
+    },
+    {
+     "type": "amendment",
+     "organisation": "commission",
+     "number": "532/2010 (OJ L154)",
+     "programme": "IRN",
+     "celex": null,
+     "publicationDate": "2010-06-19",
+     "entryIntoForce": "2010-06-19"
+    },
+    {
+     "type": "amendment",
+     "organisation": "council",
+     "number": "2023/2196 (OJ L17102023)",
+     "programme": "IRN",
+     "celex": null,
+     "publicationDate": "2023-10-17",
+     "entryIntoForce": "2023-10-18"
+    },
+    {
+     "type": "amendment",
+     "organisation": "council",
+     "number": "2024/2074 (OJ L29072024)",
+     "programme": "IRN",
+     "celex": null,
+     "publicationDate": "2024-07-29",
+     "entryIntoForce": "2024-07-30"
+    }
+   ],
+   "EU.1856.95": [
+    {
+     "type": "amendment",
+     "organisation": "council",
+     "number": "2023/2196 (OJ L17102023)",
+     "programme": "IRN",
+     "celex": null,
+     "publicationDate": "2023-10-17",
+     "entryIntoForce": "2023-10-18"
+    }
+   ],
+   "EU.1885.36": [
+    {
+     "type": "amendment",
+     "organisation": "council",
+     "number": "2018/1604 (OJ L268)",
+     "programme": "GIN",
+     "celex": "32018R1604",
+     "publicationDate": "2018-10-26",
+     "entryIntoForce": "2018-10-27"
+    },
+    {
+     "type": "amendment",
+     "organisation": "council",
+     "number": "2021/1301 (OJ L283)",
+     "programme": "GIN",
+     "celex": null,
+     "publicationDate": "2021-08-07",
+     "entryIntoForce": "2021-08-07"
+    }
+   ],
+   "EU.19698": [
+    {
+     "type": "amendment",
+     "organisation": "council",
+     "number": "2025/2508 (OJ L202502508)",
+     "programme": "COD",
+     "celex": null,
+     "publicationDate": "2025-12-09",
+     "entryIntoForce": "2025-12-09"
+    }
+   ],
+   "EU.2082.34": [
+    {
+     "type": "amendment",
+     "organisation": "commission",
+     "number": "269/2011 (OJ L76)",
+     "programme": "GIN",
+     "celex": null,
+     "publicationDate": "2011-03-22",
+     "entryIntoForce": "2011-03-21"
+    },
+    {
+     "type": "amendment",
+     "organisation": "council",
+     "number": "2018/1604 (OJ L268)",
+     "programme": "GIN",
+     "celex": "32018R1604",
+     "publicationDate": "2018-10-26",
+     "entryIntoForce": "2018-10-27"
+    },
+    {
+     "type": "amendment",
+     "organisation": "council",
+     "number": "2021/1301 (OJ L283)",
+     "programme": "GIN",
+     "celex": null,
+     "publicationDate": "2021-08-07",
+     "entryIntoForce": "2021-08-07"
+    }
+   ],
+   "EU.2485.80": [
+    {
+     "type": "amendment",
+     "organisation": "commission",
+     "number": "504/2011 (OJ L136)",
+     "programme": "SYR",
+     "celex": null,
+     "publicationDate": "2011-05-24",
+     "entryIntoForce": "2011-05-24"
+    },
+    {
+     "type": "amendment",
+     "organisation": "council",
+     "number": "2015/108 (OJ L20)",
+     "programme": "SYR",
+     "celex": null,
+     "publicationDate": "2015-01-26",
+     "entryIntoForce": "2015-01-26"
+    }
+   ],
+   "EU.2551.85": [
+    {
+     "type": "amendment",
+     "organisation": "council",
+     "number": "2018/827 (OJ L140)",
+     "programme": "IRN",
+     "celex": "32018R0827",
+     "publicationDate": "2018-06-06",
+     "entryIntoForce": "2018-06-07"
+    }
+   ],
+   "EU.2628.93": [
+    {
+     "type": "amendment",
+     "organisation": "commission",
+     "number": "843/2011 (OJ L218)",
+     "programme": "SYR",
+     "celex": null,
+     "publicationDate": "2011-08-24",
+     "entryIntoForce": "2011-08-24"
+    },
+    {
+     "type": "amendment",
+     "organisation": "council",
+     "number": "2020/716 (OJ L168)",
+     "programme": "SYR",
+     "celex": "32020R0716",
+     "publicationDate": "2020-05-29",
+     "entryIntoForce": "2020-05-30"
+    }
+   ],
+   "EU.2744.6": [
+    {
+     "type": "amendment",
+     "organisation": "commission",
+     "number": "843/2011 (OJ L218)",
+     "programme": "SYR",
+     "celex": null,
+     "publicationDate": "2011-08-24",
+     "entryIntoForce": "2011-08-24"
+    },
+    {
+     "type": "amendment",
+     "organisation": "council",
+     "number": "2020/716 (OJ L168)",
+     "programme": "SYR",
+     "celex": "32020R0716",
+     "publicationDate": "2020-05-29",
+     "entryIntoForce": "2020-05-30"
+    }
+   ],
+   "EU.2780.53": [
+    {
+     "type": "amendment",
+     "organisation": "commission",
+     "number": "843/2011 (OJ L218)",
+     "programme": "SYR",
+     "celex": null,
+     "publicationDate": "2011-08-24",
+     "entryIntoForce": "2011-08-24"
+    },
+    {
+     "type": "amendment",
+     "organisation": "council",
+     "number": "2020/716 (OJ L168)",
+     "programme": "SYR",
+     "celex": "32020R0716",
+     "publicationDate": "2020-05-29",
+     "entryIntoForce": "2020-05-30"
+    }
+   ],
+   "EU.2807.56": [
+    {
+     "type": "amendment",
+     "organisation": "commission",
+     "number": "843/2011 (OJ L218)",
+     "programme": "SYR",
+     "celex": null,
+     "publicationDate": "2011-08-24",
+     "entryIntoForce": "2011-08-24"
+    },
+    {
+     "type": "amendment",
+     "organisation": "council",
+     "number": "2020/716 (OJ L168)",
+     "programme": "SYR",
+     "celex": "32020R0716",
+     "publicationDate": "2020-05-29",
+     "entryIntoForce": "2020-05-30"
+    }
+   ],
+   "EU.2913.65": [
+    {
+     "type": "amendment",
+     "organisation": "commission",
+     "number": "1058/2014 (OJ L293)",
+     "programme": "TAQA",
+     "celex": null,
+     "publicationDate": "2014-10-08",
+     "entryIntoForce": "2014-10-08"
+    },
+    {
+     "type": "amendment",
+     "organisation": "council",
+     "number": "2026/1960 (OJ L202601960)",
+     "programme": "TAQA",
+     "celex": null,
+     "publicationDate": "2026-08-20",
+     "entryIntoForce": "2026-08-21"
+    }
+   ],
+   "EU.3047.50": [
+    {
+     "type": "amendment",
+     "organisation": "council",
+     "number": "2018/774 (OJ L131)",
+     "programme": "SYR",
+     "celex": null,
+     "publicationDate": "2018-05-29",
+     "entryIntoForce": "2018-05-30"
+    },
+    {
+     "type": "amendment",
+     "organisation": "council",
+     "number": "2020/716 (OJ L168)",
+     "programme": "SYR",
+     "celex": "32020R0716",
+     "publicationDate": "2020-05-29",
+     "entryIntoForce": "2020-05-30"
+    }
+   ],
+   "EU.3056.86": [
+    {
+     "type": "amendment",
+     "organisation": "commission",
+     "number": "544/2012 (OJ L165)",
+     "programme": "SYR",
+     "celex": null,
+     "publicationDate": "2012-06-26",
+     "entryIntoForce": "2012-06-26"
+    },
+    {
+     "type": "amendment",
+     "organisation": "council",
+     "number": "2020/716 (OJ L168)",
+     "programme": "SYR",
+     "celex": "32020R0716",
+     "publicationDate": "2020-05-29",
+     "entryIntoForce": "2020-05-30"
+    }
+   ],
+   "EU.3074.61": [
+    {
+     "type": "amendment",
+     "organisation": "commission",
+     "number": "544/2012 (OJ L165)",
+     "programme": "SYR",
+     "celex": null,
+     "publicationDate": "2012-06-26",
+     "entryIntoForce": "2012-06-26"
+    },
+    {
+     "type": "amendment",
+     "organisation": "council",
+     "number": "2020/716 (OJ L168)",
+     "programme": "SYR",
+     "celex": "32020R0716",
+     "publicationDate": "2020-05-29",
+     "entryIntoForce": "2020-05-30"
+    }
+   ],
+   "EU.3412.82": [
+    {
+     "type": "regulation",
+     "organisation": "commission",
+     "number": "101/2011 (OJ L31)",
+     "programme": "TUN",
+     "celex": null,
+     "publicationDate": "2011-02-05",
+     "entryIntoForce": "2011-02-04"
+    },
+    {
+     "type": "amendment",
+     "organisation": "council",
+     "number": "2016/111 (OJ L23)",
+     "programme": "TUN",
+     "celex": "32016R0111",
+     "publicationDate": "2016-01-29",
+     "entryIntoForce": "2016-01-30"
+    },
+    {
+     "type": "amendment",
+     "organisation": "council",
+     "number": "2020/115 (OJ L22)",
+     "programme": "TUN",
+     "celex": "32020R0115",
+     "publicationDate": "2020-01-28",
+     "entryIntoForce": "2020-01-29"
+    },
+    {
+     "type": "amendment",
+     "organisation": "council",
+     "number": "2026/238 (OJ L202600238)",
+     "programme": "TUN",
+     "celex": null,
+     "publicationDate": "2026-01-29",
+     "entryIntoForce": "2026-01-30"
+    }
+   ],
+   "EU.3423.48": [
+    {
+     "type": "regulation",
+     "organisation": "commission",
+     "number": "101/2011 (OJ L31)",
+     "programme": "TUN",
+     "celex": null,
+     "publicationDate": "2011-02-05",
+     "entryIntoForce": "2011-02-04"
+    },
+    {
+     "type": "amendment",
+     "organisation": "council",
+     "number": "2016/111 (OJ L23)",
+     "programme": "TUN",
+     "celex": "32016R0111",
+     "publicationDate": "2016-01-29",
+     "entryIntoForce": "2016-01-30"
+    },
+    {
+     "type": "amendment",
+     "organisation": "council",
+     "number": "2020/115 (OJ L22)",
+     "programme": "TUN",
+     "celex": "32020R0115",
+     "publicationDate": "2020-01-28",
+     "entryIntoForce": "2020-01-29"
+    },
+    {
+     "type": "amendment",
+     "organisation": "council",
+     "number": "2026/238 (OJ L202600238)",
+     "programme": "TUN",
+     "celex": null,
+     "publicationDate": "2026-01-29",
+     "entryIntoForce": "2026-01-30"
+    }
+   ],
+   "EU.3504.73": [
+    {
+     "type": "amendment",
+     "organisation": "council",
+     "number": "2016/2230 (OJ L336)",
+     "programme": "COD",
+     "celex": "32016R2230",
+     "publicationDate": "2016-12-12",
+     "entryIntoForce": "2016-12-12"
+    },
+    {
+     "type": "amendment",
+     "organisation": "council",
+     "number": "2020/2021 (OJ L419)",
+     "programme": "COD",
+     "celex": null,
+     "publicationDate": "2020-12-11",
+     "entryIntoForce": "2020-12-12"
+    },
+    {
+     "type": "amendment",
+     "organisation": "council",
+     "number": "2022/2401 (OJ L317)",
+     "programme": "COD",
+     "celex": "32022R2401",
+     "publicationDate": "2022-12-09",
+     "entryIntoForce": "2022-12-10"
+    },
+    {
+     "type": "amendment",
+     "organisation": "council",
+     "number": "2023/2771 (OJ L11122013)",
+     "programme": "COD",
+     "celex": null,
+     "publicationDate": "2023-12-12",
+     "entryIntoForce": "2023-12-11"
+    }
+   ],
+   "EU.3520.21": [
+    {
+     "type": "amendment",
+     "organisation": "council",
+     "number": "2019/2101 (OJ L318)",
+     "programme": "COD",
+     "celex": null,
+     "publicationDate": "2019-12-10",
+     "entryIntoForce": "2019-12-11"
+    },
+    {
+     "type": "amendment",
+     "organisation": "council",
+     "number": "2020/2021 (OJ L419)",
+     "programme": "COD",
+     "celex": null,
+     "publicationDate": "2020-12-11",
+     "entryIntoForce": "2020-12-12"
+    },
+    {
+     "type": "amendment",
+     "organisation": "council",
+     "number": "2022/2401 (OJ L317)",
+     "programme": "COD",
+     "celex": "32022R2401",
+     "publicationDate": "2022-12-09",
+     "entryIntoForce": "2022-12-10"
+    },
+    {
+     "type": "amendment",
+     "organisation": "council",
+     "number": "2023/2771 (OJ L11122013)",
+     "programme": "COD",
+     "celex": null,
+     "publicationDate": "2023-12-12",
+     "entryIntoForce": "2023-12-11"
+    }
+   ],
+   "EU.3629.59": [
+    {
+     "type": "amendment",
+     "organisation": "commission",
+     "number": "2017/326 (OJ L49)",
+     "programme": "TAQA",
+     "celex": "32017R0326",
+     "publicationDate": "2017-02-25",
+     "entryIntoForce": "2017-02-25"
+    }
+   ],
+   "EU.3635.6": [
+    {
+     "type": "amendment",
+     "organisation": "commission",
+     "number": "2017/326 (OJ L49)",
+     "programme": "TAQA",
+     "celex": "32017R0326",
+     "publicationDate": "2017-02-25",
+     "entryIntoForce": "2017-02-25"
+    }
+   ],
+   "EU.3802.38": [
+    {
+     "type": "amendment",
+     "organisation": "commission",
+     "number": "583/2014 (OJ L160)",
+     "programme": "TAQA",
+     "celex": null,
+     "publicationDate": "2014-05-29",
+     "entryIntoForce": "2014-05-29"
+    },
+    {
+     "type": "amendment",
+     "organisation": "commission",
+     "number": "2017/998 (OJ L150)",
+     "programme": "TAQA",
+     "celex": "32017R0998",
+     "publicationDate": "2017-06-14",
+     "entryIntoForce": "2017-06-15"
+    },
+    {
+     "type": "amendment",
+     "organisation": "commission",
+     "number": "2018/855 (OJ L146)",
+     "programme": "TAQA",
+     "celex": null,
+     "publicationDate": "2018-06-11",
+     "entryIntoForce": "2018-06-12"
+    }
+   ],
+   "EU.3879.91": [
+    {
+     "type": "amendment",
+     "organisation": "council",
+     "number": "2017/1124 (OJ L163)",
+     "programme": "IRN",
+     "celex": "32017R1124",
+     "publicationDate": "2017-06-24",
+     "entryIntoForce": "2017-06-25"
+    },
+    {
+     "type": "amendment",
+     "organisation": "council",
+     "number": "2023/2196 (OJ L17102023)",
+     "programme": "IRN",
+     "celex": null,
+     "publicationDate": "2023-10-17",
+     "entryIntoForce": "2023-10-18"
+    }
+   ],
+   "EU.3966.63": [
+    {
+     "type": "amendment",
+     "organisation": "council",
+     "number": "2023/2196 (OJ L17102023)",
+     "programme": "IRN",
+     "celex": null,
+     "publicationDate": "2023-10-17",
+     "entryIntoForce": "2023-10-18"
+    },
+    {
+     "type": "amendment",
+     "organisation": "council",
+     "number": "2024/2074 (OJ L29072024)",
+     "programme": "IRN",
+     "celex": null,
+     "publicationDate": "2024-07-29",
+     "entryIntoForce": "2024-07-30"
+    },
+    {
+     "type": "amendment",
+     "organisation": "council",
+     "number": "2025/1982 (OJ L202501982)",
+     "programme": "IRN",
+     "celex": null,
+     "publicationDate": "2025-09-29",
+     "entryIntoForce": "2025-09-29"
+    }
+   ],
+   "EU.4007.47": [
+    {
+     "type": "amendment",
+     "organisation": "council",
+     "number": "2017/1568 (OJ L238)",
+     "programme": "PRK",
+     "celex": "32017R1568",
+     "publicationDate": "2017-09-16",
+     "entryIntoForce": "2017-09-16"
+    }
+   ],
+   "EU.4058.17": [
+    {
+     "type": "amendment",
+     "organisation": "council",
+     "number": "2017/904 (OJ L138 I)",
+     "programme": "COD",
+     "celex": "32017R0904",
+     "publicationDate": "2017-05-29",
+     "entryIntoForce": "2017-05-29"
+    },
+    {
+     "type": "amendment",
+     "organisation": "council",
+     "number": "2018/1931 (OJ L314)",
+     "programme": "COD",
+     "celex": "32018R1931",
+     "publicationDate": "2018-12-11",
+     "entryIntoForce": "2018-12-12"
+    },
+    {
+     "type": "amendment",
+     "organisation": "council",
+     "number": "2020/2021 (OJ L419)",
+     "programme": "COD",
+     "celex": null,
+     "publicationDate": "2020-12-11",
+     "entryIntoForce": "2020-12-12"
+    },
+    {
+     "type": "amendment",
+     "organisation": "council",
+     "number": "2022/2401 (OJ L317)",
+     "programme": "COD",
+     "celex": "32022R2401",
+     "publicationDate": "2022-12-09",
+     "entryIntoForce": "2022-12-10"
+    },
+    {
+     "type": "amendment",
+     "organisation": "council",
+     "number": "2023/2771 (OJ L11122013)",
+     "programme": "COD",
+     "celex": null,
+     "publicationDate": "2023-12-12",
+     "entryIntoForce": "2023-12-11"
+    }
+   ],
+   "EU.4197.21": [
+    {
+     "type": "amendment",
+     "organisation": "commission",
+     "number": "2016/315 (OJ L60)",
+     "programme": "PRK",
+     "celex": "32016R0315",
+     "publicationDate": "2016-03-05",
+     "entryIntoForce": "2016-03-05"
+    },
+    {
+     "type": "repealing",
+     "organisation": "council",
+     "number": "2017/1509 (OJ L224)",
+     "programme": "PRK",
+     "celex": "32017R1509",
+     "publicationDate": "2017-08-31",
+     "entryIntoForce": "2017-09-01"
+    }
+   ],
+   "EU.4638.88": [
+    {
+     "type": "amendment",
+     "organisation": "council",
+     "number": "2018/899 (OJ L160 I)",
+     "programme": "VEN",
+     "celex": "32018R0899",
+     "publicationDate": "2018-06-25",
+     "entryIntoForce": "2018-06-25"
+    },
+    {
+     "type": "amendment",
+     "organisation": "council",
+     "number": "2025/42 (OJ L10012025)",
+     "programme": "VEN",
+     "celex": null,
+     "publicationDate": "2025-01-10",
+     "entryIntoForce": "2025-01-11"
+    }
+   ],
+   "EU.6241.4": [
+    {
+     "type": "amendment",
+     "organisation": "council",
+     "number": "2021/480 (OJ L99I)",
+     "programme": "MMR",
+     "celex": null,
+     "publicationDate": "2021-03-22",
+     "entryIntoForce": "2021-03-22"
+    },
+    {
+     "type": "amendment",
+     "organisation": "council",
+     "number": "2022/662 (OJ L121)",
+     "programme": "MMR",
+     "celex": null,
+     "publicationDate": "2022-04-22",
+     "entryIntoForce": "2022-04-23"
+    }
+   ],
+   "EU.6379.9": [
+    {
+     "type": "amendment",
+     "organisation": "council",
+     "number": "2021/997 (OJ L219I)",
+     "programme": "BLR",
+     "celex": "32021R0997",
+     "publicationDate": "2021-06-21",
+     "entryIntoForce": "2021-06-21"
+    }
+   ],
+   "EU.6937.92": [
+    {
+     "type": "amendment",
+     "organisation": "council",
+     "number": "2022/239 (OJ L40)",
+     "programme": "MMR",
+     "celex": null,
+     "publicationDate": "2022-02-21",
+     "entryIntoForce": "2022-02-21"
+    }
+   ],
+   "EU.6955.32": [
+    {
+     "type": "amendment",
+     "organisation": "council",
+     "number": "2022/156 (OJ L25I)",
+     "programme": "MLI",
+     "celex": null,
+     "publicationDate": "2022-02-04",
+     "entryIntoForce": "2022-02-04"
+    },
+    {
+     "type": "amendment",
+     "organisation": "council",
+     "number": "2022/2436 (OJ L319)",
+     "programme": "MLI",
+     "celex": "32022R2436",
+     "publicationDate": "2022-12-13",
+     "entryIntoForce": "2022-12-14"
+    },
+    {
+     "type": "amendment",
+     "organisation": "council",
+     "number": "2023/2798 (OJ L12122023)",
+     "programme": "MLI",
+     "celex": null,
+     "publicationDate": "2023-12-12",
+     "entryIntoForce": "2023-12-13"
+    },
+    {
+     "type": "amendment",
+     "organisation": "council",
+     "number": "2024/3147 (OJ L13.12.2024)",
+     "programme": "MLI",
+     "celex": null,
+     "publicationDate": "2024-12-13",
+     "entryIntoForce": "2024-12-14"
+    }
+   ],
+   "EU.7906.77": [
+    {
+     "type": "amendment",
+     "organisation": "council",
+     "number": "2022/581 (OJ L110)",
+     "programme": "UKR",
+     "celex": null,
+     "publicationDate": "2022-04-08",
+     "entryIntoForce": "2022-04-08"
+    },
+    {
+     "type": "amendment",
+     "organisation": "council",
+     "number": "2025/527 (OJ L202500527)",
+     "programme": "UKR",
+     "celex": null,
+     "publicationDate": "2025-03-15",
+     "entryIntoForce": "2025-03-16"
+    }
+   ],
+   "EU.8319.74": [
+    {
+     "type": "amendment",
+     "organisation": "council",
+     "number": "2022/878 (OJ L153)",
+     "programme": "UKR",
+     "celex": "32022R0878",
+     "publicationDate": "2022-06-03",
+     "entryIntoForce": "2022-06-03"
+    }
+   ],
+   "EU.9135.83": [
+    {
+     "type": "amendment",
+     "organisation": "council",
+     "number": "2022/2397 (OJ L316-I)",
+     "programme": "COD",
+     "celex": "32022R2397",
+     "publicationDate": "2022-12-08",
+     "entryIntoForce": "2022-12-08"
+    },
+    {
+     "type": "amendment",
+     "organisation": "council",
+     "number": "2024/3107 (OJ L10122024)",
+     "programme": "COD",
+     "celex": null,
+     "publicationDate": "2024-12-09",
+     "entryIntoForce": "2024-12-10"
+    }
+   ],
+   "EU.9372.77": [
+    {
+     "type": "amendment",
+     "organisation": "council",
+     "number": "2022/2476 (OJ L322-I)",
+     "programme": "UKR",
+     "celex": "32022R2476",
+     "publicationDate": "2022-12-16",
+     "entryIntoForce": "2022-12-16"
+    }
+   ]
+  },
+  "person": {
+   "tested": 7959,
+   "pass": 7655,
+   "fail": [
+    "EU.10117.5",
+    "EU.10134.43",
+    "EU.10135.42",
+    "EU.10139.38",
+    "EU.10309.52",
+    "EU.10312.28",
+    "EU.10372.36",
+    "EU.10414.35",
+    "EU.10415.34",
+    "EU.10416.33",
+    "EU.10417.32",
+    "EU.10418.31",
+    "EU.10419.30",
+    "EU.10420.8",
+    "EU.10422.6",
+    "EU.10423.5",
+    "EU.10424.4",
+    "EU.10532.81",
+    "EU.10534.79",
+    "EU.10572.54",
+    "EU.10573.53",
+    "EU.10585.20",
+    "EU.10593.88",
+    "EU.10595.86",
+    "EU.10601.87",
+    "EU.10615.52",
+    "EU.10634.88",
+    "EU.10638.84",
+    "EU.10643.58",
+    "EU.10644.57",
+    "EU.10672.63",
+    "EU.10673.62",
+    "EU.10695.95",
+    "EU.10697.93",
+    "EU.10712.64",
+    "EU.10713.63",
+    "EU.10714.62",
+    "EU.10715.61",
+    "EU.10716.60",
+    "EU.10717.59",
+    "EU.10718.58",
+    "EU.10757.32",
+    "EU.10776.68",
+    "EU.10778.66",
+    "EU.10779.65",
+    "EU.10902.16",
+    "EU.10921.52",
+    "EU.10958.49",
+    "EU.10959.48",
+    "EU.10962.24",
+    "EU.10963.23",
+    "EU.10965.21",
+    "EU.10967.19",
+    "EU.10969.17",
+    "EU.10970.92",
+    "EU.10971.91",
+    "EU.10972.90",
+    "EU.10973.89",
+    "EU.10974.88",
+    "EU.10983.58",
+    "EU.10986.55",
+    "EU.10993.27",
+    "EU.11013.85",
+    "EU.11032.24",
+    "EU.11034.22",
+    "EU.11049.83",
+    "EU.11101.30",
+    "EU.11112.95",
+    "EU.11114.93",
+    "EU.11115.92",
+    "EU.11117.90",
+    "EU.11249.4",
+    "EU.11282.81",
+    "EU.11285.78",
+    "EU.11370.26",
+    "EU.11391.60",
+    "EU.11416.21",
+    "EU.11417.20",
+    "EU.11428.85",
+    "EU.11434.58",
+    "EU.11436.56",
+    "EU.11437.55",
+    "EU.11498.62",
+    "EU.11594.75",
+    "EU.11595.74",
+    "EU.11698.80",
+    "EU.11700.85",
+    "EU.11856.30",
+    "EU.12036.8",
+    "EU.12052.47",
+    "EU.12192.29",
+    "EU.12254.63",
+    "EU.12296.34",
+    "EU.12522.88",
+    "EU.12655.1",
+    "EU.12798.77",
+    "EU.12814.47",
+    "EU.12862.88",
+    "EU.12919.51",
+    "EU.12920.29",
+    "EU.12932.93",
+    "EU.12933.92",
+    "EU.12934.91",
+    "EU.12935.90",
+    "EU.12936.89",
+    "EU.12961.1",
+    "EU.12972.66",
+    "EU.13101.6",
+    "EU.13114.69",
+    "EU.13274.86",
+    "EU.13394.33",
+    "EU.13399.28",
+    "EU.13400.34",
+    "EU.13403.31",
+    "EU.13404.30",
+    "EU.13406.28",
+    "EU.13461.41",
+    "EU.13462.40",
+    "EU.13463.39",
+    "EU.13464.38",
+    "EU.13465.37",
+    "EU.13610.21",
+    "EU.13617.14",
+    "EU.13621.86",
+    "EU.13623.84",
+    "EU.13632.54",
+    "EU.13634.52",
+    "EU.13637.49",
+    "EU.13677.22",
+    "EU.13798.65",
+    "EU.13818.31",
+    "EU.13997.84",
+    "EU.14234.4",
+    "EU.14235.3",
+    "EU.14293.13",
+    "EU.14639.35",
+    "EU.14999.70",
+    "EU.15015.35",
+    "EU.16682",
+    "EU.1845.32",
+    "EU.2121.28",
+    "EU.2153.58",
+    "EU.2946.60",
+    "EU.3558.35",
+    "EU.3561.87",
+    "EU.3573.18",
+    "EU.3670.88",
+    "EU.3723.40",
+    "EU.3726.32",
+    "EU.3788.65",
+    "EU.3855.35",
+    "EU.3891.82",
+    "EU.3921.40",
+    "EU.3931.41",
+    "EU.3940.77",
+    "EU.3948.88",
+    "EU.4050.6",
+    "EU.4052.33",
+    "EU.4402.72",
+    "EU.4403.71",
+    "EU.4665.95",
+    "EU.4902.20",
+    "EU.4943.89",
+    "EU.4944.88",
+    "EU.4948.84",
+    "EU.4963.27",
+    "EU.4964.26",
+    "EU.5465.65",
+    "EU.5621.17",
+    "EU.5709.80",
+    "EU.5995.17",
+    "EU.6000.14",
+    "EU.6003.11",
+    "EU.6004.10",
+    "EU.6272.7",
+    "EU.6291.43",
+    "EU.6353.77",
+    "EU.6357.73",
+    "EU.6385.79",
+    "EU.6472.25",
+    "EU.6492.60",
+    "EU.6513.25",
+    "EU.6716.40",
+    "EU.7117.70",
+    "EU.7510.16",
+    "EU.7554.82",
+    "EU.7556.80",
+    "EU.7559.77",
+    "EU.7562.53",
+    "EU.7563.52",
+    "EU.7592.57",
+    "EU.7800.74",
+    "EU.7815.38",
+    "EU.7817.36",
+    "EU.7872.49",
+    "EU.7895.81",
+    "EU.7902.81",
+    "EU.7911.51",
+    "EU.7912.50",
+    "EU.7913.49",
+    "EU.7916.46",
+    "EU.7917.45",
+    "EU.7918.44",
+    "EU.7940.56",
+    "EU.7955.20",
+    "EU.7957.18",
+    "EU.7958.17",
+    "EU.7959.16",
+    "EU.7961.90",
+    "EU.7962.89",
+    "EU.7963.88",
+    "EU.7964.87",
+    "EU.7966.85",
+    "EU.7968.83",
+    "EU.7969.82",
+    "EU.7971.59",
+    "EU.7974.56",
+    "EU.7975.55",
+    "EU.7978.52",
+    "EU.7979.51",
+    "EU.7980.29",
+    "EU.7982.27",
+    "EU.7985.24",
+    "EU.7990.95",
+    "EU.7995.90",
+    "EU.7999.86",
+    "EU.8000.87",
+    "EU.8001.86",
+    "EU.8003.84",
+    "EU.8004.83",
+    "EU.8007.80",
+    "EU.8008.79",
+    "EU.8009.78",
+    "EU.8011.55",
+    "EU.8012.54",
+    "EU.8013.53",
+    "EU.8014.52",
+    "EU.8016.50",
+    "EU.8017.49",
+    "EU.8018.48",
+    "EU.8019.47",
+    "EU.8021.24",
+    "EU.8022.23",
+    "EU.8023.22",
+    "EU.8174.69",
+    "EU.8178.65",
+    "EU.8179.64",
+    "EU.8322.50",
+    "EU.8340.87",
+    "EU.8397.22",
+    "EU.8581.77",
+    "EU.8599.38",
+    "EU.8632.46",
+    "EU.8635.43",
+    "EU.8636.42",
+    "EU.8641.16",
+    "EU.8642.15",
+    "EU.8644.13",
+    "EU.8673.18",
+    "EU.8752.90",
+    "EU.8753.89",
+    "EU.8793.62",
+    "EU.8852.2",
+    "EU.8936.69",
+    "EU.8937.68",
+    "EU.8973.45",
+    "EU.8974.44",
+    "EU.9027.6",
+    "EU.9152.24",
+    "EU.9206.87",
+    "EU.9363.10",
+    "EU.9364.9",
+    "EU.9365.8",
+    "EU.9366.7",
+    "EU.9370.79",
+    "EU.9373.76",
+    "EU.9376.73",
+    "EU.9387.41",
+    "EU.9398.9",
+    "EU.9435.13",
+    "EU.9439.9",
+    "EU.9493.23",
+    "EU.9499.17",
+    "EU.9512.87",
+    "EU.9532.25",
+    "EU.9533.24",
+    "EU.9534.23",
+    "EU.9535.22",
+    "EU.9536.21",
+    "EU.9538.19",
+    "EU.9539.18",
+    "EU.9540.93",
+    "EU.9541.92",
+    "EU.9542.91",
+    "EU.9543.90",
+    "EU.9729.67",
+    "EU.9752.78",
+    "EU.9760.49",
+    "EU.9761.48",
+    "EU.9765.44",
+    "EU.9776.12",
+    "EU.9780.84",
+    "EU.9881.92",
+    "EU.9884.89"
+   ],
+   "regimeMatch": {
+    "match": [
+     "EU.10117.5",
+     "EU.10134.43",
+     "EU.10135.42",
+     "EU.10139.38",
+     "EU.10309.52",
+     "EU.10312.28",
+     "EU.10372.36",
+     "EU.10414.35",
+     "EU.10415.34",
+     "EU.10416.33",
+     "EU.10417.32",
+     "EU.10418.31",
+     "EU.10419.30",
+     "EU.10420.8",
+     "EU.10422.6",
+     "EU.10423.5",
+     "EU.10424.4",
+     "EU.10532.81",
+     "EU.10534.79",
+     "EU.10572.54",
+     "EU.10573.53",
+     "EU.10585.20",
+     "EU.10593.88",
+     "EU.10595.86",
+     "EU.10601.87",
+     "EU.10615.52",
+     "EU.10634.88",
+     "EU.10638.84",
+     "EU.10643.58",
+     "EU.10644.57",
+     "EU.10672.63",
+     "EU.10673.62",
+     "EU.10695.95",
+     "EU.10697.93",
+     "EU.10712.64",
+     "EU.10713.63",
+     "EU.10714.62",
+     "EU.10715.61",
+     "EU.10716.60",
+     "EU.10717.59",
+     "EU.10718.58",
+     "EU.10757.32",
+     "EU.10776.68",
+     "EU.10778.66",
+     "EU.10779.65",
+     "EU.10902.16",
+     "EU.10921.52",
+     "EU.10958.49",
+     "EU.10959.48",
+     "EU.10962.24",
+     "EU.10963.23",
+     "EU.10965.21",
+     "EU.10967.19",
+     "EU.10969.17",
+     "EU.10970.92",
+     "EU.10971.91",
+     "EU.10972.90",
+     "EU.10973.89",
+     "EU.10974.88",
+     "EU.10983.58",
+     "EU.10986.55",
+     "EU.10993.27",
+     "EU.11013.85",
+     "EU.11032.24",
+     "EU.11034.22",
+     "EU.11049.83",
+     "EU.11101.30",
+     "EU.11112.95",
+     "EU.11114.93",
+     "EU.11115.92",
+     "EU.11117.90",
+     "EU.11249.4",
+     "EU.11282.81",
+     "EU.11285.78",
+     "EU.11370.26",
+     "EU.11391.60",
+     "EU.11416.21",
+     "EU.11417.20",
+     "EU.11428.85",
+     "EU.11434.58",
+     "EU.11436.56",
+     "EU.11437.55",
+     "EU.11498.62",
+     "EU.11594.75",
+     "EU.11595.74",
+     "EU.11698.80",
+     "EU.11700.85",
+     "EU.11856.30",
+     "EU.12036.8",
+     "EU.12052.47",
+     "EU.12192.29",
+     "EU.12254.63",
+     "EU.12296.34",
+     "EU.12522.88",
+     "EU.12655.1",
+     "EU.12798.77",
+     "EU.12814.47",
+     "EU.12862.88",
+     "EU.12919.51",
+     "EU.12920.29",
+     "EU.12932.93",
+     "EU.12933.92",
+     "EU.12934.91",
+     "EU.12935.90",
+     "EU.12936.89",
+     "EU.12961.1",
+     "EU.12972.66",
+     "EU.13101.6",
+     "EU.13114.69",
+     "EU.13274.86",
+     "EU.13394.33",
+     "EU.13399.28",
+     "EU.13400.34",
+     "EU.13403.31",
+     "EU.13404.30",
+     "EU.13406.28",
+     "EU.13461.41",
+     "EU.13462.40",
+     "EU.13463.39",
+     "EU.13464.38",
+     "EU.13465.37",
+     "EU.13610.21",
+     "EU.13617.14",
+     "EU.13621.86",
+     "EU.13623.84",
+     "EU.13632.54",
+     "EU.13634.52",
+     "EU.13637.49",
+     "EU.13677.22",
+     "EU.13798.65",
+     "EU.13818.31",
+     "EU.14234.4",
+     "EU.14235.3",
+     "EU.14293.13",
+     "EU.14639.35",
+     "EU.14999.70",
+     "EU.15015.35",
+     "EU.16682",
+     "EU.1845.32",
+     "EU.2121.28",
+     "EU.2153.58",
+     "EU.2946.60",
+     "EU.3558.35",
+     "EU.3561.87",
+     "EU.3573.18",
+     "EU.3670.88",
+     "EU.3723.40",
+     "EU.3726.32",
+     "EU.3788.65",
+     "EU.3855.35",
+     "EU.3891.82",
+     "EU.3921.40",
+     "EU.3931.41",
+     "EU.3940.77",
+     "EU.3948.88",
+     "EU.4050.6",
+     "EU.4052.33",
+     "EU.4402.72",
+     "EU.4403.71",
+     "EU.4665.95",
+     "EU.4902.20",
+     "EU.4943.89",
+     "EU.4944.88",
+     "EU.4948.84",
+     "EU.4963.27",
+     "EU.4964.26",
+     "EU.5465.65",
+     "EU.5621.17",
+     "EU.5709.80",
+     "EU.5995.17",
+     "EU.6000.14",
+     "EU.6003.11",
+     "EU.6004.10",
+     "EU.6272.7",
+     "EU.6291.43",
+     "EU.6353.77",
+     "EU.6357.73",
+     "EU.6472.25",
+     "EU.6492.60",
+     "EU.6513.25",
+     "EU.6716.40",
+     "EU.7117.70",
+     "EU.7510.16",
+     "EU.7554.82",
+     "EU.7556.80",
+     "EU.7559.77",
+     "EU.7562.53",
+     "EU.7563.52",
+     "EU.7592.57",
+     "EU.7800.74",
+     "EU.7815.38",
+     "EU.7817.36",
+     "EU.7872.49",
+     "EU.7895.81",
+     "EU.7902.81",
+     "EU.7911.51",
+     "EU.7912.50",
+     "EU.7913.49",
+     "EU.7916.46",
+     "EU.7917.45",
+     "EU.7918.44",
+     "EU.7940.56",
+     "EU.7955.20",
+     "EU.7957.18",
+     "EU.7958.17",
+     "EU.7959.16",
+     "EU.7961.90",
+     "EU.7962.89",
+     "EU.7963.88",
+     "EU.7964.87",
+     "EU.7966.85",
+     "EU.7968.83",
+     "EU.7969.82",
+     "EU.7971.59",
+     "EU.7974.56",
+     "EU.7975.55",
+     "EU.7978.52",
+     "EU.7979.51",
+     "EU.7980.29",
+     "EU.7982.27",
+     "EU.7985.24",
+     "EU.7990.95",
+     "EU.7995.90",
+     "EU.7999.86",
+     "EU.8000.87",
+     "EU.8001.86",
+     "EU.8003.84",
+     "EU.8004.83",
+     "EU.8007.80",
+     "EU.8008.79",
+     "EU.8009.78",
+     "EU.8011.55",
+     "EU.8012.54",
+     "EU.8013.53",
+     "EU.8014.52",
+     "EU.8016.50",
+     "EU.8017.49",
+     "EU.8018.48",
+     "EU.8019.47",
+     "EU.8021.24",
+     "EU.8022.23",
+     "EU.8023.22",
+     "EU.8174.69",
+     "EU.8178.65",
+     "EU.8179.64",
+     "EU.8322.50",
+     "EU.8340.87",
+     "EU.8397.22",
+     "EU.8581.77",
+     "EU.8599.38",
+     "EU.8632.46",
+     "EU.8635.43",
+     "EU.8636.42",
+     "EU.8641.16",
+     "EU.8642.15",
+     "EU.8644.13",
+     "EU.8673.18",
+     "EU.8752.90",
+     "EU.8753.89",
+     "EU.8793.62",
+     "EU.8852.2",
+     "EU.8936.69",
+     "EU.8937.68",
+     "EU.8973.45",
+     "EU.8974.44",
+     "EU.9027.6",
+     "EU.9152.24",
+     "EU.9206.87",
+     "EU.9363.10",
+     "EU.9364.9",
+     "EU.9365.8",
+     "EU.9366.7",
+     "EU.9370.79",
+     "EU.9373.76",
+     "EU.9376.73",
+     "EU.9387.41",
+     "EU.9398.9",
+     "EU.9435.13",
+     "EU.9439.9",
+     "EU.9493.23",
+     "EU.9499.17",
+     "EU.9512.87",
+     "EU.9532.25",
+     "EU.9533.24",
+     "EU.9534.23",
+     "EU.9535.22",
+     "EU.9536.21",
+     "EU.9538.19",
+     "EU.9539.18",
+     "EU.9540.93",
+     "EU.9541.92",
+     "EU.9542.91",
+     "EU.9543.90",
+     "EU.9729.67",
+     "EU.9752.78",
+     "EU.9760.49",
+     "EU.9761.48",
+     "EU.9765.44",
+     "EU.9776.12",
+     "EU.9780.84",
+     "EU.9881.92",
+     "EU.9884.89"
+    ],
+    "mismatch": [
+     "EU.13997.84",
+     "EU.6385.79"
+    ],
+    "minSupport": 3
+   }
+  },
+  "fuzzyCoverage": {
+   "EU.10359.91": [
+    "2014R0269|I|E|222"
+   ],
+   "EU.12232.30": [
+    "2012R0267|IX|E|11#4"
+   ],
+   "EU.12526.84": [
+    "2024R2642|I|P|15"
+   ],
+   "EU.13721.95": [
+    "2012R0036|II|P|127"
+   ],
+   "EU.13722.94": [
+    "2012R0036|II|P|127"
+   ],
+   "EU.13993.88": [
+    "2014R0747|I|P|14"
+   ],
+   "EU.1837.58": [
+    "2012R0267|VIII|E|49"
+   ],
+   "EU.1847.59": [
+    "2012R0267|VIII|E|10#0"
+   ],
+   "EU.1856.95": [
+    "2012R0267|VIII|E|50"
+   ],
+   "EU.2485.80": [
+    "2012R0036|II|P|18"
+   ],
+   "EU.2913.65": [
+    "2012R0036|II|P|90"
+   ],
+   "EU.3056.86": [
+    "2017R1509|XIII|E|54"
+   ],
+   "EU.3412.82": [
+    "2011R0101|I|E|15"
+   ],
+   "EU.3423.48": [
+    "2011R0101|I|E|34"
+   ],
+   "EU.3635.6": [
+    "2002R0881|I|-|n:muhammad-jamal-abd-al-rahim-ahmad-al-kashif",
+    "2012R0036|II|P|131",
+    "2016R1686|I|P|11"
+   ],
+   "EU.3879.91": [
+    "2012R0267|VIII|E|20#0"
+   ],
+   "EU.3966.63": [
+    "2012R0267|VIII|E|47"
+   ],
+   "EU.4007.47": [
+    "2017R1509|XIII|E|51"
+   ],
+   "EU.4197.21": [
+    "2017R1509|XIII|E|21"
+   ],
+   "EU.4638.88": [
+    "2017R2063|IV|P|17"
+   ],
+   "EU.6379.9": [
+    "2006R0765|I|P|119"
+   ],
+   "EU.6937.92": [
+    "2013R0401|IV|E|9"
+   ],
+   "EU.7906.77": [
+    "2014R0269|I|P|945"
+   ],
+   "EU.8319.74": [
+    "2014R0269|I|P|1167"
+   ],
+   "EU.9372.77": [
+    "2014R0269|I|E|143"
+   ]
+  }
+ },
+ "r2OnlyDetail": [
+  {
+   "r2": {
+    "id": "2014R0269|I|P|2087",
+    "score": 1
+   },
+   "lineage": {
+    "act": "32026R1843",
+    "ojDate": "2026-07-23",
+    "listedOn": "23.7.2026"
+   },
+   "fsfCarriesAName": true,
+   "newerThanFsfFile": false,
+   "query": "Alexander"
+  },
+  {
+   "r2": {
+    "id": "2012R0036|II|P|54",
+    "score": 0.933
+   },
+   "lineage": {
+    "act": "32025R1094",
+    "ojDate": "2025-05-28",
+    "listedOn": "14.11.2011"
+   },
+   "fsfCarriesAName": true,
+   "newerThanFsfFile": false,
+   "query": "Ahmed Ali"
+  },
+  {
+   "r2": {
+    "id": "2014R0269|I|P|776",
+    "score": 1
+   },
+   "lineage": {
+    "act": "32023R0571",
+    "ojDate": "2023-03-14",
+    "listedOn": "9.3.2022"
+   },
+   "fsfCarriesAName": true,
+   "newerThanFsfFile": false,
+   "query": "Sergey Ivanov"
+  },
+  {
+   "r2": {
+    "id": "2014R0269|I|P|474",
+    "score": 1
+   },
+   "lineage": {
+    "act": "32022R1529",
+    "ojDate": "2022-09-15",
+    "listedOn": "23.2.2022"
+   },
+   "fsfCarriesAName": true,
+   "newerThanFsfFile": false,
+   "query": "Vladimir Ivanov"
+  },
+  {
+   "r2": {
+    "id": "2002R0881|I|-|n:abd-al-baset-azzouz",
+    "score": 1
+   },
+   "lineage": {
+    "act": "32016R0307",
+    "ojDate": "2016-03-04",
+    "listedOn": null
+   },
+   "fsfCarriesAName": true,
+   "newerThanFsfFile": false,
+   "query": "AAA"
+  },
+  {
+   "r2": {
+    "id": "2002R0881|I|-|n:abd-al-baset-azzouz",
+    "score": 1
+   },
+   "lineage": {
+    "act": "32016R0307",
+    "ojDate": "2016-03-04",
+    "listedOn": null
+   },
+   "fsfCarriesAName": true,
+   "newerThanFsfFile": false
+  },
+  {
+   "r2": {
+    "id": "2002R0881|I|-|n:abd-al-baset-azzouz",
+    "score": 1
+   },
+   "lineage": {
+    "act": "32016R0307",
+    "ojDate": "2016-03-04",
+    "listedOn": null
+   },
+   "fsfCarriesAName": true,
+   "newerThanFsfFile": false,
+   "query": "AAA"
+  },
+  {
+   "r2": {
+    "id": "2014R0269|I|E|286",
+    "score": 1
+   },
+   "lineage": {
+    "act": "32025R0527",
+    "ojDate": "2025-03-15",
+    "listedOn": "18.12.2023"
+   },
+   "fsfCarriesAName": true,
+   "newerThanFsfFile": false
+  },
+  {
+   "r2": {
+    "id": "2006R0765|I|E|27",
+    "score": 1
+   },
+   "lineage": {
+    "act": "32026R0426",
+    "ojDate": "2026-02-26",
+    "listedOn": "2.12.2021"
+   },
+   "fsfCarriesAName": true,
+   "newerThanFsfFile": false
+  },
+  {
+   "r2": {
+    "id": "2014R0269|I|E|297",
+    "score": 1
+   },
+   "lineage": {
+    "act": "32026R0695",
+    "ojDate": "2026-03-14",
+    "listedOn": "18.12.2023"
+   },
+   "fsfCarriesAName": true,
+   "newerThanFsfFile": false
+  },
+  {
+   "r2": {
+    "id": "2005R1183|I|E|1",
+    "score": 1
+   },
+   "lineage": {
+    "act": "32020R1507",
+    "ojDate": "2020-10-19",
+    "listedOn": null
+   },
+   "fsfCarriesAName": true,
+   "newerThanFsfFile": false
+  },
+  {
+   "r2": {
+    "id": "2014R0269|I|E|758",
+    "score": 1
+   },
+   "lineage": {
+    "act": "32026R0509",
+    "ojDate": "2026-04-23",
+    "listedOn": "23.4.2026"
+   },
+   "fsfCarriesAName": true,
+   "newerThanFsfFile": false
+  },
+  {
+   "r2": {
+    "id": "2014R0269|I|E|1985",
+    "score": 1
+   },
+   "lineage": {
+    "act": "32026R2829",
+    "ojDate": "2026-12-17",
+    "listedOn": "17.12.2026"
+   },
+   "fsfCarriesAName": false,
+   "newerThanFsfFile": true
+  },
+  {
+   "r2": {
+    "id": "2024R2642|I|E|4",
+    "score": 1
+   },
+   "lineage": {
+    "act": "32025R0965",
+    "ojDate": "2025-05-20",
+    "listedOn": "20.5.2025"
+   },
+   "fsfCarriesAName": true,
+   "newerThanFsfFile": false
+  },
+  {
+   "r2": {
+    "id": "2014R0269|I|E|247",
+    "score": 1
+   },
+   "lineage": {
+    "act": "32024R2455",
+    "ojDate": "2024-09-13",
+    "listedOn": "28.7.2023"
+   },
+   "fsfCarriesAName": true,
+   "newerThanFsfFile": false
+  },
+  {
+   "r2": {
+    "id": "2006R0765|I|E|64",
+    "score": 1
+   },
+   "lineage": {
+    "act": "32026R2843",
+    "ojDate": "2026-12-17",
+    "listedOn": "17.12.2026’"
+   },
+   "fsfCarriesAName": false,
+   "newerThanFsfFile": true
+  },
+  {
+   "r2": {
+    "id": "2014R0269|I|P|1671",
+    "score": 1
+   },
+   "lineage": {
+    "act": "32025R1894",
+    "ojDate": "2025-09-15",
+    "listedOn": "23.2.2024"
+   },
+   "fsfCarriesAName": true,
+   "newerThanFsfFile": false
+  },
+  {
+   "r2": {
+    "id": "2024R2642|I|E|13",
+    "score": 1
+   },
+   "lineage": {
+    "act": "32025R1444",
+    "ojDate": "2025-07-15",
+    "listedOn": "15.7.2025"
+   },
+   "fsfCarriesAName": true,
+   "newerThanFsfFile": false
+  },
+  {
+   "r2": {
+    "id": "2024R2642|I|E|4",
+    "score": 1
+   },
+   "lineage": {
+    "act": "32025R0965",
+    "ojDate": "2025-05-20",
+    "listedOn": "20.5.2025"
+   },
+   "fsfCarriesAName": true,
+   "newerThanFsfFile": false
+  },
+  {
+   "r2": {
+    "id": "2024R0287|I|E|1",
+    "score": 1
+   },
+   "lineage": {
+    "act": "32025R1198",
+    "ojDate": "2025-06-12",
+    "listedOn": "12.6.2025"
+   },
+   "fsfCarriesAName": true,
+   "newerThanFsfFile": false
+  },
+  {
+   "r2": {
+    "id": "2014R0833|XLV|E|n:htx-huobi-global-sa",
+    "score": 1
+   },
+   "lineage": {
+    "act": "32026R1848",
+    "ojDate": "2026-07-23",
+    "listedOn": null
+   },
+   "fsfCarriesAName": false,
+   "newerThanFsfFile": false
+  },
+  {
+   "r2": {
+    "id": "2014R0269|I|E|40",
+    "score": 1
+   },
+   "lineage": {
+    "act": "32022R1529",
+    "ojDate": "2022-09-15",
+    "listedOn": "4.8.2017"
+   },
+   "fsfCarriesAName": true,
+   "newerThanFsfFile": false
+  },
+  {
+   "r2": {
+    "id": "2002R0881|I|E|n:islamic-international-brigade-iib",
+    "score": 1
+   },
+   "lineage": {
+    "act": "32012R0034",
+    "ojDate": "2012-01-18",
+    "listedOn": null
+   },
+   "fsfCarriesAName": true,
+   "newerThanFsfFile": false
+  },
+  {
+   "r2": {
+    "id": "2002R0881|I|E|n:jamaat-ul-ahrar-jua",
+    "score": 1
+   },
+   "lineage": {
+    "act": "32017R1251",
+    "ojDate": "2017-07-12",
+    "listedOn": null
+   },
+   "fsfCarriesAName": true,
+   "newerThanFsfFile": false
+  },
+  {
+   "r2": {
+    "id": "2002R0881|I|E|n:lashkar-i-jhangvi-lj",
+    "score": 1
+   },
+   "lineage": {
+    "act": "32026R1965",
+    "ojDate": "2026-08-27",
+    "listedOn": null
+   },
+   "fsfCarriesAName": true,
+   "newerThanFsfFile": false
+  },
+  {
+   "r2": {
+    "id": "2014R0269|I|E|2007",
+    "score": 1
+   },
+   "lineage": {
+    "act": "32026R2829",
+    "ojDate": "2026-12-17",
+    "listedOn": "17.12.2026"
+   },
+   "fsfCarriesAName": false,
+   "newerThanFsfFile": true
+  },
+  {
+   "r2": {
+    "id": "2001R2580|II|E|5",
+    "score": 1
+   },
+   "lineage": {
+    "act": "32026R1878",
+    "ojDate": "2026-07-30",
+    "listedOn": null
+   },
+   "fsfCarriesAName": true,
+   "newerThanFsfFile": false
+  },
+  {
+   "r2": {
+    "id": "2014R0833|XIV|E|n:npo-istina-jsc",
+    "score": 1
+   },
+   "lineage": {
+    "act": "32025R2033",
+    "ojDate": "2025-10-23",
+    "listedOn": "12 November 2025"
+   },
+   "fsfCarriesAName": false,
+   "newerThanFsfFile": false
+  },
+  {
+   "r2": {
+    "id": "2014R0269|I|E|320",
+    "score": 1
+   },
+   "lineage": {
+    "act": "32023R2875",
+    "ojDate": "2023-12-18",
+    "listedOn": "18.12.2023"
+   },
+   "fsfCarriesAName": true,
+   "newerThanFsfFile": false
+  },
+  {
+   "r2": {
+    "id": "2014R0269|I|E|1916",
+    "score": 1
+   },
+   "lineage": {
+    "act": "32026R2574",
+    "ojDate": "2026-11-16",
+    "listedOn": "16.11.2026"
+   },
+   "fsfCarriesAName": false,
+   "newerThanFsfFile": false
+  },
+  {
+   "r2": {
+    "id": "2024R1485|IV|E|1",
+    "score": 1
+   },
+   "lineage": {
+    "act": "32026R2193",
+    "ojDate": "2026-09-28",
+    "listedOn": "27.5.2024"
+   },
+   "fsfCarriesAName": true,
+   "newerThanFsfFile": false
+  },
+  {
+   "r2": {
+    "id": "2024R2642|I|E|21",
+    "score": 1
+   },
+   "lineage": {
+    "act": "32026R2558",
+    "ojDate": "2026-11-16",
+    "listedOn": "16.11.2026"
+   },
+   "fsfCarriesAName": true,
+   "newerThanFsfFile": false
+  },
+  {
+   "r2": {
+    "id": "2006R0765|I|E|39",
+    "score": 1
+   },
+   "lineage": {
+    "act": "32024R3177",
+    "ojDate": "2024-12-16",
+    "listedOn": "16.12.2024"
+   },
+   "fsfCarriesAName": true,
+   "newerThanFsfFile": false
+  },
+  {
+   "r2": {
+    "id": "2014R0269|I|E|47",
+    "score": 1
+   },
+   "lineage": {
+    "act": "32023R1765",
+    "ojDate": "2023-09-14",
+    "listedOn": "31.7.2018"
+   },
+   "fsfCarriesAName": true,
+   "newerThanFsfFile": false
+  },
+  {
+   "r2": {
+    "id": "2014R0269|I|E|1730",
+    "score": 1
+   },
+   "lineage": {
+    "act": "32026R2281",
+    "ojDate": "2026-10-12",
+    "listedOn": "12.10.2026"
+   },
+   "fsfCarriesAName": true,
+   "newerThanFsfFile": false
+  }
+ ],
+ "cFsfOnly": [
+  {
+   "fsf": {
+    "id": "EU.12067.11",
+    "score": 1
+   },
+   "entityCovered": {
+    "by": "name",
+    "entries": [
+     "2005R1183|Ia|P|32"
+    ]
+   },
+   "query": "General Trading"
+  },
+  {
+   "fsf": {
+    "id": "EU.3641.50",
+    "score": 0.857
+   },
+   "entityCovered": {
+    "by": "name",
+    "entries": [
+     "2005R1183|I|P|27"
+    ]
+   },
+   "query": "Omar"
+  },
+  {
+   "fsf": {
+    "id": "EU.2518.30",
+    "score": 1
+   },
+   "entityCovered": {
+    "by": "name",
+    "entries": [
+     "2012R0267|IX|E|72"
+    ]
+   },
+   "query": "AMD"
+  },
+  {
+   "fsf": {
+    "id": "EU.1644.40",
+    "score": 1
+   },
+   "entityCovered": {
+    "by": "name",
+    "entries": [
+     "2012R0267|VIII|E|4#0"
+    ]
+   },
+   "query": "AIG"
+  }
+ ]
+}

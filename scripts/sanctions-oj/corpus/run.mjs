@@ -81,6 +81,24 @@ for (const r of body) {
   const id = (r[iRef] ?? "").trim() || (r[iLog] ?? "").trim()
   if (id && !programmeOf.has(id)) programmeOf.set(id, (r[iProg] ?? "").trim())
 }
+// Every regulation an FSF entity carries (N2 ii): one tuple per distinct (type, number, dates, programme, CELEX) over every "<Table>_Regulation_*"
+// column group of the entity's rows (entity, name alias, address, birth date, ...). Entity_Regulation_Programme alone hid second regimes.
+const regCols = [...new Set(head.filter((h) => /_Regulation_NumberTitle$/.test(h)).map((h) => h.replace(/_NumberTitle$/, "")))]
+const celexOf = (url) => /CELEX:([0-9A-Z]+)/.exec(url ?? "")?.[1] ?? null
+const regsOf = new Map() // id -> Map(key -> reg)
+for (const r of body) {
+  const id = (r[iRef] ?? "").trim() || (r[iLog] ?? "").trim()
+  if (!id) continue
+  for (const p of regCols) {
+    const g = (f) => (r[col(`${p}_${f}`)] ?? "").trim()
+    const number = g("NumberTitle")
+    if (!number) continue
+    const reg = { type: g("Type") || null, organisation: g("OrganisationType") || null, number, programme: g("Programme") || null, celex: celexOf(g("PublicationUrl")), publicationDate: g("PublicationDate") || null, entryIntoForce: g("EntryIntoForceDate") || null }
+    const key = JSON.stringify(reg)
+    ;(regsOf.get(id) ?? regsOf.set(id, new Map()).get(id)).set(key, reg)
+  }
+}
+const regulationsOf = (id) => [...(regsOf.get(id)?.values() ?? [])].sort((x, y) => (x.entryIntoForce ?? "").localeCompare(y.entryIntoForce ?? "") || x.number.localeCompare(y.number))
 const fsfNames = new Map() // id -> names
 for (const e of fsfEntries) (fsfNames.get(e.id) ?? fsfNames.set(e.id, []).get(e.id)).push(e.name)
 const r2Names = new Map() // entry id -> names
@@ -251,6 +269,12 @@ for (const id of person.fail) {
   const hit = personFailCover[id].some((e) => (t[regimeOf(e)] ?? 0) >= MIN_REGIME_SUPPORT)
   person.regimeMatch[hit ? "match" : "mismatch"].push(id)
 }
+// N2: every entity that is not covered by name, with every regulation it carries (type, number, CELEX, publication and entry-into-force date, programme).
+census.regulations = Object.fromEntries([...census.fuzzy, ...census.none].sort().map((id) => [id, regulationsOf(id)]))
+// N4: for every FSF acronym that route 2 did not match stand-alone (corpus D, fsfOnly), is the acronym printed in brackets in a
+// covering route-2 name ("Industrial Factories of Precision (IFP) Machinery", "Aran Modern Devices (AMD)")? yes/no per acronym, with its entity. A covering entry that holds no such print leaves the cause open (read by hand).
+const bracketed = (acronym, entryIds) => entryIds.some((e) => (r2Names.get(e) ?? []).some((n) => new RegExp(`\\(\\s*${acronym.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*\\)`, "i").test(n)))
+const acronymRows = dFsfOnly.map((r) => ({ acronym: r.q, fsfId: r.fsf.id, coverBy: dCover[r.fsf.id].by, printedInBrackets: bracketed(r.q, dCover[r.fsf.id].entries) }))
 const stats = { fsfRows: fsf.entries.length, fsfEntities: fsfNames.size, r2Rows: r2.entries.length, r2Entries: r2Names.size, r2NonLatinRows: r2.entries.filter((e) => /[^\u0000-\u024f\u1e00-\u1eff\s\p{P}\p{N}]/u.test(e.name)).length, fsfNonLatinRows: fsf.entries.filter((e) => /[^\u0000-\u024f\u1e00-\u1eff\s\p{P}\p{N}]/u.test(e.name)).length }
 const idsOnly = {
   meta: {
@@ -263,7 +287,7 @@ const idsOnly = {
   A: { ...tally(A), drawn: drawn.length, differingEntities: aEntities.length, coverage: Object.fromEntries(Object.entries(aCover).map(([id, c]) => [id, c])), coverageByKind: count(Object.values(aCover).map((c) => c.by)), queriesDifferingByVariant: count(aDiff.map((r) => r.variant)), r2OnlyQueries: aDiff.filter((r) => r.kind === "r2Only").length },
   B: { ...tally(B), differing: B.filter((r) => r.kind === "fsfOnly" || r.kind === "r2Only").map((r) => r.q) },
   C: { ...tally(C), fsfHits: C.filter((r) => r.fsf).length, r2Hits: C.filter((r) => r.r2).length, r2Only: C.filter((r) => r.kind === "r2Only").map((r) => r.q), fsfOnly: C.filter((r) => r.kind === "fsfOnly").map((r) => r.q) },
-  D: { queries: dTotal, fsfHits: D.filter((r) => r.fsf).length, r2Hits: D.filter((r) => r.r2).length, fsfOnly: dFsfOnly.length, r2Only: dR2Only.length, both: D.filter((r) => r.kind === "both").length, fsfOnlyCoverage: dCover, fsfOnlyCoverageByKind: count(Object.values(dCover).map((c) => c.by)), r2OnlyEntries: [...new Set(dR2Only.map((r) => r.r2.id))].sort() },
+  D: { acronymBrackets: { queries: acronymRows.length, entities: new Set(acronymRows.map((r) => r.fsfId)).size, printedInBrackets: acronymRows.filter((r) => r.printedInBrackets).length, rows: acronymRows }, queries: dTotal, fsfHits: D.filter((r) => r.fsf).length, r2Hits: D.filter((r) => r.r2).length, fsfOnly: dFsfOnly.length, r2Only: dR2Only.length, both: D.filter((r) => r.kind === "both").length, fsfOnlyCoverage: dCover, fsfOnlyCoverageByKind: count(Object.values(dCover).map((c) => c.by)), r2OnlyEntries: [...new Set(dR2Only.map((r) => r.r2.id))].sort() },
   census: { ...census, person, fuzzyCoverage: Object.fromEntries(census.fuzzy.map((id) => [id, censusCover[id].entries])) },
   r2OnlyDetail: r2OnlyDetail.map(({ q, ...d }) => ({ ...d, query: fx.C.includes(q) ? q : undefined })),
   cFsfOnly: cFsfOnly.map(({ q, ...d }) => ({ ...d, query: q })),
