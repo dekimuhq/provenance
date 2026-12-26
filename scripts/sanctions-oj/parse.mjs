@@ -10,7 +10,8 @@ import { flatten } from "./items.mjs"
 const PERSON = /person|entit|individual|bod(?:y|ies)|undertaking|group|organisation|natural|legal/i
 const NOT_PERSON = /good|equipment|software|countr|vessel|port\b|ports\b|airport|zone|crypto|item|technolog|product|authorit|aircraft|material|firearm|arms|website|competent|service|transaction|tangible|reference|member state/i
 
-const NAME_COL = /^names?\b|original script|spelling|transliteration/i
+// "Alias" as a whole header is a names column too (2017/1509 Annex XV prints aliases there with no "a.k.a." label).
+const NAME_COL = /^names?\b|^alias(?:es)?\b|original script|spelling|transliteration/i
 const INFO_COL = /identifying|^information/i
 const DATE_COL = /date of (?:listing|designation|application)|^date/i
 
@@ -89,7 +90,7 @@ export function explodeName(s) {
     for (const pc of pieces) out.push(pc.replace(PREFIX, ""))
   }
   out.push(...scripts)
-  return [...new Set(out.map(clean).filter((x) => x.length > 1 && !/^(?:russian|cyrillic|n\/a|na)$/i.test(x)))]
+  return [...new Set(out.map(clean).filter((x) => x.length > 1 && !/^(?:russian|cyrillic|n\/a|na)$/i.test(x) && !/^(?:[a-z]+ )?names?:?$/i.test(x)))]
 }
 
 /** "a) X b) Y" / "(a) X, (b) Y" / "X; Y" → ["X","Y"] */
