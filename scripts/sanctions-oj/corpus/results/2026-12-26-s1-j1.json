@@ -1,0 +1,63 @@
+{
+ "at": "2026-12-26T15:29:42.571Z",
+ "J1": {
+  "entries": 9814,
+  "namelessOldCodeOldBuild": 41,
+  "namelessOldCodeNewBuild": 41,
+  "namelessNewCodeNewBuild": 41,
+  "newlyNameless": [],
+  "distinctNamesDroppedByNewTest": 14,
+  "ofThoseAlsoAnFsfName": 1,
+  "distinctNamesOnlyNewCodeKeeps": 0
+ },
+ "S1": {
+  "keep/supplement/supplement.json": {
+   "rows": 1507,
+   "entries": 381,
+   "singleToken": 105,
+   "soleName": 4,
+   "script": 75,
+   "latinEntity": 22,
+   "latinPerson": 4,
+   "latinPersonInFsf": 1,
+   "latinPersonDroppable": 3,
+   "otherSection": 0,
+   "sectionsSeen": {
+    "E": 208,
+    "P": 173
+   }
+  },
+  "keep-new-2026-09-01/supplement/supplement.json": {
+   "rows": 1564,
+   "entries": 393,
+   "singleToken": 108,
+   "soleName": 4,
+   "script": 78,
+   "latinEntity": 22,
+   "latinPerson": 4,
+   "latinPersonInFsf": 1,
+   "latinPersonDroppable": 3,
+   "otherSection": 0,
+   "sectionsSeen": {
+    "E": 218,
+    "P": 175
+   }
+  },
+  "keep-new-2026-05-01/supplement/supplement.json": {
+   "rows": 1922,
+   "entries": 492,
+   "singleToken": 138,
+   "soleName": 7,
+   "script": 91,
+   "latinEntity": 24,
+   "latinPerson": 16,
+   "latinPersonInFsf": 1,
+   "latinPersonDroppable": 15,
+   "otherSection": 0,
+   "sectionsSeen": {
+    "P": 254,
+    "E": 238
+   }
+  }
+ }
+}

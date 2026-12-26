@@ -141,7 +141,7 @@ const JUNK_TOKENS = new Set(
     "also known as formerly fka nka ltd llc jsc ooo oao zao ao pao pjsc ojsc cjsc co inc sa ag gmbh sl srl bv nv oy ab plc llp lp sas sarl kg ohg slu ltda пao зao " +
     // Labels the Journal prints next to a name: "(Farsi spelling)", "(spelling in Burmese)", "Russian: …" (N7, 26 Dec: "spelling", "Russian:" and
     // "Ukrainian:" were in the live supplement as names). A name made only of these is a label.
-    "spelling script russian ukrainian belarusian farsi persian korean chinese arabic cyrillic burmese hebrew greek georgian armenian hindi urdu pashto").split(" "),
+    "spelling script russian ukrainian belarusian farsi persian korean chinese arabic cyrillic burmese hebrew greek georgian armenian hindi urdu pashto serbian japanese khmer").split(" "),
 )
 // Russian legal-form words (the Latin lookalike "Aкционерное общество" is what the Journal prints in places): the same test, lookalikes folded.
 for (const w of "акционерное общество ограниченной ответственностью публичное открытое закрытое".split(" ")) JUNK_TOKENS.add([...w].map((c) => LOOKALIKE[c] ?? c).join(""))
@@ -159,5 +159,6 @@ export function isJunkName(name) {
     .map((t) => [...t].map((c) => LOOKALIKE[c] ?? c).join(""))
   if (!toks.length) return true
   if (toks.join("").length === 1) return true
+  if (toks.join(" ") === "text of image") return true // the Journal's stand-in for a name it printed as a picture (46 entries 26-12)
   return toks.every((t) => JUNK_TOKENS.has(t))
 }
