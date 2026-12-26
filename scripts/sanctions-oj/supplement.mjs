@@ -46,7 +46,7 @@ import { expandNames, isJunkName } from "./variants.mjs"
 export const WINDOW_DAYS = 30 // an act older than this on first sight is not a "recent addition" (upper bound next to the FSF file date)
 export const KEEP_DAYS = 90
 export const RETIRED_DAYS = 365 // a tombstone older than this is forgotten (the build's `added` list never reaches back that far)
-export const MAX_ROWS = 2000
+export const MAX_ROWS = 3000 // = SUPPLEMENT_MAX_ROWS in @dekimuhq/sanctions 0.8.0 (id + aiterms bumped 26-12); room for the gap back to 2026-05-01
 export const GAP_RESERVE = 300 // rows the name-absence rule never takes: date-rule rows of the next acts need room (they cannot be dropped)
 export const MIN_FSF_NAMES = 10_000 // a copy with fewer distinct names is not an FSF file (the 16-12 copy has ~30,000): the rule stays off
 export const MIN_NAME = 3 // normalised length, as the apps refuse shorter names
