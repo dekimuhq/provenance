@@ -201,6 +201,10 @@ export function buildSupplement({ added, previous = null, suppress = [], retired
   // today's list produced again keeps its rows from today (same names by construction, since the id hashes them).
   for (const r of prevRows) {
     if (aged.has(r.id) || fresh.has(r.id) || gone[r.id]) continue
+    if (isJunkName(r.name)) {
+      counts.droppedJunk++ // a row an earlier build took before the junk test knew its label ("spelling", "Japanese)") is re-judged, not carried 90 days
+      continue
+    }
     if (suppressed.has(r.id)) {
       suppressedHit.add(r.id)
       continue

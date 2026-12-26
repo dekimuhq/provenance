@@ -33,9 +33,9 @@ test("no derived map: same output as before", () => {
 test("isJunkName: stopwords, legal forms (any script lookalike), enumerators and single characters are not names", () => {
   for (const j of ["a.k.a.", "born", "alt", "initials", "third", "III (third)", "Dr", "Ltd", "OOO", "ООО", "OАО", "ПAО", "AO", "and", "or", "C", "c", "", "-"]) assert.ok(isJunkName(j), j)
   // N7: language and script labels, and the Russian legal-form words (also with a Latin lookalike letter), are not names.
-  for (const j of ["spelling", "spelling in Burmese)", "Russian:", "Ukrainian:", "Aкционерное", "Oбщество", "Акционерное общество"]) assert.ok(isJunkName(j), j)
+  for (const j of ["spelling", "spelling in Burmese)", "Russian:", "Ukrainian:", "Aкционерное", "Oбщество", "Акционерное общество", "Japanese)", "Khmer)", "Serbian:", "Text of image"]) assert.ok(isJunkName(j), j)
   // ... but a name that carries one of those words next to a real one stays.
-  for (const j of ["Russian Railways", "Korean Air", "Chinese Jade", "Общество Мемориал"]) assert.ok(!isJunkName(j), j)
+  for (const j of ["Russian Railways", "Korean Air", "Chinese Jade", "Общество Мемориал", "Image Group", "Text Media"]) assert.ok(!isJunkName(j), j)
 })
 
 test("isJunkName: real short names and acronyms stay", () => {

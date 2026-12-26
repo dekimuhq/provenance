@@ -47,6 +47,16 @@ test("names expanded: spelling variants are rows, junk and short names are dropp
   assert.equal(new Set(r.file.rows.map((x) => x.id)).size, 1, "all names of one entry share one id")
 })
 
+test("a carried row whose name the junk test now rejects is dropped, its entry's real names stay", () => {
+  const e = add({ names: ["Ivan PETROV", "Khmer)"] })
+  const id = `oj:32099R0010:2014R0269:I:P:1:${hashOf(add({ names: ["Ivan PETROV"] }))}`
+  const row = (name) => ({ id, name, firstSeen: ago(5), celex: "32099R0010", ojDate: ago(5), regime: "2014R0269", annex: "I", status: "applied" })
+  const r = run({ added: [], previous: { rows: [row("Ivan PETROV"), row("Khmer)")] } })
+  assert.deepEqual(names(r), ["Ivan PETROV"])
+  assert.ok(r.counts.droppedJunk >= 1)
+  assert.ok(e)
+})
+
 test("an entry with no usable name is counted as nameless, not a row", () => {
   const r = run({ added: [add({ names: ["a.k.a.", "Ab"] })] })
   assert.equal(r.file.rows.length, 0)
