@@ -167,11 +167,21 @@ export function textEntry({ regime, annex, no, text, section }) {
   return { regime, annex, table: 0, section, no, names: [...new Set([name, ...aliases].map(clean).filter(Boolean))], dob, listedOn: "", lineage: null }
 }
 
+/** Header inventory hook (corpus/headers.mjs, N7): called once per table that reaches tableEntries, with the header cells and which of them are read as names. No effect when `fn` is null. */
+export const tableProbe = { fn: null }
+export const columnKind = (h) => (NAME_COL.test(h) ? "name" : INFO_COL.test(h) ? "info" : DATE_COL.test(h) ? "date" : h.trim() ? "other" : "blank")
+
 export function tableEntries(it, ctx, out, heading = "") {
-  const hdrAt = it.rows.findIndex((r) => !r.mark && r.some((c) => NAME_COL.test(c.text)) && !r.some((c) => /^cn\b|combined nomenclature|\bgood\b|description/i.test(c.text)))
-  if (hdrAt < 0 || hdrAt > 3) return false
-  const hdr = it.rows[hdrAt].map((c) => c.text)
+  // An amendment marker around a header cell ("►M2 Names ◄", 2020/1998 Annex I, original-script names) is not part of the heading.
+  const head = (c) => c.text.replace(MARKS, " ").replace(/\s+/g, " ").trim()
+  const hdrAt = it.rows.findIndex((r) => !r.mark && r.some((c) => NAME_COL.test(head(c))) && !r.some((c) => /^cn\b|combined nomenclature|\bgood\b|description/i.test(head(c))))
+  if (hdrAt < 0 || hdrAt > 3) {
+    tableProbe.fn?.({ regime: ctx.regime, annex: ctx.annex, found: false, hdr: (it.rows.find((r) => !r.mark) ?? []).map(head), nameCols: [] })
+    return false
+  }
+  const hdr = it.rows[hdrAt].map(head)
   const nameCols = hdr.flatMap((h, i) => (NAME_COL.test(h) ? [i] : []))
+  tableProbe.fn?.({ regime: ctx.regime, annex: ctx.annex, found: true, hdr, nameCols })
   const iInfo = hdr.findIndex((h) => INFO_COL.test(h))
   const iDate = hdr.findIndex((h) => DATE_COL.test(h))
   const numCol = nameCols[0] > 0 && !hdr[0].trim() ? 0 : -1
