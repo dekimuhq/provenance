@@ -74,12 +74,11 @@ export const rowsSha256 = (rows) =>
   `sha256:${createHash("sha256").update([...new Set(rows.map((r) => `${r.id}|${normaliseName(r.name)}`))].sort().join("\n"), "utf8").digest("hex")}`
 
 /**
- * "The FSF carries this entry": it holds the entry's first screened name, or at least half of its screened names. Looser ("any one
- * name") would let a shared generic alias hide a whole entry; stricter ("every name") takes nearly every old entry, because the
- * variant spellings we add are rarely printed by the FSF (4,597 rows against the apps' cap of 2,000 on the 25-12 build).
- * Business-legal's person test (re-read 25-12, N1) is the model.
+ * "The FSF carries this entry": it holds the entry's first screened name. However many of the other names it holds, a missing first
+ * name (the one a buyer is most likely to present) takes the entry. "Every name" would take nearly every old entry, because the
+ * variant spellings we add are rarely printed by the FSF. Business-legal ruling on record §14 (26-12), condition C-b.
  */
-export const carriedBy = (fsfNames, keys) => fsfNames.has(keys[0]) || keys.filter((n) => fsfNames.has(n)).length * 2 >= keys.length
+export const carriedBy = (fsfNames, keys) => fsfNames.has(keys[0])
 
 /**
  * regime|annex|h8 of an `added`-shaped entry: its identity apart from the id's celex/section/number spelling (h8 hashes the screened
