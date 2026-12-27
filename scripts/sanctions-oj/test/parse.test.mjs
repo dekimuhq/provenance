@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 import { parseHtml, text } from "../html.mjs"
-import { explodeName, parseRegime, splitHead } from "../parse.mjs"
+import { explodeName, nameId, parseRegime, splitHead } from "../parse.mjs"
 import { parseAct } from "../act.mjs"
 import { expandNames } from "../variants.mjs"
 import { actNewer, applyAct, entriesOf, stateFrom } from "../layer.mjs"
@@ -536,4 +536,13 @@ test("table layout: 'Alias:' / 'a.k.a.:' lines in the Identifying-information co
   assert.deepEqual(sep, ["Split Label Ltd", "One Name, Two Name"]) // label and list in two paragraphs
   const q = parseRegime(annex({ persons: row("20.", "Some PERSON", "a.k.a.: ‘Bentley’, ‘Alex Konor’ DOB: 30.1.1983 POB: USSR"), entities: "" }), { regime: "2019R0796" }).entries[0].names
   assert.deepEqual(q, ["Some PERSON", "Bentley", "Alex Konor"]) // quoted spans split, the list ends at DOB
+})
+
+test("nameId caps the name slug so the entry id stays under the apps' limit", () => {
+  const seen = new Map()
+  const long = "Very Long Name ".repeat(40)
+  const a = nameId(long, seen)
+  assert.ok(a.length <= 152)
+  assert.doesNotMatch(a, /-$/)
+  assert.equal(nameId(long + "other", seen), `${a}#2`)
 })
