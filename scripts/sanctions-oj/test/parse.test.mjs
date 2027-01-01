@@ -109,7 +109,7 @@ test("sub-entry numbers, marker noise and footnotes in the number cell", () => {
   const html = annex({
     persons:
       row("5.", "Bank ONE") + row("5. (a)", "Branch A") + row("(b)", "Branch B") + row("7a. (1)", "Sub SEVEN") + row("26.a.", "Dot LETTER") +
-      row("►M27 3. ◄", "Marked THREE") + row("118 (*1) .", "Footnoted").replace("</tr>", "</tr>"),
+      row("►M27 3. ◄", "Marked THREE") + row("118 (*1) .", "Footnoted"),
     entities: row("1.", "ACME LTD"),
   })
   const { entries } = parseRegime(html, { regime: "2099R0001" })
